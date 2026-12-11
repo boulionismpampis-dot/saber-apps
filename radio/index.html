@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#000000">
+  <title>SaberRadio</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0e0e11;
+      --surface-2: #18181d;
+      --border: #27272f;
+      --text: #f5f5f7;
+      --muted: #8e8e9a;
+      --yellow: #ffd600;
+      --cyan: #00e1ff;
+      --green: #00e676;
+      --red: #ff3b30;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      padding: env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 18px) 14px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px;
+    }
+    .brand { font-weight: 900; font-size: 19px; letter-spacing: 0.5px; color: var(--yellow); }
+    .brand span { color: var(--cyan); }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #18181d;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .status-pill.live { background: #0b2414; color: var(--green); border-color: #174a29; }
+    .status-pill.err { background: #260d0d; color: var(--red); border-color: #4d1919; }
+
+    /* NOW PLAYING DECK */
+    .player-deck {
+      background: linear-gradient(145deg, #14130a, #091519);
+      border: 1px solid var(--yellow);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .deck-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .station-meta { flex: 1; min-width: 0; }
+    .station-freq { font-size: 12px; font-weight: 800; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.5px; }
+    .station-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .station-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .play-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--yellow);
+      color: #000;
+      border: none;
+      font-size: 26px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(255, 214, 0, 0.25);
+    }
+    .play-btn:active { transform: scale(0.95); }
+    .play-btn.playing { background: var(--cyan); box-shadow: 0 0 20px rgba(0, 225, 255, 0.25); }
+
+    .deck-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .ctrl-chip {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      flex: 1;
+      text-align: center;
+    }
+    .ctrl-chip.active { border-color: var(--yellow); color: var(--yellow); }
+
+    /* FILTER TABS */
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .flt-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .flt-btn.active { border-color: var(--cyan); color: var(--cyan); background: #07191f; }
+
+    /* STATION LIST */
+    .station-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-bottom: 10px;
+    }
+    .st-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .st-card.active { border-color: var(--yellow); background: #16150a; }
+    .st-left { flex: 1; min-width: 0; }
+    .st-name { font-size: 16px; font-weight: 700; color: var(--text); }
+    .st-card.active .st-name { color: var(--yellow); }
+    .st-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .st-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .icon-btn.fav { color: var(--yellow); border-color: #4a3f00; }
+
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--yellow);
+      color: #000;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 99px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">SABER<span>RADIO</span></div>
+    <div class="status-pill" id="liveBadge">STANDBY</div>
+  </header>
+
+  <div class="player-deck">
+    <div class="deck-top">
+      <div class="station-meta">
+        <div class="station-freq" id="deckFreq">101.7 FM • ΘΕΣΣΑΛΟΝΙΚΗ</div>
+        <div class="station-title" id="deckTitle">Yellow Radio 101.7</div>
+        <div class="station-sub" id="deckSub">Πάτα Play για ζωντανή σύνδεση</div>
+      </div>
+      <button class="play-btn" id="mainPlayBtn" onclick="togglePlay()">▶</button>
+    </div>
+
+    <div class="deck-controls">
+      <button class="ctrl-chip active" id="stream1Btn" onclick="switchStreamSlot(0)">Stream 1 (Κύριο)</button>
+      <button class="ctrl-chip" id="stream2Btn" onclick="switchStreamSlot(1)">Stream 2 (Backup)</button>
+      <button class="ctrl-chip" id="sleepBtn" onclick="cycleSleepTimer()">Ύπνος: Off</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="flt-btn active" onclick="setFilter('all', this)">Όλοι (SKG)</button>
+    <button class="flt-btn" onclick="setFilter('sports', this)">Αθλητικά</button>
+    <button class="flt-btn" onclick="setFilter('music', this)">Μουσική</button>
+  </div>
+
+  <div class="station-list" id="stationList"></div>
+
+  <div class="bottom-bar">
+    <button class="icon-btn" style="color:var(--cyan); flex:1;" onclick="addNewStation()">+ Προσθήκη Σταθμού</button>
+    <button class="icon-btn" onclick="resetStations()">Επαναφορά Λίστας</button>
+  </div>
+
+  <audio id="audioPlayer" preload="none" playsinline></audio>
+  <div class="toast" id="toast">Έτοιμο!</div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const DEFAULT_STATIONS = [
+      {
+        id: 'yellow',
+        name: 'Yellow Radio 101.7',
+        freq: '101.7 FM • Θεσσαλονίκη',
+        cat: 'sports',
+        fav: true,
+        streams: [
+          'https://stream.radiojar.com/8065622292uv',
+          'https://s3.onweb.gr:8443/yellowradio'
+        ]
+      },
+      {
+        id: 'metropolis',
+        name: 'Metropolis 95.5',
+        freq: '95.5 FM • Θεσσαλονίκη',
+        cat: 'sports',
+        fav: true,
+        streams: [
+          'https://metropolis.live24.gr/metropolis955thess',
+          'https://stream.radiojar.com/metropolis955'
+        ]
+      },
+      {
+        id: 'libero',
+        name: 'Libero 107.4',
+        freq: '107.4 FM • Θεσσαλονίκη',
+        cat: 'sports',
+        fav: true,
+        streams: [
+          'https://stream.radiojar.com/libero1074',
+          'https://s2.onweb.gr:8443/libero'
+        ]
+      },
+      {
+        id: 'focus',
+        name: 'Focus FM 103.6',
+        freq: '103.6 FM • Θεσσαλονίκη',
+        cat: 'sports',
+        fav: false,
+        streams: [
+          'https://stream.radiojar.com/focusfm1036',
+          'https://focusfm.live24.gr/focusfm'
+        ]
+      },
+      {
+        id: 'cosmo',
+        name: 'Cosmoradio 95.1',
+        freq: '95.1 FM • Θεσσαλονίκη',
+        cat: 'music',
+        fav: false,
+        streams: [
+          'https://cosmoradio.live24.gr/cosmoradio',
+          'https://stream.radiojar.com/cosmoradio951'
+        ]
+      },
+      {
+        id: 'plus',
+        name: 'Plus Radio 102.6',
+        freq: '102.6 FM • Θεσσαλονίκη',
+        cat: 'music',
+        fav: false,
+        streams: [
+          'https://plusradio.live24.gr/plusradio',
+          'https://stream.radiojar.com/plusradio'
+        ]
+      },
+      {
+        id: 'zoo',
+        name: 'Zoo Radio 90.8',
+        freq: '90.8 FM • Θεσσαλονίκη',
+        cat: 'music',
+        fav: false,
+        streams: [
+          'https://zooradio.live24.gr/zooradio',
+          'https://stream.radiojar.com/zooradio'
+        ]
+      },
+      {
+        id: 'velvet',
+        name: 'Velvet 96.8',
+        freq: '96.8 FM • Θεσσαλονίκη',
+        cat: 'music',
+        fav: false,
+        streams: [
+          'https://velvet.live24.gr/velvet',
+          'https://stream.radiojar.com/velvet968'
+        ]
+      },
+      {
+        id: 'imagine',
+        name: 'Imagine 89.7',
+        freq: '89.7 FM • Θεσσαλονίκη',
+        cat: 'music',
+        fav: false,
+        streams: [
+          'https://imagine897.live24.gr/imagine897',
+          'https://stream.radiojar.com/imagine897'
+        ]
+      },
+      {
+        id: 'sporfm',
+        name: 'bwinΣΠΟΡ FM 94.6',
+        freq: '94.6 FM • Αθήνα',
+        cat: 'sports',
+        fav: false,
+        streams: [
+          'https://sportfm.live24.gr/sportfm7712',
+          'https://stream.radiojar.com/sportfm946'
+        ]
+      }
+    ];
+
+    let stations = JSON.parse(localStorage.getItem('saberradio_stations_v1')) || JSON.parse(JSON.stringify(DEFAULT_STATIONS));
+    let currentId = localStorage.getItem('saberradio_last_id') || 'yellow';
+    let streamSlot = 0; // 0 = Stream 1, 1 = Stream 2
+    let currentFilter = 'all';
+    let isPlaying = false;
+    let sleepMinutes = 0;
+    let sleepTimerObj = null;
+
+    const audio = document.getElementById('audioPlayer');
+    const badge = document.getElementById('liveBadge');
+    const playBtn = document.getElementById('mainPlayBtn');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1600);
+    }
+
+    function saveStations() {
+      localStorage.setItem('saberradio_stations_v1', JSON.stringify(stations));
+    }
+
+    function getActiveStation() {
+      return stations.find(s => s.id === currentId) || stations[0];
+    }
+
+    function setBadge(state, text) {
+      badge.className = 'status-pill ' + state;
+      badge.textContent = text;
+    }
+
+    function updateDeckUI() {
+      const st = getActiveStation();
+      document.getElementById('deckFreq').textContent = st.freq;
+      document.getElementById('deckTitle').textContent = st.name;
+      document.getElementById('stream1Btn').classList.toggle('active', streamSlot === 0);
+      document.getElementById('stream2Btn').classList.toggle('active', streamSlot === 1);
+      playBtn.textContent = isPlaying ? '❚❚' : '▶';
+      playBtn.classList.toggle('playing', isPlaying);
+    }
+
+    function playStation(id, autoSlot = false) {
+      currentId = id;
+      localStorage.setItem('saberradio_last_id', id);
+      if (!autoSlot) streamSlot = 0;
+
+      const st = getActiveStation();
+      const url = st.streams[streamSlot] || st.streams[0];
+
+      setBadge('', 'ΣΥΝΔΕΣΗ...');
+      document.getElementById('deckSub').textContent = `Φόρτωση Stream ${streamSlot + 1}...`;
+
+      audio.pause();
+      audio.src = url;
+      audio.load();
+      audio.play().then(() => {
+        isPlaying = true;
+        setBadge('live', 'LIVE • ON AIR');
+        document.getElementById('deckSub').textContent = `Εκπέμπει ζωντανά (Stream ${streamSlot + 1})`;
+        updateMediaSession(st);
+        updateDeckUI();
+        renderList();
+      }).catch(() => {
+        // Αυτόματο fallback στο Stream 2 αν αποτύχει το Stream 1
+        if (streamSlot === 0 && st.streams[1]) {
+          streamSlot = 1;
+          playStation(id, true);
+        } else {
+          isPlaying = false;
+          setBadge('err', 'ΣΦΑΛΜΑ STREAM');
+          document.getElementById('deckSub').textContent = 'Πάτα ✎ στον σταθμό για ενημέρωση URL';
+          updateDeckUI();
+        }
+      });
+      updateDeckUI();
+      renderList();
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        audio.pause();
+        isPlaying = false;
+        setBadge('', 'ΠΑΥΣΗ');
+        document.getElementById('deckSub').textContent = 'Σε παύση';
+        updateDeckUI();
+      } else {
+        playStation(currentId);
+      }
+    }
+
+    function switchStreamSlot(slot) {
+      streamSlot = slot;
+      playStation(currentId, true);
+    }
+
+    audio.addEventListener('error', () => {
+      const st = getActiveStation();
+      if (streamSlot === 0 && st.streams[1] && isPlaying) {
+        streamSlot = 1;
+        playStation(currentId, true);
+      } else {
+        isPlaying = false;
+        setBadge('err', 'OFFLINE STREAM');
+        updateDeckUI();
+      }
+    });
+
+    function updateMediaSession(st) {
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: st.name,
+          artist: st.freq,
+          album: 'SaberRadio Live'
+        });
+        navigator.mediaSession.setActionHandler('play', () => togglePlay());
+        navigator.mediaSession.setActionHandler('pause', () => togglePlay());
+      }
+    }
+
+    function setFilter(flt, btn) {
+      currentFilter = flt;
+      document.querySelectorAll('.flt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderList();
+    }
+
+    function toggleFav(e, id) {
+      e.stopPropagation();
+      const st = stations.find(s => s.id === id);
+      if (st) {
+        st.fav = !st.fav;
+        saveStations();
+        renderList();
+      }
+    }
+
+    function editStationUrl(e, id) {
+      e.stopPropagation();
+      const st = stations.find(s => s.id === id);
+      if (!st) return;
+      const newUrl = prompt(`Stream 1 (HTTPS) για "${st.name}":`, st.streams[0]);
+      if (newUrl && newUrl.trim().startsWith('http')) {
+        st.streams[0] = newUrl.trim();
+        const backupUrl = prompt(`Stream 2 Backup (προαιρετικό) για "${st.name}":`, st.streams[1] || '');
+        if (backupUrl !== null) st.streams[1] = backupUrl.trim();
+        saveStations();
+        showToast('Αποθηκεύτηκε το URL!');
+        if (currentId === id) playStation(id);
+      }
+    }
+
+    function addNewStation() {
+      const name = prompt('Όνομα Σταθμού (π.χ. Laikos 87.6):');
+      if (!name) return;
+      const freq = prompt('Συχνότητα / Περιοχή:', '87.6 FM • Θεσσαλονίκη') || 'FM';
+      const url = prompt('Απευθείας HTTPS Stream URL:');
+      if (!url) return;
+      const newSt = {
+        id: 'st_' + Date.now(),
+        name: name.trim(),
+        freq: freq.trim(),
+        cat: 'music',
+        fav: true,
+        streams: [url.trim(), '']
+      };
+      stations.unshift(newSt);
+      saveStations();
+      renderList();
+      playStation(newSt.id);
+    }
+
+    function resetStations() {
+      if (!confirm('Επαναφορά της αρχικής λίστας σταθμών;')) return;
+      stations = JSON.parse(JSON.stringify(DEFAULT_STATIONS));
+      saveStations();
+      renderList();
+      showToast('Έγινε επαναφορά');
+    }
+
+    function cycleSleepTimer() {
+      const steps = [0, 15, 30, 60];
+      const next = steps[(steps.indexOf(sleepMinutes) + 1) % steps.length];
+      sleepMinutes = next;
+      clearTimeout(sleepTimerObj);
+      const btn = document.getElementById('sleepBtn');
+      if (sleepMinutes === 0) {
+        btn.textContent = 'Ύπνος: Off';
+        btn.classList.remove('active');
+      } else {
+        btn.textContent = `Ύπνος: ${sleepMinutes}'`;
+        btn.classList.add('active');
+        sleepTimerObj = setTimeout(() => {
+          audio.pause();
+          isPlaying = false;
+          sleepMinutes = 0;
+          btn.textContent = 'Ύπνος: Off';
+          btn.classList.remove('active');
+          setBadge('', 'ΥΠΝΟΣ • OFF');
+          updateDeckUI();
+        }, sleepMinutes * 60000);
+        showToast(`Θα κλείσει σε ${sleepMinutes} λεπτά`);
+      }
+    }
+
+    function renderList() {
+      const list = document.getElementById('stationList');
+      list.innerHTML = '';
+      const filtered = stations
+        .filter(s => currentFilter === 'all' || s.cat === currentFilter)
+        .sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0));
+
+      filtered.forEach(st => {
+        const isAct = st.id === currentId;
+        const div = document.createElement('div');
+        div.className = 'st-card' + (isAct ? ' active' : '');
+        div.onclick = () => playStation(st.id);
+        div.innerHTML = `
+          <div class="st-left">
+            <div class="st-name">${isAct && isPlaying ? '🔊 ' : ''}${st.name}</div>
+            <div class="st-desc">${st.freq}</div>
+          </div>
+          <div class="st-actions">
+            <button class="icon-btn" onclick="editStationUrl(event, '${st.id}')">✎</button>
+            <button class="icon-btn ${st.fav ? 'fav' : ''}" onclick="toggleFav(event, '${st.id}')">${st.fav ? '★' : '☆'}</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    updateDeckUI();
+    renderList();
+  </script>
+</body>
+</html>
