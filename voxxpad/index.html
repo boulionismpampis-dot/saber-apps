@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#000000">
+  <title>VoxxPad</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0e0e13;
+      --surface-2: #181822;
+      --border: #282836;
+      --text: #f5f5f7;
+      --muted: #8e8e9e;
+      --cyan: #00f0ff;
+      --red: #ff2a4b;
+      --green: #00e676;
+      --amber: #ffbe00;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 124px) 12px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px;
+    }
+    .brand { font-weight: 900; font-size: 20px; letter-spacing: 0.5px; color: var(--cyan); }
+    .brand span { color: var(--red); }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #0b2414;
+      color: var(--green);
+      border: 1px solid #174a29;
+    }
+    .status-pill.rec {
+      background: #2b0910;
+      color: var(--red);
+      border-color: var(--red);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse { 50% { opacity: 0.45; } }
+
+    /* QUICK CAPTURE BOX */
+    .capture-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 11px;
+      font-family: inherit;
+      font-size: 16px;
+      min-height: 76px;
+      resize: none;
+      user-select: text;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--cyan); }
+
+    .capture-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    select.cat-sel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--amber);
+      border-radius: 9px;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .save-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 9px 4px;
+      cursor: pointer;
+    }
+    .save-btn.list-mode { border-color: var(--green); color: var(--green); }
+
+    /* FILTERS */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .flt-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .flt-chip.active { border-color: var(--cyan); color: var(--cyan); background: #07191f; }
+
+    /* FEED CARDS */
+    .feed { display: flex; flex-direction: column; gap: 9px; }
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px;
+    }
+    .note-card.pinned { border-color: var(--amber); background: #141108; }
+    .note-card.audio-card { border-color: #4a121d; background: linear-gradient(145deg, #16090d, #0e0e13); }
+
+    .note-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 11px;
+    }
+    .note-badge {
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--amber);
+    }
+    .note-badge.voice { background: #2b0910; color: var(--red); }
+    .note-time { color: var(--muted); }
+
+    .note-text {
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--text);
+      white-space: pre-wrap;
+      user-select: text;
+      margin-bottom: 10px;
+    }
+
+    /* CHECKLIST INSIDE NOTE */
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 2px;
+      border-bottom: 1px solid #181822;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .chk-row:last-child { border-bottom: none; }
+    .chk-box {
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      border: 2px solid var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #000;
+      flex-shrink: 0;
+    }
+    .chk-row.done .chk-box { background: var(--green); }
+    .chk-row.done span { text-decoration: line-through; color: var(--muted); }
+
+    /* SMART DETECTED CHIPS (PHONE / NUMBERS) */
+    .smart-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+    .smart-chip {
+      background: #071b22;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    /* AUDIO PLAYER BAR */
+    audio {
+      width: 100%;
+      height: 40px;
+      margin: 4px 0 10px 0;
+      border-radius: 10px;
+    }
+
+    .note-tools {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid #1a1a24;
+    }
+    .t-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      flex: 1;
+      text-align: center;
+    }
+
+    /* HUGE BOTTOM THUMB DOCK */
+    .voice-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(8, 8, 12, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(env(safe-area-inset-bottom) + 12px) 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      z-index: 100;
+    }
+    .huge-btn {
+      height: 68px;
+      border-radius: 18px;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .huge-btn:active { transform: scale(0.96); }
+    .huge-btn .ico { font-size: 26px; line-height: 1; }
+    .huge-btn .lbl { font-size: 12px; letter-spacing: 0.3px; }
+
+    .btn-dictate {
+      background: #07222b;
+      border: 2px solid var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.22);
+    }
+    .btn-dictate.active {
+      background: var(--cyan);
+      color: #000;
+    }
+
+    .btn-record {
+      background: var(--red);
+      color: #ffffff;
+      box-shadow: 0 0 20px rgba(255, 42, 75, 0.45);
+    }
+    .btn-record.recording {
+      background: #ffffff;
+      color: var(--red);
+      border: 3px solid var(--red);
+      animation: pulse 0.9s infinite;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 52px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--cyan);
+      color: #000;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 99px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">VOXX<span>PAD</span></div>
+    <div class="status-pill" id="liveStatus">READY</div>
+  </header>
+
+  <div class="capture-box">
+    <textarea id="noteInput" placeholder="Γράψε εδώ ή πάτα το μεγάλο μικρόφωνο κάτω..."></textarea>
+    <div class="capture-actions">
+      <select class="cat-sel" id="noteCat">
+        <option value="Γενικά">📌 Γενικά</option>
+        <option value="Δουλειά">🚛 Δουλειά</option>
+        <option value="Αμάξι">🚗 Αμάξι</option>
+        <option value="Ψώνια">🛒 Ψώνια</option>
+      </select>
+      <button class="save-btn" onclick="saveTextNote(false)">+ Σημείωση</button>
+      <button class="save-btn list-mode" onclick="saveTextNote(true)">☑ Λίστα</button>
+    </div>
+  </div>
+
+  <div class="filter-row" id="filterRow"></div>
+  <div class="feed" id="feedList"></div>
+
+  <!-- HUGE BOTTOM VOICE DOCK -->
+  <div class="voice-dock">
+    <button class="huge-btn btn-dictate" id="dictateBtn" onclick="toggleDictation()">
+      <span class="ico">🎤</span>
+      <span class="lbl" id="dictateLbl">ΥΠΑΓΟΡΕΥΣΗ</span>
+    </button>
+    <button class="huge-btn btn-record" id="recordBtn" onclick="toggleAudioRecord()">
+      <span class="ico" id="recordIco">🔴</span>
+      <span class="lbl" id="recordLbl">ΗΧΟΓΡΑΦΗΣΗ</span>
+    </button>
+  </div>
+
+  <div class="toast" id="toast">Αποθηκεύτηκε!</div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1600);
+    }
+
+    // --- INDEXEDDB FOR REAL AUDIO RECORDINGS ---
+    let db = null;
+    const dbReq = indexedDB.open('VoxxPadAudioDB', 1);
+    dbReq.onupgradeneeded = (e) => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('clips')) {
+        d.createObjectStore('clips', { keyPath: 'id' });
+      }
+    };
+    dbReq.onsuccess = (e) => {
+      db = e.target.result;
+      renderFeed();
+    };
+
+    function saveAudioBlobToDB(id, blob) {
+      return new Promise((resolve) => {
+        if (!db) return resolve();
+        const tx = db.transaction('clips', 'readwrite');
+        tx.objectStore('clips').put({ id, blob });
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    function getAudioBlobFromDB(id) {
+      return new Promise((resolve) => {
+        if (!db) return resolve(null);
+        const tx = db.transaction('clips', 'readonly');
+        const req = tx.objectStore('clips').get(id);
+        req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function deleteAudioBlobFromDB(id) {
+      if (!db) return;
+      const tx = db.transaction('clips', 'readwrite');
+      tx.objectStore('clips').delete(id);
+    }
+
+    // --- NOTES METADATA IN LOCALSTORAGE ---
+    let items = JSON.parse(localStorage.getItem('voxxpad_items_v1')) || [];
+    let currentFilter = 'Όλα';
+
+    function saveItemsMeta() {
+      localStorage.setItem('voxxpad_items_v1', JSON.stringify(items));
+    }
+
+    function nowStr() {
+      const d = new Date();
+      return d.toLocaleDateString('el-GR', { day: '2-digit', month: '2-digit' }) + ' • ' + d.toTimeString().slice(0, 5);
+    }
+
+    // --- 1. SPEECH TO TEXT (DICTATION) ---
+    let recognition = null;
+    let isDictating = false;
+
+    function toggleDictation() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Χρησιμοποίησε το μικρόφωνο του πληκτρολογίου iOS');
+        document.getElementById('noteInput').focus();
+        return;
+      }
+
+      if (isDictating && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = 'el-GR';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      const inp = document.getElementById('noteInput');
+      const startText = inp.value ? inp.value + ' ' : '';
+
+      recognition.onstart = () => {
+        isDictating = true;
+        document.getElementById('dictateBtn').classList.add('active');
+        document.getElementById('dictateLbl').textContent = 'ΑΚΟΥΩ... (STOP)';
+        const st = document.getElementById('liveStatus');
+        st.textContent = 'DICTATION';
+        st.classList.add('rec');
+      };
+
+      recognition.onresult = (e) => {
+        let transcript = '';
+        for (let i = 0; i < e.results.length; i++) {
+          transcript += e.results[i][0].transcript;
+        }
+        inp.value = startText + transcript;
+      };
+
+      recognition.onerror = () => {
+        stopDictationUI();
+        showToast('Διακόπηκε η υπαγόρευση');
+      };
+
+      recognition.onend = () => {
+        stopDictationUI();
+      };
+
+      recognition.start();
+    }
+
+    function stopDictationUI() {
+      isDictating = false;
+      document.getElementById('dictateBtn').classList.remove('active');
+      document.getElementById('dictateLbl').textContent = 'ΥΠΑΓΟΡΕΥΣΗ';
+      const st = document.getElementById('liveStatus');
+      st.textContent = 'READY';
+      st.classList.remove('rec');
+    }
+
+    // --- 2. REAL VOICE AUDIO RECORDING ---
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecordingAudio = false;
+    let recStartTime = 0;
+    let recTimerInterval = null;
+
+    async function toggleAudioRecord() {
+      if (isRecordingAudio && mediaRecorder) {
+        mediaRecorder.stop();
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(tr => tr.stop());
+          clearInterval(recTimerInterval);
+          const durSec = Math.max(1, Math.round((Date.now() - recStartTime) / 1000));
+          const mimeType = mediaRecorder.mimeType || 'audio/mp4';
+          const blob = new Blob(audioChunks, { type: mimeType });
+
+          const id = 'aud_' + Date.now();
+          await saveAudioBlobToDB(id, blob);
+
+          const cat = document.getElementById('noteCat').value;
+          items.unshift({
+            id,
+            type: 'audio',
+            cat,
+            pinned: false,
+            time: nowStr(),
+            duration: durSec,
+            mime: mimeType
+          });
+          saveItemsMeta();
+          resetRecordUI();
+          renderFeed();
+          showToast(`Ηχητικό αποθηκεύτηκε (${durSec}s)`);
+        };
+
+        mediaRecorder.start();
+        isRecordingAudio = true;
+        recStartTime = Date.now();
+
+        const btn = document.getElementById('recordBtn');
+        btn.classList.add('recording');
+        document.getElementById('recordIco').textContent = '⏹';
+        const st = document.getElementById('liveStatus');
+        st.classList.add('rec');
+
+        recTimerInterval = setInterval(() => {
+          const s = Math.floor((Date.now() - recStartTime) / 1000);
+          document.getElementById('recordLbl').textContent = `STOP (${s}s)`;
+          st.textContent = `REC ${s}s`;
+        }, 500);
+      } catch {
+        showToast('Δώσε άδεια μικροφώνου στο Safari');
+      }
+    }
+
+    function resetRecordUI() {
+      isRecordingAudio = false;
+      document.getElementById('recordBtn').classList.remove('recording');
+      document.getElementById('recordIco').textContent = '🔴';
+      document.getElementById('recordLbl').textContent = 'ΗΧΟΓΡΑΦΗΣΗ';
+      const st = document.getElementById('liveStatus');
+      st.textContent = 'READY';
+      st.classList.remove('rec');
+    }
+
+    // --- TEXT & CHECKLIST NOTES ---
+    function saveTextNote(asChecklist) {
+      const inp = document.getElementById('noteInput');
+      const raw = inp.value.trim();
+      if (!raw) {
+        showToast('Γράψε ή υπαγόρευσε κάτι πρώτα');
+        return;
+      }
+      const cat = document.getElementById('noteCat').value;
+      const id = 'txt_' + Date.now();
+
+      if (asChecklist) {
+        const lines = raw.split(/\n|,/).map(s => s.trim()).filter(Boolean);
+        items.unshift({
+          id,
+          type: 'list',
+          cat,
+          pinned: false,
+          time: nowStr(),
+          tasks: lines.map(t => ({ text: t, done: false }))
+        });
+      } else {
+        items.unshift({
+          id,
+          type: 'text',
+          cat,
+          pinned: false,
+          time: nowStr(),
+          text: raw
+        });
+      }
+
+      inp.value = '';
+      saveItemsMeta();
+      renderFeed();
+      showToast('Αποθηκεύτηκε!');
+    }
+
+    function toggleTask(noteId, taskIdx) {
+      const it = items.find(x => x.id === noteId);
+      if (!it || !it.tasks) return;
+      it.tasks[taskIdx].done = !it.tasks[taskIdx].done;
+      saveItemsMeta();
+      renderFeed();
+    }
+
+    function convertTextToList(noteId) {
+      const it = items.find(x => x.id === noteId);
+      if (!it || it.type !== 'text') return;
+      const lines = it.text.split(/\n|,/).map(s => s.trim()).filter(Boolean);
+      it.type = 'list';
+      it.tasks = lines.map(t => ({ text: t, done: false }));
+      delete it.text;
+      saveItemsMeta();
+      renderFeed();
+      showToast('Έγινε λίστα!');
+    }
+
+    function togglePin(noteId) {
+      const it = items.find(x => x.id === noteId);
+      if (!it) return;
+      it.pinned = !it.pinned;
+      saveItemsMeta();
+      renderFeed();
+    }
+
+    function deleteItem(noteId) {
+      const it = items.find(x => x.id === noteId);
+      if (it && it.type === 'audio') deleteAudioBlobFromDB(noteId);
+      items = items.filter(x => x.id !== noteId);
+      saveItemsMeta();
+      renderFeed();
+      showToast('Διαγράφηκε');
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt).then(() => showToast('Αντιγράφηκε!')).catch(() => {});
+    }
+
+    async function shareItem(noteId) {
+      const it = items.find(x => x.id === noteId);
+      if (!it) return;
+      if (it.type === 'audio') {
+        const blob = await getAudioBlobFromDB(noteId);
+        if (blob && navigator.canShare) {
+          const ext = it.mime && it.mime.includes('webm') ? 'webm' : 'm4a';
+          const file = new File([blob], `VoxxPad_${noteId}.${ext}`, { type: blob.type });
+          if (navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: 'VoxxPad Ηχητικό' }).catch(() => {});
+            return;
+          }
+        }
+        showToast('Δεν υποστηρίζεται άμεσο share ήχου');
+        return;
+      }
+
+      const content = it.type === 'list'
+        ? it.tasks.map(t => `${t.done ? '✓' : '☐'} ${t.text}`).join('\n')
+        : it.text;
+
+      if (navigator.share) {
+        navigator.share({ text: content }).catch(() => {});
+      } else {
+        copyText(content);
+      }
+    }
+
+    function extractSmartChips(text) {
+      const matches = text.match(/(\+?\d[\d\s-]{7,16}\d)|([A-Z]{2}\d{2}[A-Z0-9]{10,24})/g);
+      if (!matches) return '';
+      return `<div class="smart-chips">` + [...new Set(matches)].map(m => {
+        const clean = m.replace(/\s+/g, '');
+        const isPhone = /^\+?\d+$/.test(clean) && clean.length >= 10 && clean.length <= 14;
+        return isPhone
+          ? `<a class="smart-chip" href="tel:${clean}">📞 ${m.trim()}</a>`
+          : `<span class="smart-chip" onclick="copyText('${clean}')">📋 Copy ${m.trim()}</span>`;
+      }).join('') + `</div>`;
+    }
+
+    function renderFilters() {
+      const cats = ['Όλα', 'Ηχητικά', 'Γενικά', 'Δουλειά', 'Αμάξι', 'Ψώνια'];
+      document.getElementById('filterRow').innerHTML = cats.map(c =>
+        `<div class="flt-chip ${c === currentFilter ? 'active' : ''}" onclick="setFilter('${c}')">${c}</div>`
+      ).join('');
+    }
+
+    function setFilter(c) {
+      currentFilter = c;
+      renderFilters();
+      renderFeed();
+    }
+
+    async function renderFeed() {
+      renderFilters();
+      const box = document.getElementById('feedList');
+      const sorted = [...items].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      const filtered = sorted.filter(it => {
+        if (currentFilter === 'Όλα') return true;
+        if (currentFilter === 'Ηχητικά') return it.type === 'audio';
+        return it.cat === currentFilter;
+      });
+
+      if (filtered.length === 0) {
+        box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:32px 12px;font-size:14px;">Καμία καταχώρηση ακόμα.<br>Πάτα <strong>🎤 ΥΠΑΓΟΡΕΥΣΗ</strong> ή <strong>🔴 ΗΧΟΓΡΑΦΗΣΗ</strong> κάτω!</div>`;
+        return;
+      }
+
+      box.innerHTML = '';
+      for (const it of filtered) {
+        const card = document.createElement('div');
+        card.className = 'note-card' + (it.pinned ? ' pinned' : '') + (it.type === 'audio' ? ' audio-card' : '');
+
+        if (it.type === 'audio') {
+          card.innerHTML = `
+            <div class="note-top">
+              <span class="note-badge voice">🎙️ ΗΧΗΤΙΚΟ (${it.duration}s) • ${it.cat}</span>
+              <span class="note-time">${it.time}</span>
+            </div>
+            <div id="aud_slot_${it.id}" style="font-size:12px;color:var(--muted);">Φόρτωση ήχου...</div>
+            <div class="note-tools">
+              <button class="t-btn" onclick="togglePin('${it.id}')">${it.pinned ? '📌 Ξεκαρφίτσωμα' : '📌 Καρφίτσωμα'}</button>
+              <button class="t-btn" style="color:var(--cyan);" onclick="shareItem('${it.id}')">↗ Share</button>
+              <button class="t-btn" style="color:var(--red);" onclick="deleteItem('${it.id}')">🗑️</button>
+            </div>
+          `;
+          box.appendChild(card);
+
+          getAudioBlobFromDB(it.id).then(blob => {
+            const slot = document.getElementById(`aud_slot_${it.id}`);
+            if (!slot) return;
+            if (!blob) {
+              slot.textContent = 'Το αρχείο ήχου δεν βρέθηκε.';
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            slot.innerHTML = `<audio controls preload="metadata" src="${url}"></audio>`;
+          });
+        } else if (it.type === 'list') {
+          const rows = it.tasks.map((t, idx) => `
+            <div class="chk-row ${t.done ? 'done' : ''}" onclick="toggleTask('${it.id}', ${idx})">
+              <div class="chk-box">${t.done ? '✓' : ''}</div>
+              <span>${t.text}</span>
+            </div>
+          `).join('');
+
+          card.innerHTML = `
+            <div class="note-top">
+              <span class="note-badge" style="color:var(--green);">☑ ΛΙΣΤΑ • ${it.cat}</span>
+              <span class="note-time">${it.time}</span>
+            </div>
+            <div style="margin-bottom:8px;">${rows}</div>
+            <div class="note-tools">
+              <button class="t-btn" onclick="togglePin('${it.id}')">${it.pinned ? '📌' : '📍'}</button>
+              <button class="t-btn" style="color:var(--cyan);" onclick="shareItem('${it.id}')">↗ Share</button>
+              <button class="t-btn" style="color:var(--red);" onclick="deleteItem('${it.id}')">🗑️</button>
+            </div>
+          `;
+          box.appendChild(card);
+        } else {
+          const chips = extractSmartChips(it.text);
+          card.innerHTML = `
+            <div class="note-top">
+              <span class="note-badge">📝 ${it.cat}</span>
+              <span class="note-time">${it.time}</span>
+            </div>
+            <div class="note-text">${it.text}</div>
+            ${chips}
+            <div class="note-tools">
+              <button class="t-btn" onclick="togglePin('${it.id}')">${it.pinned ? '📌' : '📍'}</button>
+              <button class="t-btn" style="color:var(--green);" onclick="convertTextToList('${it.id}')">☑ Λίστα</button>
+              <button class="t-btn" style="color:var(--cyan);" onclick="shareItem('${it.id}')">↗ Share</button>
+              <button class="t-btn" style="color:var(--red);" onclick="deleteItem('${it.id}')">🗑️</button>
+            </div>
+          `;
+          box.appendChild(card);
+        }
+      }
+    }
+
+    renderFeed();
+  </script>
+</body>
+</html>

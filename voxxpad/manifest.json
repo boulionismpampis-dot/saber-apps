@@ -1,0 +1,17 @@
+{
+  "name": "VoxxPad — Φωνή, Κείμενο & Λίστες",
+  "short_name": "VoxxPad",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
