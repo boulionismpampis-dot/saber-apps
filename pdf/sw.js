@@ -1,10 +1,12 @@
-const CACHE_NAME = 'saberpdf-v1';
+const CACHE_NAME = 'saberpdf-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
-  'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'
+  'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
 ];
 
 self.addEventListener('install', (e) => {

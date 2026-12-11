@@ -10,6 +10,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon.svg">
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #000000;
@@ -29,7 +30,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-      padding: env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 20px) 14px;
+      padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 20px) 12px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -53,8 +54,8 @@
     }
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
       background: var(--surface);
       padding: 4px;
       border-radius: 13px;
@@ -65,9 +66,9 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
-      padding: 9px 2px;
+      padding: 9px 1px;
       border-radius: 9px;
       cursor: pointer;
     }
@@ -95,7 +96,7 @@
       border: 2px dashed var(--cyan);
       background: rgba(0, 240, 255, 0.04);
       border-radius: 12px;
-      padding: 20px 12px;
+      padding: 18px 12px;
       text-align: center;
       cursor: pointer;
       margin-bottom: 10px;
@@ -167,6 +168,7 @@
       font-size: 12px;
       margin-bottom: 10px;
       display: none;
+      line-height: 1.4;
     }
 
     .toast {
@@ -191,23 +193,46 @@
 <body>
   <header>
     <div class="brand">SABER<span>PDF</span></div>
-    <div class="status-pill">100% LOCAL</div>
+    <div class="status-pill">v2 LOCAL</div>
   </header>
 
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('merge', this)">Ένωση</button>
+    <button class="tab-btn active" onclick="switchTab('compress', this)">Σμίκρυνση</button>
+    <button class="tab-btn" onclick="switchTab('merge', this)">Ένωση</button>
     <button class="tab-btn" onclick="switchTab('split', this)">Σελίδες</button>
     <button class="tab-btn" onclick="switchTab('img', this)">Φωτό→PDF</button>
     <button class="tab-btn" onclick="switchTab('tools', this)">Σφραγίδα</button>
   </div>
 
-  <!-- TAB 1: MERGE PDFs -->
-  <div id="tab-merge" class="panel active">
+  <!-- TAB 1: COMPRESS PDF -->
+  <div id="tab-compress" class="panel active">
     <div class="card">
-      <span class="sec-title">1. Ένωση Πολλαπλών PDF σε Ένα</span>
+      <span class="sec-title">1. Σμίκρυνση Μεγέθους PDF (MB → KB)</span>
+      <div class="drop-box" onclick="document.getElementById('compInput').click()">
+        <strong>+ Επιλογή Μεγάλου PDF</strong>
+        <small>Μειώνει τα MB για εύκολη αποστολή σε email / gov.gr</small>
+      </div>
+      <input type="file" id="compInput" accept="application/pdf" style="display:none" onchange="handleCompFile(this.files[0])">
+
+      <div class="info-box" id="compInfo"></div>
+
+      <select id="compLevel">
+        <option value="0.65|1.3">Ισορροπημένη (Καλή ευκρίνεια • ~60% μικρότερο)</option>
+        <option value="0.45|1.0">Μέγιστη Σμίκρυνση (Για όριο 2-5 MB • ~80% μικρότερο)</option>
+        <option value="0.82|1.6">Ελαφριά (Υψηλή ευκρίνεια • ~35% μικρότερο)</option>
+      </select>
+
+      <button class="btn-main" onclick="runCompress()">Σμίκρυνση &amp; Λήψη PDF</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: MERGE PDFs -->
+  <div id="tab-merge" class="panel">
+    <div class="card">
+      <span class="sec-title">2. Ένωση Πολλαπλών PDF σε Έναν Φάκελο</span>
       <div class="drop-box" onclick="document.getElementById('mergeInput').click()">
         <strong>+ Επιλογή Αρχείων PDF</strong>
-        <small>Διάλεξε 2 ή περισσότερα PDF από τα Αρχεία του iPhone</small>
+        <small>Διάλεξε 2 ή περισσότερα PDF για ένωση σε ένα</small>
       </div>
       <input type="file" id="mergeInput" accept="application/pdf" multiple style="display:none" onchange="handleMergeFiles(this.files)">
 
@@ -218,13 +243,13 @@
     </div>
   </div>
 
-  <!-- TAB 2: SPLIT / EXTRACT PAGES -->
+  <!-- TAB 3: SPLIT / EXTRACT PAGES -->
   <div id="tab-split" class="panel">
     <div class="card">
-      <span class="sec-title">2. Εξαγωγή Συγκεκριμένων Σελίδων</span>
+      <span class="sec-title">3. Εξαγωγή Συγκεκριμένων Σελίδων</span>
       <div class="drop-box" onclick="document.getElementById('splitInput').click()">
         <strong>+ Επιλογή Ενός PDF</strong>
-        <small>Άνοιξε ένα πολυσέλιδο PDF για εξαγωγή σελίδων</small>
+        <small>Κράτα μόνο τις σελίδες που χρειάζεσαι</small>
       </div>
       <input type="file" id="splitInput" accept="application/pdf" style="display:none" onchange="handleSplitFile(this.files[0])">
 
@@ -236,10 +261,10 @@
     </div>
   </div>
 
-  <!-- TAB 3: IMAGES TO PDF -->
+  <!-- TAB 4: IMAGES TO PDF -->
   <div id="tab-img" class="panel">
     <div class="card">
-      <span class="sec-title">3. Φωτογραφίες / Αποδείξεις σε PDF (A4)</span>
+      <span class="sec-title">4. Φωτογραφίες / Τιμολόγια σε PDF (A4)</span>
       <div class="drop-box" onclick="document.getElementById('imgInput').click()">
         <strong>+ Επιλογή Φωτογραφιών (JPG / PNG)</strong>
         <small>Διάλεξε εικόνες από τη Βιβλιοθήκη Φωτογραφιών</small>
@@ -253,10 +278,10 @@
     </div>
   </div>
 
-  <!-- TAB 4: ROTATE & WATERMARK -->
+  <!-- TAB 5: ROTATE & WATERMARK -->
   <div id="tab-tools" class="panel">
     <div class="card">
-      <span class="sec-title">4. Περιστροφή &amp; Υδατογράφημα</span>
+      <span class="sec-title">5. Περιστροφή &amp; Υδατογράφημα</span>
       <div class="drop-box" onclick="document.getElementById('toolInput').click()">
         <strong>+ Επιλογή PDF για Επεξεργασία</strong>
         <small>Περιστροφή σελίδων ή προσθήκη σήμανσης</small>
@@ -272,7 +297,7 @@
         <option value="270">Περιστροφή Αριστερά (-90°)</option>
       </select>
 
-      <input type="text" id="watermarkText" placeholder="Υδατογράφημα (π.χ. ΑΝΤΙΓΡΑΦΟ ή κενό)">
+      <input type="text" id="watermarkText" placeholder="Υδατογράφημα (π.χ. COPY ή CONFIDENTIAL)">
       <button class="btn-main" onclick="runTools()">Εφαρμογή &amp; Λήψη PDF</button>
     </div>
   </div>
@@ -284,13 +309,22 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     const { PDFDocument, degrees, rgb, StandardFonts } = PDFLib;
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 1800);
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function fmtSize(bytes) {
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
     }
 
     function switchTab(id, btn) {
@@ -312,10 +346,65 @@
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
       }, 300);
-      showToast('Έτοιμο για αποθήκευση / Share!');
     }
 
-    // --- 1. MERGE ---
+    // --- 1. COMPRESS PDF ---
+    let compFileObj = null;
+    function handleCompFile(file) {
+      if (!file) return;
+      compFileObj = file;
+      const info = document.getElementById('compInfo');
+      info.style.display = 'block';
+      info.textContent = `Αρχικό αρχείο: ${file.name} (${fmtSize(file.size)})`;
+    }
+
+    async function runCompress() {
+      if (!compFileObj) { showToast('Επίλεξε πρώτα ένα PDF'); return; }
+      const [qStr, sStr] = document.getElementById('compLevel').value.split('|');
+      const quality = parseFloat(qStr);
+      const scale = parseFloat(sStr);
+      const info = document.getElementById('compInfo');
+
+      try {
+        const buf = await compFileObj.arrayBuffer();
+        const loadingTask = pdfjsLib.getDocument({ data: buf });
+        const srcPdf = await loadingTask.promise;
+        const outPdf = await PDFDocument.create();
+
+        for (let i = 1; i <= srcPdf.numPages; i++) {
+          info.textContent = `Συμπίεση σελίδας ${i} από ${srcPdf.numPages}...`;
+          const page = await srcPdf.getPage(i);
+          const viewport = page.getViewport({ scale });
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          const jpgDataUrl = canvas.toDataURL('image/jpeg', quality);
+          const jpgBytes = await fetch(jpgDataUrl).then(r => r.arrayBuffer());
+          const jpgImg = await outPdf.embedJpg(jpgBytes);
+
+          const origViewport = page.getViewport({ scale: 1.0 });
+          const newPage = outPdf.addPage([origViewport.width, origViewport.height]);
+          newPage.drawImage(jpgImg, {
+            x: 0,
+            y: 0,
+            width: origViewport.width,
+            height: origViewport.height
+          });
+        }
+
+        const outBytes = await outPdf.save();
+        info.textContent = `Ολοκληρώθηκε! ${fmtSize(compFileObj.size)} → ${fmtSize(outBytes.byteLength)}`;
+        showToast(`Νέο μέγεθος: ${fmtSize(outBytes.byteLength)}`);
+        downloadBytes(outBytes, 'Small_' + compFileObj.name);
+      } catch (err) {
+        info.textContent = 'Σφάλμα κατά τη σμίκρυνση του PDF.';
+      }
+    }
+
+    // --- 2. MERGE ---
     let mergeFiles = [];
     function handleMergeFiles(fileList) {
       for (const f of fileList) mergeFiles.push(f);
@@ -348,11 +437,7 @@
       renderMergeList();
     }
     async function runMerge() {
-      if (mergeFiles.length < 2) {
-        showToast('Διάλεξε τουλάχιστον 2 PDF');
-        return;
-      }
-      showToast('Ένωση σε εξέλιξη...');
+      if (mergeFiles.length < 2) { showToast('Διάλεξε τουλάχιστον 2 PDF'); return; }
       const mergedPdf = await PDFDocument.create();
       for (const file of mergeFiles) {
         const buf = await file.arrayBuffer();
@@ -361,10 +446,11 @@
         copiedPages.forEach(p => mergedPdf.addPage(p));
       }
       const outBytes = await mergedPdf.save();
+      showToast('Έτοιμο!');
       downloadBytes(outBytes, document.getElementById('mergeOutName').value || 'Merged.pdf');
     }
 
-    // --- 2. SPLIT / EXTRACT ---
+    // --- 3. SPLIT / EXTRACT ---
     let splitFileObj = null;
     let splitTotalPages = 0;
     async function handleSplitFile(file) {
@@ -408,10 +494,11 @@
       const copied = await newPdf.copyPages(srcPdf, pages);
       copied.forEach(p => newPdf.addPage(p));
       const outBytes = await newPdf.save();
+      showToast('Έτοιμο!');
       downloadBytes(outBytes, document.getElementById('splitOutName').value || 'Extracted.pdf');
     }
 
-    // --- 3. IMAGES TO PDF ---
+    // --- 4. IMAGES TO PDF ---
     let imgFiles = [];
     function handleImgFiles(fileList) {
       for (const f of fileList) imgFiles.push(f);
@@ -423,7 +510,6 @@
     }
     async function runImagesToPdf() {
       if (imgFiles.length === 0) { showToast('Διάλεξε πρώτα φωτογραφίες'); return; }
-      showToast('Δημιουργία PDF...');
       const pdfDoc = await PDFDocument.create();
       const a4W = 595.28, a4H = 841.89;
       for (const file of imgFiles) {
@@ -441,12 +527,13 @@
         });
       }
       const outBytes = await pdfDoc.save();
+      showToast('Έτοιμο!');
       downloadBytes(outBytes, document.getElementById('imgOutName').value || 'Scan.pdf');
     }
 
-    // --- 4. ROTATE & WATERMARK ---
+    // --- 5. ROTATE & WATERMARK ---
     let toolFileObj = null;
-    async function handleToolFile(file) {
+    function handleToolFile(file) {
       if (!file) return;
       toolFileObj = file;
       const info = document.getElementById('toolInfo');
@@ -481,6 +568,7 @@
       });
 
       const outBytes = await pdfDoc.save();
+      showToast('Έτοιμο!');
       downloadBytes(outBytes, 'Edited_' + toolFileObj.name);
     }
   </script>
