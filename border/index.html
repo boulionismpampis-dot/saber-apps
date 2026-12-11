@@ -21,6 +21,7 @@
       --amber: #ffbe00;
       --green: #00e676;
       --red: #ff3b30;
+      --pink: #ff2a6d;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     body {
@@ -28,7 +29,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-      padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 20px) 12px;
+      padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 22px) 12px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -54,8 +55,8 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
       background: var(--surface);
       padding: 4px;
       border-radius: 13px;
@@ -66,9 +67,9 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
-      padding: 9px 2px;
+      padding: 9px 1px;
       border-radius: 9px;
       cursor: pointer;
     }
@@ -95,273 +96,317 @@
       align-items: center;
     }
 
-    /* BORDER CARDS */
+    /* TRAFFIC & BORDER CARDS */
+    .sub-pills { display: flex; gap: 6px; margin-bottom: 10px; }
+    .sub-pill {
+      flex: 1; background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); padding: 8px 4px; border-radius: 10px;
+      font-size: 11px; font-weight: 800; text-align: center; cursor: pointer;
+    }
+    .sub-pill.active { border-color: var(--cyan); color: var(--cyan); background: #07191f; }
+
     .border-item {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 13px;
-      margin-bottom: 9px;
+      padding: 12px;
+      margin-bottom: 8px;
     }
-    .border-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    .border-name { font-size: 16px; font-weight: 800; color: var(--text); }
+    .border-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .border-name { font-size: 15px; font-weight: 800; color: var(--text); }
     .border-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .tag {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 3px 7px;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
+    .tag { font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
     .tag.eu { background: #072113; color: var(--green); border: 1px solid #12472a; }
     .tag.roam { background: #290c0c; color: var(--red); border: 1px solid #521717; }
-    .border-meta {
-      display: flex;
-      gap: 10px;
-      font-size: 11px;
-      color: var(--cyan);
-      margin: 8px 0 10px 0;
-    }
+    .tag.hot { background: #261605; color: var(--amber); border: 1px solid #4d2c0a; }
+    .border-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--cyan); margin: 7px 0 9px 0; }
     .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     .link-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      text-decoration: none;
-      text-align: center;
-      padding: 9px 6px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 700;
-      display: block;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      text-decoration: none; text-align: center; padding: 9px 6px; border-radius: 9px;
+      font-size: 12px; font-weight: 700; display: block; cursor: pointer;
     }
     .link-btn.primary { border-color: var(--cyan); color: var(--cyan); background: #07191f; }
+    .link-btn.waze { border-color: #33ccff; color: #33ccff; background: #061b24; }
 
-    /* FX CONVERTER */
+    /* PHRASEBOOK / TRANSLATOR */
+    .search-input {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--cyan);
+      color: var(--text); padding: 11px 12px; border-radius: 11px; font-size: 15px;
+      font-weight: 700; margin-bottom: 8px; user-select: text; outline: none;
+    }
+    .cat-strip {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none;
+    }
+    .cat-strip::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .cat-chip.active { border-color: var(--amber); color: var(--amber); background: #1c1504; }
+
+    .phrase-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
+      padding: 12px; margin-bottom: 8px;
+    }
+    .ph-gr { font-size: 16px; font-weight: 800; color: var(--amber); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .ph-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+    .ph-lang {
+      background: var(--surface-2); border-radius: 8px; padding: 7px 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .ph-flag { font-size: 11px; font-weight: 800; color: var(--cyan); min-width: 34px; }
+    .ph-txt { flex: 1; font-size: 13px; font-weight: 700; color: var(--text); }
+    .ph-phon { display: block; font-size: 11px; color: var(--green); font-weight: 600; margin-top: 1px; }
+    .big-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--muted);
+      padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
+    }
+
+    /* FULLSCREEN SHOW CARD MODAL */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.96);
+      z-index: 999; padding: 24px 18px; flex-direction: column; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #111118; border: 2px solid var(--cyan); border-radius: 18px; padding: 20px;
+    }
+
+    /* FX & TRIP & DOCS */
     .fx-hero {
       background: linear-gradient(145deg, #07181f, #1a1406);
-      border: 1px solid var(--cyan);
-      border-radius: 15px;
-      padding: 14px;
-      margin-bottom: 10px;
+      border: 1px solid var(--cyan); border-radius: 15px; padding: 14px; margin-bottom: 10px;
     }
-    .fx-input-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    input[type="number"], select {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: 800;
-      user-select: text;
-      outline: none;
+    .fx-input-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+    input[type="number"], input[type="text"].std, select {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 10px; border-radius: 10px; font-size: 15px; font-weight: 800; user-select: text; outline: none;
     }
     input[type="number"] { flex: 1; font-family: ui-monospace, monospace; }
-    .fx-result {
-      font-family: ui-monospace, monospace;
-      font-size: 26px;
-      font-weight: 900;
-      color: var(--amber);
-      margin: 6px 0;
-    }
-    .fx-rate-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .quick-chips {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-    }
+    .fx-result { font-family: ui-monospace, monospace; font-size: 25px; font-weight: 900; color: var(--amber); margin: 5px 0; }
+    .fx-rate-line { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+    .quick-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
     .q-chip {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 4px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 4px; border-radius: 8px; font-size: 12px; font-weight: 700; text-align: center;
     }
     .cheat-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 7px 0;
-      border-bottom: 1px solid #1a1a24;
-      font-family: ui-monospace, monospace;
-      font-size: 13px;
+      display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #1a1a24;
+      font-family: ui-monospace, monospace; font-size: 13px;
     }
     .cheat-row:last-child { border-bottom: none; }
-
-    /* TRIP CALC */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-    .field input { width: 100%; }
+    .field input, .field select { width: 100%; }
     .res-box {
-      background: #07191f;
-      border: 1px solid var(--cyan);
-      border-radius: 11px;
-      padding: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 6px;
+      background: #07191f; border: 1px solid var(--cyan); border-radius: 11px; padding: 12px;
+      display: flex; justify-content: space-between; align-items: center; margin-top: 6px;
     }
     .res-box strong { font-family: ui-monospace, monospace; font-size: 20px; color: var(--green); }
-
-    /* CHECKLIST */
     .chk-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 4px;
-      border-bottom: 1px solid #1a1a24;
-      font-size: 14px;
-      cursor: pointer;
+      display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid #1a1a24; font-size: 13px; cursor: pointer;
     }
     .chk-item:last-child { border-bottom: none; }
     .chk-box {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      border: 2px solid var(--cyan);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 14px;
-      color: #000;
-      flex-shrink: 0;
+      width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--cyan);
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: #000; flex-shrink: 0;
     }
     .chk-item.done .chk-box { background: var(--green); border-color: var(--green); }
     .chk-item.done span { text-decoration: line-through; color: var(--muted); }
 
+    .speed-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
+    .speed-table th { color: var(--cyan); padding: 6px 2px; border-bottom: 1px solid var(--border); }
+    .speed-table td { padding: 7px 2px; border-bottom: 1px solid #1a1a24; font-weight: 700; }
+
     .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--cyan);
-      color: #000;
-      font-weight: 800;
-      font-size: 13px;
-      padding: 8px 16px;
-      border-radius: 99px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-      z-index: 99;
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--cyan); color: #000; font-weight: 800; font-size: 13px;
+      padding: 8px 16px; border-radius: 99px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 999;
     }
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">BORDER<span>PULSE</span></div>
-    <div class="status-pill" id="netBadge">FX LIVE</div>
+    <div class="brand">BORDER<span>PULSE</span> v2</div>
+    <div class="status-pill" id="netBadge">READY</div>
   </header>
 
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('borders', this)">ΣΥΝΟΡΑ</button>
+    <button class="tab-btn active" onclick="switchTab('traffic', this)">ΚΙΝΗΣΗ</button>
+    <button class="tab-btn" onclick="switchTab('radar', this)">ΚΑΜΕΡΕΣ</button>
+    <button class="tab-btn" onclick="switchTab('speak', this)">ΛΕΞΙΚΟ</button>
     <button class="tab-btn" onclick="switchTab('fx', this)">ΙΣΟΤΙΜΙΑ</button>
-    <button class="tab-btn" onclick="switchTab('trip', this)">ΤΑΞΙΔΙ</button>
-    <button class="tab-btn" onclick="switchTab('docs', this)">ΕΓΓΡΑΦΑ</button>
+    <button class="tab-btn" onclick="switchTab('vault', this)">ΤΑΞΙΔΙ</button>
   </div>
 
-  <!-- TAB 1: BORDERS -->
-  <div id="tab-borders" class="panel active">
-    <div class="border-item">
-      <div class="border-top">
-        <div>
-          <div class="border-name">🇹🇷 Κήποι / İpsala</div>
-          <div class="border-sub">Ελλάδα ↔ Τουρκία (Εγνατία Οδός)</div>
+  <!-- TAB 1: LIVE TRAFFIC (THESSALONIKI + GREECE + BORDERS) -->
+  <div id="tab-traffic" class="panel active">
+    <div class="sub-pills">
+      <div class="sub-pill active" onclick="setTrafficView('skg', this)">🏙️ Θεσσαλονίκη &amp; ΕΛ</div>
+      <div class="sub-pill" onclick="setTrafficView('borders', this)">🛂 Σύνορα</div>
+    </div>
+
+    <div id="view-skg">
+      <div class="border-item">
+        <div class="border-top">
+          <div>
+            <div class="border-name">🚧 Περιφερειακός &amp; Έργα FlyOver</div>
+            <div class="border-sub">Κόμβοι Ευκαρπίας – Τούμπα – Κωνσταντινοπολίτικα – Πυλαία</div>
+          </div>
+          <span class="tag hot">HOTSPOT</span>
         </div>
-        <span class="tag roam">NO EU ROAMING</span>
+        <div class="border-meta"><span>⚠️ Έλεγχος πριν ξεκινήσεις</span><span>📍 Εσωτερική Περιφερειακή</span></div>
+        <div class="btn-row">
+          <a class="link-btn primary" href="https://www.google.com/maps/@40.6465,22.9715,13z/data=!5m1!1e1" target="_blank">🚦 Live Κίνηση Χάρτη</a>
+          <a class="link-btn waze" href="https://www.waze.com/live-map/directions?ll=40.6465%2C22.9715&z=13" target="_blank">👻 Waze FlyOver</a>
+        </div>
       </div>
-      <div class="border-meta"><span>🕒 Ώρα TR: +1h</span><span>📄 Διαβατήριο ή Νέα Ταυτότητα + Πρ. Κάρτα</span></div>
-      <div class="btn-row">
-        <a class="link-btn primary" href="https://www.google.com/maps/@40.9355,26.3228,14z/data=!5m1!1e1" target="_blank">🚦 Live Κίνηση Χάρτη</a>
-        <a class="link-btn" href="https://www.egnatia.eu/" target="_blank">📹 Κάμερες Εγνατίας</a>
+
+      <div class="border-item">
+        <div class="border-top">
+          <div>
+            <div class="border-name">🛣️ Εγνατία Οδός (SKG → Καβάλα / Κήποι)</div>
+            <div class="border-sub">Δερβένι – Διόδια Ανάληψης – Ασπροβάλτα – Καβάλα</div>
+          </div>
+          <span class="tag eu">ΕΓΝΑΤΙΑ</span>
+        </div>
+        <div class="btn-row" style="margin-top:8px;">
+          <a class="link-btn primary" href="https://www.google.com/maps/@40.7150,23.2500,11z/data=!5m1!1e1" target="_blank">🚦 Live Εγνατία</a>
+          <a class="link-btn" href="https://www.egnatia.eu/" target="_blank">📹 Κάμερες Εγνατίας</a>
+        </div>
+      </div>
+
+      <div class="border-item">
+        <div class="border-top">
+          <div>
+            <div class="border-name">🚛 Δυτική Είσοδος / ΚΤΕΛ / Λιμάνι / ΠΑΘΕ</div>
+            <div class="border-sub">Μοναστηρίου – Γιαννιτσών – Διόδια Μαλγάρων – Τέμπη</div>
+          </div>
+          <span class="tag hot">LOGISTICS</span>
+        </div>
+        <div class="btn-row" style="margin-top:8px;">
+          <a class="link-btn primary" href="https://www.google.com/maps/@40.6480,22.9050,13z/data=!5m1!1e1" target="_blank">🚦 ΚΤΕΛ &amp; Λιμάνι</a>
+          <a class="link-btn primary" href="https://www.google.com/maps/@40.5980,22.6850,12z/data=!5m1!1e1" target="_blank">🚦 Μάλγαρα / ΠΑΘΕ</a>
+        </div>
+      </div>
+
+      <div class="border-item">
+        <div class="border-top">
+          <div>
+            <div class="border-name">🏛️ Κέντρο Θεσσαλονίκης &amp; Ανατολικά</div>
+            <div class="border-sub">Τσιμισκή – Εγνατία – Βασ. Όλγας – Λεωφ. Γεωργικής Σχολής (Θέρμη)</div>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:8px;">
+          <a class="link-btn primary" href="https://www.google.com/maps/@40.6320,22.9440,14z/data=!5m1!1e1" target="_blank">🚦 Κέντρο SKG</a>
+          <a class="link-btn primary" href="https://www.google.com/maps/@40.5650,22.9950,13z/data=!5m1!1e1" target="_blank">🚦 Θέρμη / Αεροδρόμιο</a>
+        </div>
       </div>
     </div>
 
-    <div class="border-item">
-      <div class="border-top">
-        <div>
-          <div class="border-name">🇲🇰 Εύζωνοι / Bogorodica</div>
-          <div class="border-sub">Ελλάδα ↔ Βόρεια Μακεδονία (Π.Α.Θ.Ε.)</div>
+    <div id="view-borders" style="display:none;">
+      <div class="border-item">
+        <div class="border-top">
+          <div>
+            <div class="border-name">🇹🇷 Κήποι / İpsala</div>
+            <div class="border-sub">Ελλάδα ↔ Τουρκία</div>
+          </div>
+          <span class="tag roam">NO EU ROAMING</span>
         </div>
-        <span class="tag roam">NO EU ROAMING</span>
+        <div class="border-meta"><span>🕒 Ώρα TR: +1h</span><span>📄 Διαβατήριο / Νέα Ταυτότητα</span></div>
+        <div class="btn-row">
+          <a class="link-btn primary" href="https://www.google.com/maps/@40.9355,26.3228,14z/data=!5m1!1e1" target="_blank">🚦 Live Κίνηση</a>
+          <a class="link-btn waze" href="https://www.waze.com/live-map/directions?ll=40.9355%2C26.3228&z=14" target="_blank">👻 Waze Σύνορα</a>
+        </div>
       </div>
-      <div class="border-meta"><span>🕒 Ώρα MK: -1h</span><span>📄 Διαβατήριο / Ταυτότητα + Πρ. Κάρτα</span></div>
-      <div class="btn-row">
-        <a class="link-btn primary" href="https://www.google.com/maps/@41.1147,22.5469,14z/data=!5m1!1e1" target="_blank">🚦 Live Κίνηση Χάρτη</a>
-        <a class="link-btn" href="https://amsm.mk/en/roads-info" target="_blank">📹 AMSM Κάμερες MK</a>
-      </div>
-    </div>
 
-    <div class="border-item">
-      <div class="border-top">
-        <div>
-          <div class="border-name">🇧🇬 Προμαχώνας / Kulata</div>
-          <div class="border-sub">Ελλάδα ↔ Βουλγαρία (Σέρρες / Σόφια)</div>
+      <div class="border-item">
+        <div class="border-top">
+          <div>
+            <div class="border-name">🇲🇰 Εύζωνοι / Bogorodica</div>
+            <div class="border-sub">Ελλάδα ↔ Βόρεια Μακεδονία</div>
+          </div>
+          <span class="tag roam">NO EU ROAMING</span>
         </div>
-        <span class="tag eu">EU ROAMING OK</span>
+        <div class="border-meta"><span>🕒 Ώρα MK: -1h</span><span>📄 Πράσινη Κάρτα</span></div>
+        <div class="btn-row">
+          <a class="link-btn primary" href="https://www.google.com/maps/@41.1147,22.5469,14z/data=!5m1!1e1" target="_blank">🚦 Live Κίνηση</a>
+          <a class="link-btn" href="https://amsm.mk/en/roads-info" target="_blank">📹 AMSM Κάμερες</a>
+        </div>
       </div>
-      <div class="border-meta"><span>🕒 Ίδια Ώρα</span><span>🎫 Απαιτείται Ηλεκτρονική Βινιέτα BG</span></div>
-      <div class="btn-row">
-        <a class="link-btn primary" href="https://www.google.com/maps/@41.3806,23.3622,14z/data=!5m1!1e1" target="_blank">🚦 Live Κίνηση Χάρτη</a>
-        <a class="link-btn" href="https://web.bgtoll.bg/" target="_blank">🎫 Αγορά Βινιέτας BG</a>
-      </div>
-    </div>
 
-    <div class="border-item">
-      <div class="border-top">
-        <div>
-          <div class="border-name">🇧🇬 Εξοχή / Ilinden (Νευροκόπι)</div>
-          <div class="border-sub">Ελλάδα ↔ Βουλγαρία (Προς Bansko)</div>
+      <div class="border-item">
+        <div class="border-top">
+          <div>
+            <div class="border-name">🇧🇬 Προμαχώνας / Kulata</div>
+            <div class="border-sub">Ελλάδα ↔ Βουλγαρία</div>
+          </div>
+          <span class="tag eu">EU ROAMING OK</span>
         </div>
-        <span class="tag eu">EU ROAMING OK</span>
+        <div class="border-meta"><span>🎫 Απαιτείται Βινιέτα BG</span></div>
+        <div class="btn-row">
+          <a class="link-btn primary" href="https://www.google.com/maps/@41.3806,23.3622,14z/data=!5m1!1e1" target="_blank">🚦 Live Κίνηση</a>
+          <a class="link-btn" href="https://web.bgtoll.bg/" target="_blank">🎫 Βινιέτα BG</a>
+        </div>
       </div>
-      <div class="border-meta"><span>🕒 Ίδια Ώρα</span><span>🏔️ Ορεινή Διάβαση • Βινιέτα BG</span></div>
-      <div class="btn-row">
-        <a class="link-btn primary" href="https://www.google.com/maps/@41.4302,23.8548,14z/data=!5m1!1e1" target="_blank">🚦 Live Κίνηση Χάρτη</a>
-        <a class="link-btn" href="https://web.bgtoll.bg/" target="_blank">🎫 BGTOLL Official</a>
-      </div>
-    </div>
 
-    <div class="border-item">
-      <div class="border-top">
-        <div>
-          <div class="border-name">🇲🇰 Νίκη / Medžitlija</div>
-          <div class="border-sub">Φλώρινα ↔ Μπίτολα / Μαύροβο</div>
+      <div class="border-item">
+        <div class="border-top">
+          <div>
+            <div class="border-name">🇧🇬 Εξοχή / Νευροκόπι &amp; 🇲🇰 Νίκη</div>
+            <div class="border-sub">Προς Bansko / Μπίτολα</div>
+          </div>
         </div>
-        <span class="tag roam">NO EU ROAMING</span>
-      </div>
-      <div class="border-meta"><span>🕒 Ώρα MK: -1h</span><span>📄 Πράσινη Κάρτα Υποχρεωτική</span></div>
-      <div class="btn-row">
-        <a class="link-btn primary" href="https://www.google.com/maps/@40.9161,21.4214,14z/data=!5m1!1e1" target="_blank">🚦 Live Κίνηση Χάρτη</a>
-        <a class="link-btn" href="https://amsm.mk/en/roads-info" target="_blank">📹 AMSM Δρόμοι</a>
+        <div class="btn-row" style="margin-top:8px;">
+          <a class="link-btn primary" href="https://www.google.com/maps/@41.4302,23.8548,14z/data=!5m1!1e1" target="_blank">🚦 Εξοχή (BG)</a>
+          <a class="link-btn primary" href="https://www.google.com/maps/@40.9161,21.4214,14z/data=!5m1!1e1" target="_blank">🚦 Νίκη (MK)</a>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- TAB 2: FX CONVERTER -->
+  <!-- TAB 2: RADAR, CAMERAS & WAZE ALERTS -->
+  <div id="tab-radar" class="panel">
+    <div class="card" style="border-color:#33ccff; background:linear-gradient(145deg, #061821, #0e0e13);">
+      <div class="sec-title"><span style="color:#33ccff;">👻 WAZE LIVE RADAR &amp; ΑΣΤΥΝΟΜΙΑ</span></div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.4;">
+        Άνοιξε τον ζωντανό χάρτη αναφορών για μπλόκα, αστυνομία, σταθερές κάμερες ταχύτητας και ατυχήματα στην περιοχή σου:
+      </div>
+      <div class="btn-row">
+        <a class="link-btn waze" href="https://www.waze.com/live-map/directions?ll=40.6350%2C22.9500&z=12" target="_blank">📡 Waze Θεσσαλονίκη</a>
+        <a class="link-btn waze" href="waze://?ll=40.6350,22.9500&navigate=yes" target="_blank">📲 Άνοιγμα Waze App</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>📸 ΓΝΩΣΤΑ ΣΗΜΕΙΑ ΚΑΜΕΡΩΝ &amp; ΕΛΕΓΧΩΝ</span><button class="q-chip" style="padding:3px 8px;color:var(--amber);" onclick="addRadarSpot()">+ Νέο Σημείο</button></div>
+      <div id="radarList"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>🚨 ΟΡΙΑ ΤΑΧΥΤΗΤΑΣ &amp; ΑΛΚΟΟΛ (ΒΑΛΚΑΝΙΑ)</span></div>
+      <table class="speed-table">
+        <tr><th>Χώρα</th><th>Πόλη</th><th>Εκτός</th><th>Εθνική</th><th>Αλκοόλ</th></tr>
+        <tr><td>🇬🇷 ΕΛ</td><td>50</td><td>90</td><td>130</td><td>0.50</td></tr>
+        <tr><td>🇹🇷 TR</td><td>50</td><td>90</td><td>130-140</td><td style="color:var(--red);">0.00*</td></tr>
+        <tr><td>🇧🇬 BG</td><td>50</td><td>90</td><td>140</td><td>0.50</td></tr>
+        <tr><td>🇲🇰 MK</td><td>50</td><td>80</td><td>120</td><td>0.50</td></tr>
+      </table>
+      <div style="font-size:10px;color:var(--muted);margin-top:6px;">*Στην Τουρκία ισχύει μηδενική ανοχή για επαγγελματικά/ενοικιαζόμενα &amp; αυστηρά πρόστιμα σε κάμερες μέσης ωριαίας ταχύτητας (EDS).</div>
+    </div>
+  </div>
+
+  <!-- TAB 3: OFFLINE PHRASEBOOK & SMART TRANSLATOR -->
+  <div id="tab-speak" class="panel">
+    <input type="text" class="search-input" id="phraseSearch" placeholder="Γράψε στα Ελληνικά (π.χ. τι κάνεις, πού είναι, νερό)..." oninput="renderPhrases()">
+
+    <div class="cat-strip" id="phraseCats"></div>
+    <div id="phraseList"></div>
+  </div>
+
+  <!-- TAB 4: FX CONVERTER -->
   <div id="tab-fx" class="panel">
     <div class="fx-hero">
       <div class="sec-title"><span>ΜΕΤΑΤΡΟΠΕΑΣ ΣΥΝΑΛΛΑΓΜΑΤΟΣ</span><span id="fxTimestamp" style="color:var(--cyan);">OFFLINE VAULT</span></div>
@@ -395,23 +440,27 @@
     </div>
   </div>
 
-  <!-- TAB 3: TRIP & FUEL -->
-  <div id="tab-trip" class="panel">
-    <div class="card">
-      <div class="sec-title"><span>ΕΤΟΙΜΕΣ ΔΙΑΔΡΟΜΕΣ ΑΠΟ ΘΕΣΣΑΛΟΝΙΚΗ</span></div>
-      <div class="btn-row" style="margin-bottom:10px;">
-        <button class="link-btn" onclick="presetTrip(600, 1.35)">🇹🇷 Istanbul (600 km)</button>
-        <button class="link-btn" onclick="presetTrip(220, 1.32)">🇧🇬 Bansko (220 km)</button>
-        <button class="link-btn" onclick="presetTrip(240, 1.28)">🇲🇰 Σκόπια (240 km)</button>
-        <button class="link-btn" onclick="presetTrip(300, 1.32)">🇧🇬 Σόφια (300 km)</button>
+  <!-- TAB 5: SMART VAULT (PARKING PIN, FUEL, DOCS) -->
+  <div id="tab-vault" class="panel">
+    <!-- SMART PARKING PIN -->
+    <div class="card" style="border-color:var(--green);">
+      <div class="sec-title"><span style="color:var(--green);">📍 ΕΞΥΠΝΟ PIN ΠΑΡΚΑΡΙΣΜΑΤΟΣ (OFFLINE GPS)</span></div>
+      <div id="parkStatus" style="font-size:12px;color:var(--muted);margin-bottom:8px;">Δεν έχει αποθηκευτεί θέση παρκαρίσματος.</div>
+      <div class="btn-row">
+        <button class="link-btn primary" style="border-color:var(--green);color:var(--green);" onclick="saveParkingPin()">📌 Αποθήκευση Θέσης</button>
+        <a class="link-btn" id="parkNavBtn" href="#" target="_blank" style="opacity:0.4;pointer-events:none;">🧭 Πήγαινέ με στο Αμάξι</a>
       </div>
+    </div>
 
+    <!-- FUEL CALCULATOR -->
+    <div class="card">
+      <div class="sec-title"><span>⛽ ΥΠΟΛΟΓΙΣΤΗΣ ΚΑΥΣΙΜΩΝ</span></div>
       <div class="grid-2">
         <div class="field"><label>Απόσταση (km)</label><input type="number" id="trKm" value="600" inputmode="decimal" oninput="calcTrip()"></div>
         <div class="field"><label>Κατανάλωση (L/100)</label><input type="number" id="trCons" value="6.2" step="0.1" inputmode="decimal" oninput="calcTrip()"></div>
       </div>
       <div class="grid-2">
-        <div class="field"><label>Τιμή Καυσίμου (€/L)</label><input type="number" id="trPrice" value="1.55" step="0.01" inputmode="decimal" oninput="calcTrip()"></div>
+        <div class="field"><label>Τιμή (€/L)</label><input type="number" id="trPrice" value="1.55" step="0.01" inputmode="decimal" oninput="calcTrip()"></div>
         <div class="field">
           <label>Διαδρομή</label>
           <select id="trRound" onchange="calcTrip()">
@@ -420,7 +469,6 @@
           </select>
         </div>
       </div>
-
       <div class="res-box">
         <div>
           <div style="font-size:11px;color:var(--muted);">ΣΥΝΟΛΟ ΚΑΥΣΙΜΩΝ</div>
@@ -430,55 +478,34 @@
       </div>
     </div>
 
+    <!-- CHECKLIST -->
     <div class="card">
-      <div class="sec-title"><span>ΧΡΗΣΙΜΑ PORTALS ΔΙΟΔΙΩΝ &amp; ΒΙΝΙΕΤΑΣ</span></div>
-      <div class="btn-row">
-        <a class="link-btn primary" href="https://web.bgtoll.bg/" target="_blank">🇧🇬 BGTOLL (Βινιέτα)</a>
-        <a class="link-btn primary" href="https://hgsmusteri.ptt.gov.tr/" target="_blank">🇹🇷 HGS Τουρκίας</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB 4: DOCS & SOS -->
-  <div id="tab-docs" class="panel">
-    <div class="card">
-      <div class="sec-title"><span>CHECKLIST ΕΞΟΔΟΥ ΕΚΤΟΣ ΣΥΝΟΡΩΝ</span><button class="q-chip" style="padding:3px 8px;" onclick="resetChecklist()">Reset</button></div>
+      <div class="sec-title"><span>📋 CHECKLIST ΣΥΝΟΡΩΝ</span><button class="q-chip" style="padding:3px 8px;" onclick="resetChecklist()">Reset</button></div>
       <div id="checklistBox"></div>
     </div>
+  </div>
 
-    <div class="card">
-      <div class="sec-title"><span>SOS &amp; ΠΡΟΞΕΝΕΙΑ</span></div>
-      <div style="font-size:13px;line-height:1.7;color:var(--muted);">
-        <div>🚨 Ευρωπαϊκό &amp; Διεθνές SOS: <strong style="color:var(--amber);">112</strong></div>
-        <div>🇹🇷 Γεν. Προξενείο Κωνσταντινούπολης: <strong style="color:var(--cyan);">+90 212 393 8290</strong></div>
-        <div>🇲🇰 Πρεσβεία Σκοπίων: <strong style="color:var(--cyan);">+389 2 321 9260</strong></div>
-        <div>🇧🇬 Πρεσβεία Σόφιας: <strong style="color:var(--cyan);">+359 2 946 1027</strong></div>
-      </div>
+  <!-- FULLSCREEN PHRASE SHOW MODAL -->
+  <div class="modal-overlay" id="showModal" onclick="this.classList.remove('open')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div id="modalGr" style="font-size:14px;color:var(--muted);margin-bottom:14px;"></div>
+      <div id="modalBody" style="display:flex;flex-direction:column;gap:12px;"></div>
+      <button class="link-btn primary" style="margin-top:18px;width:100%;" onclick="document.getElementById('showModal').classList.remove('open')">Κλείσιμο</button>
     </div>
   </div>
 
-  <div class="toast" id="toast">Αποθηκεύτηκε!</div>
+  <div class="toast" id="toast">Έτοιμο!</div>
 
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    // Fallback rates if completely offline on first run
-    const DEFAULT_RATES = {
-      TRY: 38.50,
-      BGN: 1.9558,
-      MKD: 61.50
-    };
-
-    let rates = JSON.parse(localStorage.getItem('borderpulse_rates_v1')) || { ...DEFAULT_RATES };
-    let customRates = JSON.parse(localStorage.getItem('borderpulse_custom_rates_v1')) || {};
-
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 1500);
+      setTimeout(() => t.classList.remove('show'), 1600);
     }
 
     function switchTab(id, btn) {
@@ -488,65 +515,174 @@
       btn.classList.add('active');
     }
 
-    // --- FX LOGIC ---
-    function getEffectiveRate(curr) {
-      return customRates[curr] ? customRates[curr] : rates[curr];
+    function setTrafficView(v, el) {
+      document.querySelectorAll('.sub-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('view-skg').style.display = v === 'skg' ? 'block' : 'none';
+      document.getElementById('view-borders').style.display = v === 'borders' ? 'block' : 'none';
     }
 
-    function setFxAmt(val) {
-      document.getElementById('fxAmount').value = val;
-      calcFx();
+    // --- RADAR SPOTS ---
+    const DEFAULT_RADARS = [
+      { title: 'Περιφερειακός SKG (Κόμβος Μακρυγιάννη / Ευκαρπίας)', desc: 'Συχνά μπλόκα ραντάρ & σταθερές κάμερες (Όριο 80-90 km/h)' },
+      { title: 'Εγνατία Οδός — Τούνελ & Διόδια Ανάληψης / Ασπροβάλτας', desc: 'Κάμερες εντός σηράγγων (Όριο 80 km/h) & μπλόκα στα διόδια' },
+      { title: 'ΠΑΘΕ — Διόδια Μαλγάρων & Κλειδί Ημαθίας', desc: 'Συνεργεία Τροχαίας μετά τα διόδια (Όριο 120-130 km/h)' },
+      { title: 'Βουλγαρία (Kulata → Σόφια / Bansko)', desc: 'Σταθερές κάμερες & περιπολικά στα χωριά (Όριο 50 km/h) + έλεγχος Βινιέτας' },
+      { title: 'Β. Μακεδονία (Gevgelija → Σκόπια)', desc: 'Μπλόκα ραντάρ στην είσοδο/έξοδο των τούνελ & στα διόδια' },
+      { title: 'Τουρκία (İpsala → Κωνσταντινούπολη)', desc: 'Πύλες EDS μέσης ωριαίας ταχύτητας & έλεγχοι Jandarma πριν τα διόδια' }
+    ];
+    let radars = JSON.parse(localStorage.getItem('borderpulse_radars_v2')) || [...DEFAULT_RADARS];
+
+    function renderRadars() {
+      const box = document.getElementById('radarList');
+      box.innerHTML = radars.map((r, i) => `
+        <div style="padding:9px 0;border-bottom:1px solid #1a1a24;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--text);">📸 ${r.title}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">${r.desc}</div>
+          </div>
+          ${i >= DEFAULT_RADARS.length ? `<button class="big-btn" style="color:var(--red);" onclick="delRadar(${i})">×</button>` : ''}
+        </div>
+      `).join('');
+    }
+    function addRadarSpot() {
+      const title = prompt('Σημείο Κάμερας / Μπλόκου (π.χ. Λεωφ. Γεωργικής Σχολής):');
+      if (!title) return;
+      const desc = prompt('Σημείωση (π.χ. Ραντάρ στο ρεύμα προς Θέρμη):', 'Προσοχή στο όριο ταχύτητας') || '';
+      radars.push({ title: title.trim(), desc: desc.trim() });
+      localStorage.setItem('borderpulse_radars_v2', JSON.stringify(radars));
+      renderRadars();
+      showToast('Αποθηκεύτηκε το σημείο!');
+    }
+    function delRadar(idx) {
+      radars.splice(idx, 1);
+      localStorage.setItem('borderpulse_radars_v2', JSON.stringify(radars));
+      renderRadars();
     }
 
+    // --- OFFLINE MULTI-LANGUAGE PHRASEBOOK (EL -> EN / TR / BG / MK) ---
+    const PHRASES = [
+      { cat: 'Βασικά', gr: 'Γεια σου / Καλημέρα', en: 'Hello / Good morning', enP: 'Χελόου / Γκουντ μόρνινγκ', tr: 'Merhaba / Günaydın', trP: 'Μερχαμπά / Γκιουναϊντίν', bg: 'Здравей / Добро утро', bgP: 'Ζντραβέι / Ντόμπρο ούτρο', mk: 'Здраво / Добро утро', mkP: 'Ζντράβο / Ντόμπρο ούτρο' },
+      { cat: 'Βασικά', gr: 'Τι κάνεις; Πώς είσαι;', en: 'How are you?', enP: 'Χάου αρ γιου;', tr: 'Nasılsın? İyi misin?', trP: 'Νασίλσιν; Ιγί μισίν;', bg: 'Как си? Добре ли си?', bgP: 'Κακ σι; Ντομπρέ λι σι;', mk: 'Како си? Добар си?', mkP: 'Κάκο σι; Ντόμπαρ σι;' },
+      { cat: 'Βασικά', gr: 'Ευχαριστώ πολύ / Παρακαλώ', en: 'Thank you very much / Please', enP: 'Θενκ γιου βέρι ματς / Πλιζ', tr: 'Çok teşekkür ederim / Lütfen', trP: 'Τσοκ τεσεκιούρ εντερίμ / Λιούτφεν', bg: 'Много благодаря / Моля', bgP: 'Μνόγκο μπλαγκονταριά / Μόλια', mk: 'Многу благодарам / Молам', mkP: 'Μνόγκου μπλαγκοντάραμ / Μόλαμ' },
+      { cat: 'Βασικά', gr: 'Ναι / Όχι / Εντάξει', en: 'Yes / No / Okay', enP: 'Γιες / Νόου / Οκέι', tr: 'Evet / Hayır / Tamam', trP: 'Εβέτ / Χαΐρ / Ταμάμ', bg: 'Да / Не / Добре', bgP: 'Ντα / Νε / Ντομπρέ', mk: 'Да / Не / Во ред', mkP: 'Ντα / Νε / Βο ρεντ' },
+      { cat: 'Βασικά', gr: 'Δεν καταλαβαίνω', en: 'I do not understand', enP: 'Άι ντου νοτ αντερστάντ', tr: 'Anlamıyorum', trP: 'Ανλαμίγιορουμ', bg: 'Не разбирам', bgP: 'Νε ραζμπίραμ', mk: 'Не разбирам', mkP: 'Νε ράζμπιραμ' },
+
+      { cat: 'Ερωτήσεις', gr: 'Πού είναι αυτό;', en: 'Where is this?', enP: 'Γουέρ ιζ δις;', tr: 'Bu nerede?', trP: 'Μπου νέρεντε;', bg: 'Къде е това?', bgP: 'Καντέ ε τοβά;', mk: 'Каде е ова?', mkP: 'Κάντε ε όβα;' },
+      { cat: 'Ερωτήσεις', gr: 'Τι είναι αυτό;', en: 'What is this?', enP: 'Γουότ ιζ δις;', tr: 'Bu nedir?', trP: 'Μπου νεντίρ;', bg: 'Какво е това?', bgP: 'Κακβό ε τοβά;', mk: 'Што е ова?', mkP: 'Στο ε όβα;' },
+      { cat: 'Ερωτήσεις', gr: 'Πόσο κάνει αυτό;', en: 'How much does this cost?', enP: 'Χάου ματς νταζ δις κοστ;', tr: 'Bu ne kadar?', trP: 'Μπου νε καντάρ;', bg: 'Колко струва това?', bgP: 'Κόλκο στρούβα τοβά;', mk: 'Колку чини ова?', mkP: 'Κόλκου τσίνι όβα;' },
+      { cat: 'Ερωτήσεις', gr: 'Πού είναι η τουαλέτα;', en: 'Where is the toilet?', enP: 'Γουέρ ιζ δε τόιλετ;', tr: 'Tuvalet nerede?', trP: 'Τουβαλέτ νέρεντε;', bg: 'Къде е тоалетната?', bgP: 'Καντέ ε τοαλέτνατα;', mk: 'Каде е тоалетот?', mkP: 'Κάντε ε τοαλέτοτ;' },
+      { cat: 'Ερωτήσεις', gr: 'Μπορείτε να με βοηθήσετε;', en: 'Can you help me?', enP: 'Καν γιου χελπ μι;', tr: 'Bana yardım edebilir misiniz?', trP: 'Μπανά γιαρντίμ εντεμπιλίρ μισινίζ;', bg: 'Можете ли да ми помогнете?', bgP: 'Μόζετε λι ντα μι πομόγκνετε;', mk: 'Можете ли да ми помогнете?', mkP: 'Μόζετε λι ντα μι πομόγκνετε;' },
+
+      { cat: 'Δρόμος & Αμάξι', gr: 'Φουλάρισέ το (Πετρέλαιο / Βενζίνη)', en: 'Fill it up (Diesel / Petrol)', enP: 'Φιλ ιτ απ (Ντίζελ / Πέτρολ)', tr: 'Fulleyin lütfen (Mazot / Benzin)', trP: 'Φουλεγίν λιούτφεν (Μαζότ / Μπενζίν)', bg: 'Напълни го (Дизел / Бензин)', bgP: 'Ναπάλνι γκο (Ντίζελ / Μπενζίν)', mk: 'Наполни го (Дизел / Бензин)', mkP: 'Νάπολνι γκο (Ντίζελ / Μπενζίν)' },
+      { cat: 'Δρόμος & Αμάξι', gr: 'Πού μπορώ να παρκάρω;', en: 'Where can I park?', enP: 'Γουέρ καν άι παρκ;', tr: 'Nereye park edebilirim?', trP: 'Νέρεγε παρκ εντεμπιλίριμ;', bg: 'Къде мога да паркирам?', bgP: 'Καντέ μόγκα ντα παρκίραμ;', mk: 'Каде можам да паркирам?', mkP: 'Κάντε μόζαμ ντα πάρκιραμ;' },
+      { cat: 'Δρόμος & Αμάξι', gr: 'Έχω πρόβλημα με το αυτοκίνητο', en: 'I have a problem with my car', enP: 'Άι χαβ α πρόμπλεμ γουίδ μάι καρ', tr: 'Arabamda sorun var', trP: 'Αραμπαμντά σορούν βαρ', bg: 'Имам проблем с колата', bgP: 'Ίμαμ προμπλέμ σ κολάτα', mk: 'Имам проблем со колата', mkP: 'Ίμαμ πρόμπλεμ σο κόλατα' },
+      { cat: 'Δρόμος & Αμάξι', gr: 'Πώς πάω προς Θεσσαλονίκη / Σύνορα;', en: 'How do I get to Thessaloniki / Border?', enP: 'Χάου ντου άι γκετ του Μπόρντερ;', tr: 'Sınıra nasıl giderim?', trP: 'Σινιρά νασίλ γκιντερίμ;', bg: 'Как да стигна до границата?', bgP: 'Κακ ντα στίγκνα ντο γκράνιτσατα;', mk: 'Како да стигнам до границата?', mkP: 'Κάκο ντα στίγκναμ ντο γκράνιτσατα;' },
+
+      { cat: 'Σύνορα', gr: 'Είμαι από την Ελλάδα (Τουρισμός / Δουλειά)', en: 'I am from Greece (Tourism / Work)', enP: 'Άι αμ φρομ Γκρις', tr: 'Yunanistan’dan geliyorum', trP: 'Γιουνανισταντάν γκελίγιορουμ', bg: 'От Гърция съм', bgP: 'Οτ Γκάρτσια σαμ', mk: 'Од Грција сум', mkP: 'Οντ Γκρτσίγια σουμ' },
+      { cat: 'Σύνορα', gr: 'Ορίστε το διαβατήριο και η πράσινη κάρτα', en: 'Here is my passport and green card', enP: 'Χίαρ ιζ μάι πάσπορτ εντ γκριν καρντ', tr: 'Buyurun pasaport ve yeşil kart', trP: 'Μπουγιουρούν πασαπόρτ βε γεσίλ καρτ', bg: 'Ето паспорта и зелената карта', bgP: 'Έτο πασπόρτα ι ζελένατα κάρτα', mk: 'Еве го пасошот и зелената карта', mkP: 'Έβε γκο πάσοσοτ ι ζελένατα κάρτα' },
+
+      { cat: 'Φαγητό & Αγορές', gr: 'Πληρωμή με κάρτα / Μετρητά', en: 'Pay by card / Cash', enP: 'Πέι μπάι καρντ / Κας', tr: 'Kartla ödeme / Nakit', trP: 'Καρτλά οντεμέ / Νακίτ', bg: 'Плащане с карта / В брой', bgP: 'Πλάστανιε σ κάρτα / Β μπρόι', mk: 'Плаќање со картичка / Во готово', mkP: 'Πλάκιανιε σο κάρτιτσκα / Βο γκότοβο' },
+      { cat: 'Φαγητό & Αγορές', gr: 'Νερό / Καφές / Λογαριασμός παρακαλώ', en: 'Water / Coffee / The bill please', enP: 'Γουότερ / Κόφι / Δε μπιλ πλιζ', tr: 'Su / Kahve / Hesap lütfen', trP: 'Σου / Καχβέ / Χεσάπ λιούτφεν', bg: 'Вода / Кафе / Сметката моля', bgP: 'Βοντά / Καφέ / Σμέτκατα μόλια', mk: 'Вода / Кафе / Сметката ве молам', mkP: 'Βόντα / Κάφε / Σμέτκατα βε μόλαμ' },
+
+      { cat: 'SOS', gr: 'Βοήθεια! Καλέστε αστυνομία / ασθενοφόρο', en: 'Help! Call police / ambulance', enP: 'Χελπ! Κολ πολίς / άμπιουλανς', tr: 'İmdat! Polis / Ambulans çağırın', trP: 'Ιμντάτ! Πολίς / Αμπουλάνς τσαγιρίν', bg: 'Помощ! Обадете се на полиция / бърза помощ', bgP: 'Πόμοστ! Ομπαντέτε σε να πολίτσια', mk: 'Помош! Викнете полиција / брза помош', mkP: 'Πόμος! Βίκνετε πολίτσιγια' }
+    ];
+
+    let activePhraseCat = 'Όλα';
+
+    function renderPhraseCats() {
+      const cats = ['Όλα', ...new Set(PHRASES.map(p => p.cat))];
+      document.getElementById('phraseCats').innerHTML = cats.map(c =>
+        `<div class="cat-chip ${c === activePhraseCat ? 'active' : ''}" onclick="setPhraseCat('${c}')">${c}</div>`
+      ).join('');
+    }
+
+    function setPhraseCat(c) {
+      activePhraseCat = c;
+      renderPhraseCats();
+      renderPhrases();
+    }
+
+    function openShowCard(idx) {
+      const p = PHRASES[idx];
+      document.getElementById('modalGr').textContent = p.gr;
+      document.getElementById('modalBody').innerHTML = `
+        <div class="ph-lang"><span class="ph-flag">🇬🇧 EN</span><div class="ph-txt">${p.en}<span class="ph-phon">${p.enP}</span></div></div>
+        <div class="ph-lang"><span class="ph-flag">🇹🇷 TR</span><div class="ph-txt" style="font-size:16px;">${p.tr}<span class="ph-phon">${p.trP}</span></div></div>
+        <div class="ph-lang"><span class="ph-flag">🇧🇬 BG</span><div class="ph-txt" style="font-size:16px;">${p.bg}<span class="ph-phon">${p.bgP}</span></div></div>
+        <div class="ph-lang"><span class="ph-flag">🇲🇰 MK</span><div class="ph-txt" style="font-size:16px;">${p.mk}<span class="ph-phon">${p.mkP}</span></div></div>
+      `;
+      document.getElementById('showModal').classList.add('open');
+    }
+
+    function renderPhrases() {
+      const q = document.getElementById('phraseSearch').value.trim().toLowerCase();
+      const box = document.getElementById('phraseList');
+      const filtered = PHRASES.map((p, idx) => ({ ...p, idx })).filter(p => {
+        const matchCat = activePhraseCat === 'Όλα' || p.cat === activePhraseCat;
+        const matchText = !q || p.gr.toLowerCase().includes(q) || p.en.toLowerCase().includes(q) || p.tr.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      if (filtered.length === 0) {
+        box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">Δεν βρέθηκε έτοιμη φράση. Δοκίμασε πιο απλή λέξη (π.χ. «νερό», «πού», «τι», «κάρτα», «βενζίνη»).</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(p => `
+        <div class="phrase-card">
+          <div class="ph-gr">
+            <span>${p.gr}</span>
+            <button class="big-btn" style="color:var(--cyan);border-color:var(--cyan);" onclick="openShowCard(${p.idx})">🔍 Δείξε</button>
+          </div>
+          <div class="ph-grid">
+            <div class="ph-lang"><span class="ph-flag">🇬🇧 EN</span><div class="ph-txt">${p.en}<span class="ph-phon">${p.enP}</span></div></div>
+            <div class="ph-lang"><span class="ph-flag">🇹🇷 TR</span><div class="ph-txt">${p.tr}<span class="ph-phon">${p.trP}</span></div></div>
+            <div class="ph-lang"><span class="ph-flag">🇧🇬 BG</span><div class="ph-txt">${p.bg}<span class="ph-phon">${p.bgP}</span></div></div>
+            <div class="ph-lang"><span class="ph-flag">🇲🇰 MK</span><div class="ph-txt">${p.mk}<span class="ph-phon">${p.mkP}</span></div></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // --- FX CONVERTER ---
+    const DEFAULT_RATES = { TRY: 38.50, BGN: 1.9558, MKD: 61.50 };
+    let rates = JSON.parse(localStorage.getItem('borderpulse_rates_v1')) || { ...DEFAULT_RATES };
+    let customRates = JSON.parse(localStorage.getItem('borderpulse_custom_rates_v1')) || {};
+
+    function getEffectiveRate(curr) { return customRates[curr] ? customRates[curr] : rates[curr]; }
+    function setFxAmt(val) { document.getElementById('fxAmount').value = val; calcFx(); }
     function setCustomRate() {
       const pair = document.getElementById('fxPair').value;
       const curr = pair.replace('EUR_', '').replace('_EUR', '');
-      const curVal = getEffectiveRate(curr);
-      const inp = prompt(`Ορισμός δικής σου ισοτιμίας (πόσα ${curr} = 1 EUR):\nΆφησε κενό για αυτόματη ισοτιμία.`, curVal);
+      const inp = prompt(`Δική σου ισοτιμία (πόσα ${curr} = 1 EUR):\nΚενό για αυτόματη.`, getEffectiveRate(curr));
       if (inp === null) return;
-      if (inp.trim() === '') {
-        delete customRates[curr];
-        showToast('Επαναφορά αυτόματης ισοτιμίας');
-      } else {
+      if (inp.trim() === '') delete customRates[curr];
+      else {
         const num = parseFloat(inp.replace(',', '.'));
-        if (!isNaN(num) && num > 0) {
-          customRates[curr] = num;
-          showToast(`Κλειδώθηκε: 1 EUR = ${num} ${curr}`);
-        }
+        if (!isNaN(num) && num > 0) customRates[curr] = num;
       }
       localStorage.setItem('borderpulse_custom_rates_v1', JSON.stringify(customRates));
       calcFx();
     }
-
     function calcFx() {
       const amt = parseFloat(document.getElementById('fxAmount').value) || 0;
       const pair = document.getElementById('fxPair').value;
       const [from, to] = pair.split('_');
       const curr = from === 'EUR' ? to : from;
       const r = getEffectiveRate(curr);
-      const isCustom = !!customRates[curr];
-
-      let res = 0;
-      if (from === 'EUR') {
-        res = amt * r;
-      } else {
-        res = amt / r;
-      }
-
+      const res = from === 'EUR' ? amt * r : amt / r;
       const sym = { EUR: '€', TRY: '₺', BGN: 'лв', MKD: 'ден' }[to];
       document.getElementById('fxResultOut').textContent = `${res.toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${sym}`;
-      document.getElementById('fxRateInfo').textContent = `1 EUR = ${r.toFixed(2)} ${curr} ${isCustom ? '(Custom)' : '(Market)'}`;
+      document.getElementById('fxRateInfo').textContent = `1 EUR = ${r.toFixed(2)} ${curr} ${customRates[curr] ? '(Custom)' : '(Market)'}`;
 
-      // Build Quick Cheat Sheet
       const steps = from === 'EUR' ? [5, 10, 20, 50, 100, 200] : [100, 250, 500, 1000, 2000, 5000];
       const fSym = { EUR: '€', TRY: '₺', BGN: 'лв', MKD: 'ден' }[from];
-      const box = document.getElementById('fxCheatSheet');
-      box.innerHTML = steps.map(s => {
+      document.getElementById('fxCheatSheet').innerHTML = steps.map(s => {
         const conv = from === 'EUR' ? (s * r) : (s / r);
         return `<div class="cheat-row"><span>${s.toLocaleString('el-GR')} ${fSym}</span><strong style="color:var(--cyan);">${conv.toLocaleString('el-GR', { maximumFractionDigits: 1 })} ${sym}</strong></div>`;
       }).join('');
     }
-
     async function syncLiveFx() {
       const badge = document.getElementById('netBadge');
       try {
@@ -559,41 +695,59 @@
           localStorage.setItem('borderpulse_rates_v1', JSON.stringify(rates));
           const now = new Date();
           localStorage.setItem('borderpulse_fx_time', now.toLocaleDateString('el-GR') + ' ' + now.toTimeString().slice(0, 5));
-          badge.textContent = 'FX LIVE';
-          badge.classList.remove('offline');
+          badge.textContent = 'ONLINE';
         }
       } catch {
-        badge.textContent = 'FX OFFLINE';
+        badge.textContent = 'OFFLINE';
         badge.classList.add('offline');
       }
-      const savedTime = localStorage.getItem('borderpulse_fx_time') || 'Saved Vault';
-      document.getElementById('fxTimestamp').textContent = savedTime;
+      document.getElementById('fxTimestamp').textContent = localStorage.getItem('borderpulse_fx_time') || 'Offline Vault';
       calcFx();
     }
 
-    // --- TRIP CALCULATOR ---
-    function presetTrip(km, price) {
-      document.getElementById('trKm').value = km;
-      document.getElementById('trPrice').value = price;
-      calcTrip();
-      showToast('Φορτώθηκε διαδρομή');
+    // --- SMART PARKING PIN ---
+    function updateParkingUI() {
+      const saved = JSON.parse(localStorage.getItem('borderpulse_park_v2') || 'null');
+      const st = document.getElementById('parkStatus');
+      const btn = document.getElementById('parkNavBtn');
+      if (!saved) return;
+      st.innerHTML = `✅ Αποθηκεύτηκε: <strong style="color:var(--cyan);">${saved.time}</strong> (${saved.lat.toFixed(5)}, ${saved.lon.toFixed(5)})`;
+      btn.href = `https://www.google.com/maps/dir/?api=1&destination=${saved.lat},${saved.lon}&travelmode=walking`;
+      btn.style.opacity = '1';
+      btn.style.pointerEvents = 'auto';
+      btn.style.borderColor = 'var(--cyan)';
+      btn.style.color = 'var(--cyan)';
+    }
+    function saveParkingPin() {
+      if (!navigator.geolocation) { showToast('Το GPS δεν υποστηρίζεται'); return; }
+      showToast('Λήψη συντεταγμένων GPS...');
+      navigator.geolocation.getCurrentPosition(pos => {
+        const now = new Date();
+        const data = {
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude,
+          time: now.toTimeString().slice(0, 5)
+        };
+        localStorage.setItem('borderpulse_park_v2', JSON.stringify(data));
+        updateParkingUI();
+        showToast('Η θέση παρκαρίσματος κλειδώθηκε!');
+      }, () => {
+        showToast('Ενεργοποίησε την τοποθεσία (GPS) στο iPhone');
+      }, { enableHighAccuracy: true });
     }
 
+    // --- FUEL & CHECKLIST ---
     function calcTrip() {
       const km = parseFloat(document.getElementById('trKm').value) || 0;
       const cons = parseFloat(document.getElementById('trCons').value) || 0;
       const price = parseFloat(document.getElementById('trPrice').value) || 0;
       const mult = parseInt(document.getElementById('trRound').value, 10) || 1;
-
       const totalKm = km * mult;
       const liters = (totalKm * cons) / 100;
-      const cost = liters * price;
-
       document.getElementById('trLiters').textContent = `${liters.toFixed(1)} Λίτρα (${totalKm} km)`;
-      document.getElementById('trCost').textContent = `${cost.toFixed(2)} €`;
+      document.getElementById('trCost').textContent = `${(liters * price).toFixed(2)} €`;
     }
 
-    // --- CHECKLIST ---
     const DOC_ITEMS = [
       'Διαβατήριο ή Ταυτότητα Νέου Τύπου (με λατινικούς χαρακτήρες)',
       'Πράσινη Κάρτα Ασφάλειας (Έντυπη ή PDF)',
@@ -601,38 +755,33 @@
       'Εξουσιοδότηση ιδιοκτήτη (αν το όχημα δεν είναι στο όνομά σου)',
       'Απενεργοποίηση Data Roaming (για Τουρκία / Β. Μακεδονία)',
       'Ηλεκτρονική Βινιέτα Βουλγαρίας (αν περνάς BG)',
-      'Προειδοποιητικό τρίγωνο, φαρμακείο, γιλέκο & πυροσβεστήρας',
-      'Μετρητά σε Ευρώ (μικρά χαρτονομίσματα) + Revolut / Κάρτα'
+      'Τρίγωνο, φαρμακείο, γιλέκο & πυροσβεστήρας'
     ];
     let checkedState = JSON.parse(localStorage.getItem('borderpulse_docs_v1')) || {};
-
     function renderChecklist() {
-      const box = document.getElementById('checklistBox');
-      box.innerHTML = DOC_ITEMS.map((txt, i) => {
-        const isDone = !!checkedState[i];
-        return `
-          <div class="chk-item ${isDone ? 'done' : ''}" onclick="toggleCheck(${i})">
-            <div class="chk-box">${isDone ? '✓' : ''}</div>
-            <span>${txt}</span>
-          </div>
-        `;
-      }).join('');
+      document.getElementById('checklistBox').innerHTML = DOC_ITEMS.map((txt, i) => `
+        <div class="chk-item ${checkedState[i] ? 'done' : ''}" onclick="toggleCheck(${i})">
+          <div class="chk-box">${checkedState[i] ? '✓' : ''}</div>
+          <span>${txt}</span>
+        </div>
+      `).join('');
     }
-
     function toggleCheck(idx) {
       checkedState[idx] = !checkedState[idx];
       localStorage.setItem('borderpulse_docs_v1', JSON.stringify(checkedState));
       renderChecklist();
     }
-
     function resetChecklist() {
       checkedState = {};
       localStorage.setItem('borderpulse_docs_v1', JSON.stringify(checkedState));
       renderChecklist();
-      showToast('Η λίστα μηδενίστηκε');
     }
 
+    renderRadars();
+    renderPhraseCats();
+    renderPhrases();
     syncLiveFx();
+    updateParkingUI();
     calcTrip();
     renderChecklist();
   </script>
