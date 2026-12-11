@@ -1,5 +1,5 @@
 {
-  "name": "CalcDeck — ΦΠΑ & Διόδια",
+  "name": "CalcDeck — Smart Calculator",
   "short_name": "CalcDeck",
   "start_url": "./index.html",
   "display": "standalone",
@@ -8,9 +8,9 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

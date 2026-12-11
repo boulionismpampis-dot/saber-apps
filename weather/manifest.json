@@ -1,6 +1,6 @@
 {
-  "name": "SaberWeather — Neon Pixel Καιρός",
-  "short_name": "SaberWeather",
+  "name": "PixelSky — Neon Καιρός",
+  "short_name": "PixelSky",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#000000",
@@ -8,9 +8,9 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
