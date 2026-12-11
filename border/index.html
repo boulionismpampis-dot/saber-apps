@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#000000">
+  <title>BorderPulse</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0e0e13;
+      --surface-2: #171720;
+      --border: #262633;
+      --text: #f5f5f7;
+      --muted: #8e8e9e;
+      --cyan: #00e1ff;
+      --amber: #ffbe00;
+      --green: #00e676;
+      --red: #ff3b30;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 20px) 12px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px;
+    }
+    .brand { font-weight: 900; font-size: 19px; letter-spacing: 0.5px; color: var(--cyan); }
+    .brand span { color: var(--amber); }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #0b2414;
+      color: var(--green);
+      border: 1px solid #174a29;
+    }
+    .status-pill.offline { background: #261b07; color: var(--amber); border-color: #4d360d; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 9px 2px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--surface-2); color: var(--cyan); border: 1px solid #2b2b38; }
+    .panel { display: none; flex-direction: column; flex: 1; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+    .sec-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* BORDER CARDS */
+    .border-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 9px;
+    }
+    .border-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .border-name { font-size: 16px; font-weight: 800; color: var(--text); }
+    .border-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .tag.eu { background: #072113; color: var(--green); border: 1px solid #12472a; }
+    .tag.roam { background: #290c0c; color: var(--red); border: 1px solid #521717; }
+    .border-meta {
+      display: flex;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--cyan);
+      margin: 8px 0 10px 0;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .link-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      text-align: center;
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      display: block;
+    }
+    .link-btn.primary { border-color: var(--cyan); color: var(--cyan); background: #07191f; }
+
+    /* FX CONVERTER */
+    .fx-hero {
+      background: linear-gradient(145deg, #07181f, #1a1406);
+      border: 1px solid var(--cyan);
+      border-radius: 15px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .fx-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    input[type="number"], select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      user-select: text;
+      outline: none;
+    }
+    input[type="number"] { flex: 1; font-family: ui-monospace, monospace; }
+    .fx-result {
+      font-family: ui-monospace, monospace;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--amber);
+      margin: 6px 0;
+    }
+    .fx-rate-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .quick-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .q-chip {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .cheat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid #1a1a24;
+      font-family: ui-monospace, monospace;
+      font-size: 13px;
+    }
+    .cheat-row:last-child { border-bottom: none; }
+
+    /* TRIP CALC */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .field input { width: 100%; }
+    .res-box {
+      background: #07191f;
+      border: 1px solid var(--cyan);
+      border-radius: 11px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .res-box strong { font-family: ui-monospace, monospace; font-size: 20px; color: var(--green); }
+
+    /* CHECKLIST */
+    .chk-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 4px;
+      border-bottom: 1px solid #1a1a24;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .chk-item:last-child { border-bottom: none; }
+    .chk-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+      color: #000;
+      flex-shrink: 0;
+    }
+    .chk-item.done .chk-box { background: var(--green); border-color: var(--green); }
+    .chk-item.done span { text-decoration: line-through; color: var(--muted); }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--cyan);
+      color: #000;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 99px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">BORDER<span>PULSE</span></div>
+    <div class="status-pill" id="netBadge">FX LIVE</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('borders', this)">ΣΥΝΟΡΑ</button>
+    <button class="tab-btn" onclick="switchTab('fx', this)">ΙΣΟΤΙΜΙΑ</button>
+    <button class="tab-btn" onclick="switchTab('trip', this)">ΤΑΞΙΔΙ</button>
+    <button class="tab-btn" onclick="switchTab('docs', this)">ΕΓΓΡΑΦΑ</button>
+  </div>
+
+  <!-- TAB 1: BORDERS -->
+  <div id="tab-borders" class="panel active">
+    <div class="border-item">
+      <div class="border-top">
+        <div>
+          <div class="border-name">🇹🇷 Κήποι / İpsala</div>
+          <div class="border-sub">Ελλάδα ↔ Τουρκία (Εγνατία Οδός)</div>
+        </div>
+        <span class="tag roam">NO EU ROAMING</span>
+      </div>
+      <div class="border-meta"><span>🕒 Ώρα TR: +1h</span><span>📄 Διαβατήριο ή Νέα Ταυτότητα + Πρ. Κάρτα</span></div>
+      <div class="btn-row">
+        <a class="link-btn primary" href="https://www.google.com/maps/@40.9355,26.3228,14z/data=!5m1!1e1" target="_blank">🚦 Live Κίνηση Χάρτη</a>
+        <a class="link-btn" href="https://www.egnatia.eu/" target="_blank">📹 Κάμερες Εγνατίας</a>
+      </div>
+    </div>
+
+    <div class="border-item">
+      <div class="border-top">
+        <div>
+          <div class="border-name">🇲🇰 Εύζωνοι / Bogorodica</div>
+          <div class="border-sub">Ελλάδα ↔ Βόρεια Μακεδονία (Π.Α.Θ.Ε.)</div>
+        </div>
+        <span class="tag roam">NO EU ROAMING</span>
+      </div>
+      <div class="border-meta"><span>🕒 Ώρα MK: -1h</span><span>📄 Διαβατήριο / Ταυτότητα + Πρ. Κάρτα</span></div>
+      <div class="btn-row">
+        <a class="link-btn primary" href="https://www.google.com/maps/@41.1147,22.5469,14z/data=!5m1!1e1" target="_blank">🚦 Live Κίνηση Χάρτη</a>
+        <a class="link-btn" href="https://amsm.mk/en/roads-info" target="_blank">📹 AMSM Κάμερες MK</a>
+      </div>
+    </div>
+
+    <div class="border-item">
+      <div class="border-top">
+        <div>
+          <div class="border-name">🇧🇬 Προμαχώνας / Kulata</div>
+          <div class="border-sub">Ελλάδα ↔ Βουλγαρία (Σέρρες / Σόφια)</div>
+        </div>
+        <span class="tag eu">EU ROAMING OK</span>
+      </div>
+      <div class="border-meta"><span>🕒 Ίδια Ώρα</span><span>🎫 Απαιτείται Ηλεκτρονική Βινιέτα BG</span></div>
+      <div class="btn-row">
+        <a class="link-btn primary" href="https://www.google.com/maps/@41.3806,23.3622,14z/data=!5m1!1e1" target="_blank">🚦 Live Κίνηση Χάρτη</a>
+        <a class="link-btn" href="https://web.bgtoll.bg/" target="_blank">🎫 Αγορά Βινιέτας BG</a>
+      </div>
+    </div>
+
+    <div class="border-item">
+      <div class="border-top">
+        <div>
+          <div class="border-name">🇧🇬 Εξοχή / Ilinden (Νευροκόπι)</div>
+          <div class="border-sub">Ελλάδα ↔ Βουλγαρία (Προς Bansko)</div>
+        </div>
+        <span class="tag eu">EU ROAMING OK</span>
+      </div>
+      <div class="border-meta"><span>🕒 Ίδια Ώρα</span><span>🏔️ Ορεινή Διάβαση • Βινιέτα BG</span></div>
+      <div class="btn-row">
+        <a class="link-btn primary" href="https://www.google.com/maps/@41.4302,23.8548,14z/data=!5m1!1e1" target="_blank">🚦 Live Κίνηση Χάρτη</a>
+        <a class="link-btn" href="https://web.bgtoll.bg/" target="_blank">🎫 BGTOLL Official</a>
+      </div>
+    </div>
+
+    <div class="border-item">
+      <div class="border-top">
+        <div>
+          <div class="border-name">🇲🇰 Νίκη / Medžitlija</div>
+          <div class="border-sub">Φλώρινα ↔ Μπίτολα / Μαύροβο</div>
+        </div>
+        <span class="tag roam">NO EU ROAMING</span>
+      </div>
+      <div class="border-meta"><span>🕒 Ώρα MK: -1h</span><span>📄 Πράσινη Κάρτα Υποχρεωτική</span></div>
+      <div class="btn-row">
+        <a class="link-btn primary" href="https://www.google.com/maps/@40.9161,21.4214,14z/data=!5m1!1e1" target="_blank">🚦 Live Κίνηση Χάρτη</a>
+        <a class="link-btn" href="https://amsm.mk/en/roads-info" target="_blank">📹 AMSM Δρόμοι</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: FX CONVERTER -->
+  <div id="tab-fx" class="panel">
+    <div class="fx-hero">
+      <div class="sec-title"><span>ΜΕΤΑΤΡΟΠΕΑΣ ΣΥΝΑΛΛΑΓΜΑΤΟΣ</span><span id="fxTimestamp" style="color:var(--cyan);">OFFLINE VAULT</span></div>
+      <div class="fx-input-row">
+        <input type="number" id="fxAmount" value="50" inputmode="decimal" oninput="calcFx()">
+        <select id="fxPair" onchange="calcFx()">
+          <option value="EUR_TRY">EUR € → TRY ₺</option>
+          <option value="TRY_EUR">TRY ₺ → EUR €</option>
+          <option value="EUR_BGN">EUR € → BGN лв</option>
+          <option value="BGN_EUR">BGN лв → EUR €</option>
+          <option value="EUR_MKD">EUR € → MKD ден</option>
+          <option value="MKD_EUR">MKD ден → EUR €</option>
+        </select>
+      </div>
+      <div class="fx-result" id="fxResultOut">--</div>
+      <div class="fx-rate-line">
+        <span id="fxRateInfo">1 EUR = --</span>
+        <button class="q-chip" style="padding:4px 8px;color:var(--amber);" onclick="setCustomRate()">✎ Δική μου Ισοτιμία</button>
+      </div>
+      <div class="quick-chips">
+        <button class="q-chip" onclick="setFxAmt(10)">10</button>
+        <button class="q-chip" onclick="setFxAmt(50)">50</button>
+        <button class="q-chip" onclick="setFxAmt(100)">100</button>
+        <button class="q-chip" onclick="setFxAmt(1000)">1.000</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>ΓΡΗΓΟΡΟΣ ΠΙΝΑΚΑΣ ΤΑΜΕΙΟΥ (OFFLINE)</span></div>
+      <div id="fxCheatSheet"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: TRIP & FUEL -->
+  <div id="tab-trip" class="panel">
+    <div class="card">
+      <div class="sec-title"><span>ΕΤΟΙΜΕΣ ΔΙΑΔΡΟΜΕΣ ΑΠΟ ΘΕΣΣΑΛΟΝΙΚΗ</span></div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="link-btn" onclick="presetTrip(600, 1.35)">🇹🇷 Istanbul (600 km)</button>
+        <button class="link-btn" onclick="presetTrip(220, 1.32)">🇧🇬 Bansko (220 km)</button>
+        <button class="link-btn" onclick="presetTrip(240, 1.28)">🇲🇰 Σκόπια (240 km)</button>
+        <button class="link-btn" onclick="presetTrip(300, 1.32)">🇧🇬 Σόφια (300 km)</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field"><label>Απόσταση (km)</label><input type="number" id="trKm" value="600" inputmode="decimal" oninput="calcTrip()"></div>
+        <div class="field"><label>Κατανάλωση (L/100)</label><input type="number" id="trCons" value="6.2" step="0.1" inputmode="decimal" oninput="calcTrip()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Τιμή Καυσίμου (€/L)</label><input type="number" id="trPrice" value="1.55" step="0.01" inputmode="decimal" oninput="calcTrip()"></div>
+        <div class="field">
+          <label>Διαδρομή</label>
+          <select id="trRound" onchange="calcTrip()">
+            <option value="2">Με Επιστροφή (×2)</option>
+            <option value="1">Μονή Διαδρομή</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="res-box">
+        <div>
+          <div style="font-size:11px;color:var(--muted);">ΣΥΝΟΛΟ ΚΑΥΣΙΜΩΝ</div>
+          <div id="trLiters" style="font-size:13px;color:var(--cyan);font-weight:700;">-- Λίτρα</div>
+        </div>
+        <strong id="trCost">0.00 €</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>ΧΡΗΣΙΜΑ PORTALS ΔΙΟΔΙΩΝ &amp; ΒΙΝΙΕΤΑΣ</span></div>
+      <div class="btn-row">
+        <a class="link-btn primary" href="https://web.bgtoll.bg/" target="_blank">🇧🇬 BGTOLL (Βινιέτα)</a>
+        <a class="link-btn primary" href="https://hgsmusteri.ptt.gov.tr/" target="_blank">🇹🇷 HGS Τουρκίας</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: DOCS & SOS -->
+  <div id="tab-docs" class="panel">
+    <div class="card">
+      <div class="sec-title"><span>CHECKLIST ΕΞΟΔΟΥ ΕΚΤΟΣ ΣΥΝΟΡΩΝ</span><button class="q-chip" style="padding:3px 8px;" onclick="resetChecklist()">Reset</button></div>
+      <div id="checklistBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>SOS &amp; ΠΡΟΞΕΝΕΙΑ</span></div>
+      <div style="font-size:13px;line-height:1.7;color:var(--muted);">
+        <div>🚨 Ευρωπαϊκό &amp; Διεθνές SOS: <strong style="color:var(--amber);">112</strong></div>
+        <div>🇹🇷 Γεν. Προξενείο Κωνσταντινούπολης: <strong style="color:var(--cyan);">+90 212 393 8290</strong></div>
+        <div>🇲🇰 Πρεσβεία Σκοπίων: <strong style="color:var(--cyan);">+389 2 321 9260</strong></div>
+        <div>🇧🇬 Πρεσβεία Σόφιας: <strong style="color:var(--cyan);">+359 2 946 1027</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Αποθηκεύτηκε!</div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // Fallback rates if completely offline on first run
+    const DEFAULT_RATES = {
+      TRY: 38.50,
+      BGN: 1.9558,
+      MKD: 61.50
+    };
+
+    let rates = JSON.parse(localStorage.getItem('borderpulse_rates_v1')) || { ...DEFAULT_RATES };
+    let customRates = JSON.parse(localStorage.getItem('borderpulse_custom_rates_v1')) || {};
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1500);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // --- FX LOGIC ---
+    function getEffectiveRate(curr) {
+      return customRates[curr] ? customRates[curr] : rates[curr];
+    }
+
+    function setFxAmt(val) {
+      document.getElementById('fxAmount').value = val;
+      calcFx();
+    }
+
+    function setCustomRate() {
+      const pair = document.getElementById('fxPair').value;
+      const curr = pair.replace('EUR_', '').replace('_EUR', '');
+      const curVal = getEffectiveRate(curr);
+      const inp = prompt(`Ορισμός δικής σου ισοτιμίας (πόσα ${curr} = 1 EUR):\nΆφησε κενό για αυτόματη ισοτιμία.`, curVal);
+      if (inp === null) return;
+      if (inp.trim() === '') {
+        delete customRates[curr];
+        showToast('Επαναφορά αυτόματης ισοτιμίας');
+      } else {
+        const num = parseFloat(inp.replace(',', '.'));
+        if (!isNaN(num) && num > 0) {
+          customRates[curr] = num;
+          showToast(`Κλειδώθηκε: 1 EUR = ${num} ${curr}`);
+        }
+      }
+      localStorage.setItem('borderpulse_custom_rates_v1', JSON.stringify(customRates));
+      calcFx();
+    }
+
+    function calcFx() {
+      const amt = parseFloat(document.getElementById('fxAmount').value) || 0;
+      const pair = document.getElementById('fxPair').value;
+      const [from, to] = pair.split('_');
+      const curr = from === 'EUR' ? to : from;
+      const r = getEffectiveRate(curr);
+      const isCustom = !!customRates[curr];
+
+      let res = 0;
+      if (from === 'EUR') {
+        res = amt * r;
+      } else {
+        res = amt / r;
+      }
+
+      const sym = { EUR: '€', TRY: '₺', BGN: 'лв', MKD: 'ден' }[to];
+      document.getElementById('fxResultOut').textContent = `${res.toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${sym}`;
+      document.getElementById('fxRateInfo').textContent = `1 EUR = ${r.toFixed(2)} ${curr} ${isCustom ? '(Custom)' : '(Market)'}`;
+
+      // Build Quick Cheat Sheet
+      const steps = from === 'EUR' ? [5, 10, 20, 50, 100, 200] : [100, 250, 500, 1000, 2000, 5000];
+      const fSym = { EUR: '€', TRY: '₺', BGN: 'лв', MKD: 'ден' }[from];
+      const box = document.getElementById('fxCheatSheet');
+      box.innerHTML = steps.map(s => {
+        const conv = from === 'EUR' ? (s * r) : (s / r);
+        return `<div class="cheat-row"><span>${s.toLocaleString('el-GR')} ${fSym}</span><strong style="color:var(--cyan);">${conv.toLocaleString('el-GR', { maximumFractionDigits: 1 })} ${sym}</strong></div>`;
+      }).join('');
+    }
+
+    async function syncLiveFx() {
+      const badge = document.getElementById('netBadge');
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/EUR');
+        const data = await res.json();
+        if (data && data.rates) {
+          rates.TRY = data.rates.TRY || rates.TRY;
+          rates.BGN = data.rates.BGN || rates.BGN;
+          rates.MKD = data.rates.MKD || rates.MKD;
+          localStorage.setItem('borderpulse_rates_v1', JSON.stringify(rates));
+          const now = new Date();
+          localStorage.setItem('borderpulse_fx_time', now.toLocaleDateString('el-GR') + ' ' + now.toTimeString().slice(0, 5));
+          badge.textContent = 'FX LIVE';
+          badge.classList.remove('offline');
+        }
+      } catch {
+        badge.textContent = 'FX OFFLINE';
+        badge.classList.add('offline');
+      }
+      const savedTime = localStorage.getItem('borderpulse_fx_time') || 'Saved Vault';
+      document.getElementById('fxTimestamp').textContent = savedTime;
+      calcFx();
+    }
+
+    // --- TRIP CALCULATOR ---
+    function presetTrip(km, price) {
+      document.getElementById('trKm').value = km;
+      document.getElementById('trPrice').value = price;
+      calcTrip();
+      showToast('Φορτώθηκε διαδρομή');
+    }
+
+    function calcTrip() {
+      const km = parseFloat(document.getElementById('trKm').value) || 0;
+      const cons = parseFloat(document.getElementById('trCons').value) || 0;
+      const price = parseFloat(document.getElementById('trPrice').value) || 0;
+      const mult = parseInt(document.getElementById('trRound').value, 10) || 1;
+
+      const totalKm = km * mult;
+      const liters = (totalKm * cons) / 100;
+      const cost = liters * price;
+
+      document.getElementById('trLiters').textContent = `${liters.toFixed(1)} Λίτρα (${totalKm} km)`;
+      document.getElementById('trCost').textContent = `${cost.toFixed(2)} €`;
+    }
+
+    // --- CHECKLIST ---
+    const DOC_ITEMS = [
+      'Διαβατήριο ή Ταυτότητα Νέου Τύπου (με λατινικούς χαρακτήρες)',
+      'Πράσινη Κάρτα Ασφάλειας (Έντυπη ή PDF)',
+      'Άδεια Κυκλοφορίας & Δίπλωμα Οδήγησης',
+      'Εξουσιοδότηση ιδιοκτήτη (αν το όχημα δεν είναι στο όνομά σου)',
+      'Απενεργοποίηση Data Roaming (για Τουρκία / Β. Μακεδονία)',
+      'Ηλεκτρονική Βινιέτα Βουλγαρίας (αν περνάς BG)',
+      'Προειδοποιητικό τρίγωνο, φαρμακείο, γιλέκο & πυροσβεστήρας',
+      'Μετρητά σε Ευρώ (μικρά χαρτονομίσματα) + Revolut / Κάρτα'
+    ];
+    let checkedState = JSON.parse(localStorage.getItem('borderpulse_docs_v1')) || {};
+
+    function renderChecklist() {
+      const box = document.getElementById('checklistBox');
+      box.innerHTML = DOC_ITEMS.map((txt, i) => {
+        const isDone = !!checkedState[i];
+        return `
+          <div class="chk-item ${isDone ? 'done' : ''}" onclick="toggleCheck(${i})">
+            <div class="chk-box">${isDone ? '✓' : ''}</div>
+            <span>${txt}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleCheck(idx) {
+      checkedState[idx] = !checkedState[idx];
+      localStorage.setItem('borderpulse_docs_v1', JSON.stringify(checkedState));
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      checkedState = {};
+      localStorage.setItem('borderpulse_docs_v1', JSON.stringify(checkedState));
+      renderChecklist();
+      showToast('Η λίστα μηδενίστηκε');
+    }
+
+    syncLiveFx();
+    calcTrip();
+    renderChecklist();
+  </script>
+</body>
+</html>
