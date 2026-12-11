@@ -196,7 +196,7 @@
 </head>
 <body>
   <header>
-    <div class="brand">SABER<span>RADIO</span> v2</div>
+    <div class="brand">SABER<span>RADIO</span> v3</div>
     <div class="status-pill" id="liveBadge">STANDBY</div>
   </header>
 
@@ -205,14 +205,14 @@
       <div class="station-meta">
         <div class="station-freq" id="deckFreq">101.7 FM • ΘΕΣΣΑΛΟΝΙΚΗ</div>
         <div class="station-title" id="deckTitle">Yellow Radio 101.7</div>
-        <div class="station-sub" id="deckSub">Πάτα Play ή επίλεξε σταθμό</div>
+        <div class="station-sub" id="deckSub">Πάτα Play για ζωντανή σύνδεση</div>
       </div>
       <button class="play-btn" id="mainPlayBtn" onclick="togglePlay()">▶</button>
     </div>
 
     <div class="deck-controls">
       <button class="ctrl-chip" onclick="editCurrentUrl()">✎ Επικόλληση URL</button>
-      <a class="ctrl-chip" id="webPlayerLink" href="https://www.e-radio.gr/Yellow-Radio-1017-Thessaloniki-i2306/live" target="_blank" style="color:var(--cyan);">↗ Web Player</a>
+      <a class="ctrl-chip" id="webPlayerLink" href="https://www.yellowradio.gr" target="_blank" style="color:var(--cyan);">↗ Web Player</a>
       <button class="ctrl-chip" id="sleepBtn" onclick="cycleSleepTimer()">Ύπνος: Off</button>
     </div>
   </div>
@@ -245,7 +245,7 @@
         freq: '101.7 FM • Θεσσαλονίκη',
         cat: 'sports',
         fav: true,
-        stream: 'https://stream.radiojar.com/8065622292uv',
+        stream: 'https://ice.greekstream.net/yellow',
         web: 'https://www.e-radio.gr/Yellow-Radio-1017-Thessaloniki-i2306/live'
       },
       {
@@ -263,7 +263,7 @@
         freq: '107.4 FM • Θεσσαλονίκη',
         cat: 'sports',
         fav: true,
-        stream: 'https://stream.radiojar.com/libero1074',
+        stream: 'https://ice.greekstream.net/libero',
         web: 'https://www.e-radio.gr/Libero-1074-Thessaloniki-i106/live'
       },
       {
@@ -272,7 +272,7 @@
         freq: '103.6 FM • Θεσσαλονίκη',
         cat: 'sports',
         fav: false,
-        stream: 'https://stream.radiojar.com/focusfm1036',
+        stream: 'https://ice.greekstream.net/focusfm',
         web: 'https://www.e-radio.gr/Focus-FM-1036-Thessaloniki-i1447/live'
       },
       {
@@ -313,8 +313,8 @@
       }
     ];
 
-    let stations = JSON.parse(localStorage.getItem('saberradio_stations_v2')) || JSON.parse(JSON.stringify(DEFAULT_STATIONS));
-    let currentId = localStorage.getItem('saberradio_last_id') || 'metropolis';
+    let stations = JSON.parse(localStorage.getItem('saberradio_stations_v3')) || JSON.parse(JSON.stringify(DEFAULT_STATIONS));
+    let currentId = localStorage.getItem('saberradio_last_id_v3') || 'yellow';
     let currentFilter = 'all';
     let isPlaying = false;
     let sleepMinutes = 0;
@@ -332,7 +332,7 @@
     }
 
     function saveStations() {
-      localStorage.setItem('saberradio_stations_v2', JSON.stringify(stations));
+      localStorage.setItem('saberradio_stations_v3', JSON.stringify(stations));
     }
 
     function getActiveStation() {
@@ -355,7 +355,7 @@
 
     function playStation(id) {
       currentId = id;
-      localStorage.setItem('saberradio_last_id', id);
+      localStorage.setItem('saberradio_last_id_v3', id);
       const st = getActiveStation();
 
       setBadge('', 'ΣΥΝΔΕΣΗ...');
@@ -367,7 +367,7 @@
       audio.play().then(() => {
         isPlaying = true;
         setBadge('live', 'LIVE • ON AIR');
-        document.getElementById('deckSub').textContent = 'Εκπέμπει ζωντανά';
+        document.getElementById('deckSub').textContent = 'Εκπέμπει ζωντανά (160 kbps)';
         updateMediaSession(st);
         updateDeckUI();
         renderList();

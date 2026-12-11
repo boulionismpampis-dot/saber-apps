@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saberradio-v2';
+const CACHE_NAME = 'saberradio-v3';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
@@ -16,7 +16,7 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.destination === 'audio' || e.request.url.includes('live24') || e.request.url.includes('radiojar')) {
+  if (e.request.destination === 'audio' || e.request.url.includes('greekstream') || e.request.url.includes('live24') || e.request.url.includes('radiojar')) {
     return;
   }
   e.respondWith(
