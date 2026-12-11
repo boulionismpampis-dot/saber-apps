@@ -20,7 +20,6 @@
       --orange: #ff7300;
       --cyan: #00e1ff;
       --green: #00e676;
-      --red: #ff3b30;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     body {
@@ -28,7 +27,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-      padding: env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 16px) 14px;
+      padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 16px) 12px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -37,14 +36,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 4px;
+      padding: 8px 4px;
     }
-    .brand { font-weight: 800; font-size: 19px; letter-spacing: 0.5px; color: var(--orange); }
+    .brand { font-weight: 800; font-size: 18px; letter-spacing: 0.5px; color: var(--orange); }
     .brand span { color: var(--cyan); }
     .status-pill {
       font-size: 11px;
-      font-weight: 600;
-      padding: 4px 9px;
+      font-weight: 700;
+      padding: 3px 9px;
       border-radius: 99px;
       background: #0d1f14;
       color: var(--green);
@@ -52,76 +51,46 @@
     }
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
       background: var(--surface);
-      padding: 5px;
-      border-radius: 14px;
+      padding: 4px;
+      border-radius: 13px;
       border: 1px solid var(--border);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .tab-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 9px 4px;
-      border-radius: 10px;
+      padding: 8px 2px;
+      border-radius: 9px;
       cursor: pointer;
     }
     .tab-btn.active { background: var(--surface-2); color: var(--cyan); border: 1px solid #2c2c35; }
     .panel { display: none; flex-direction: column; flex: 1; }
     .panel.active { display: flex; }
 
-    /* CALCULATOR + VAT */
+    /* CALCULATOR */
     .display-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px 16px;
+      padding: 16px;
       margin-bottom: 10px;
       text-align: right;
     }
     .expr { font-size: 14px; color: var(--muted); min-height: 20px; font-family: ui-monospace, monospace; overflow: hidden; text-overflow: ellipsis; }
     .main-val {
-      font-size: 38px;
+      font-size: 42px;
       font-weight: 700;
       font-family: ui-monospace, monospace;
       color: var(--text);
-      margin-top: 4px;
+      margin-top: 6px;
       overflow-x: auto;
     }
-    .vat-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .vat-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 4px;
-      border-radius: 11px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .vat-btn.active-rate { border-color: var(--orange); color: var(--orange); background: #1c1005; }
-    .vat-mode { color: var(--cyan); border-color: #12333b; background: #07191f; }
-    .vat-breakdown {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 10px;
-      text-align: center;
-    }
-    .vat-cell small { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; margin-bottom: 2px; }
-    .vat-cell strong { font-size: 14px; font-family: ui-monospace, monospace; color: var(--cyan); }
     .keypad {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -132,10 +101,10 @@
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      font-size: 22px;
+      font-size: 23px;
       font-weight: 600;
       border-radius: 14px;
-      min-height: 54px;
+      min-height: 58px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -145,64 +114,126 @@
     .key.fn { color: var(--cyan); font-size: 17px; }
     .key.eq { background: var(--orange); color: #000; font-weight: 800; border: none; }
 
-    /* TOLLS */
+    /* CARDS & INPUTS */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 10px;
+      padding: 11px;
+      margin-bottom: 9px;
     }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .label-sm { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 6px; display: block; }
+    .section-title { font-size: 12px; font-weight: 800; color: var(--orange); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px; display: block; }
+    .label-sm { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 4px; display: block; }
     select, input[type="number"], input[type="text"] {
       width: 100%;
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px;
-      font-size: 14px;
-      font-weight: 600;
+      padding: 9px 10px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: ui-monospace, monospace;
       user-select: text;
     }
-    .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-    .cat-btn {
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    /* VAT DUAL BOXES (Mac CalcDeck Style) */
+    .rate-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      color: var(--muted);
+      color: var(--text);
       padding: 8px 4px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .rate-btn.active { border-color: var(--orange); color: var(--orange); background: #1c1005; }
+    .vat-dual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .vat-box {
+      background: var(--surface-2);
+      border: 1px solid #2b2b34;
+      border-radius: 11px;
+      padding: 9px;
+    }
+    .vat-box h4 { margin: 0 0 6px 0; font-size: 11px; color: var(--cyan); text-transform: uppercase; }
+    .vat-box.sub h4 { color: var(--orange); }
+    .vat-line { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; color: var(--muted); }
+    .vat-line strong { font-family: ui-monospace, monospace; color: var(--text); font-size: 13px; }
+    .vat-line.total strong { color: var(--green); font-size: 14px; }
+
+    /* RULE OF THREE */
+    .r3-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+    .r3-arrow { color: var(--orange); font-weight: 800; font-size: 18px; text-align: center; }
+    .r3-result {
+      background: #07191f;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
       border-radius: 10px;
-      font-size: 12px;
+      padding: 9px 10px;
+      font-family: ui-monospace, monospace;
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    /* PERCENTAGES */
+    .pct-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-2);
+      padding: 8px 10px;
+      border-radius: 9px;
+      margin-top: 6px;
+      font-size: 13px;
+    }
+    .pct-row strong { font-family: ui-monospace, monospace; color: var(--cyan); font-size: 14px; }
+
+    /* UNITS */
+    .ucat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+    .ucat-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 2px;
+      border-radius: 9px;
+      font-size: 11px;
       font-weight: 700;
       text-align: center;
     }
-    .cat-btn.active { border-color: var(--cyan); color: var(--cyan); background: #071b21; }
-    .toll-total-bar {
-      background: linear-gradient(135deg, #16100a, #09181c);
-      border: 1px solid var(--orange);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .toll-total-val { font-size: 26px; font-weight: 800; color: var(--orange); font-family: ui-monospace, monospace; }
-    .toll-list { max-height: 44vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .toll-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .ucat-btn.active { border-color: var(--orange); color: var(--orange); background: #1c1005; }
+    .result-highlight {
+      margin-top: 9px;
+      padding: 11px;
+      background: var(--surface-2);
+      border: 1px solid #2b2b34;
       border-radius: 11px;
-      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-family: ui-monospace, monospace;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--cyan);
     }
-    .toll-item.selected { border-color: var(--cyan); background: #08171c; }
-    .toll-name { font-size: 14px; font-weight: 600; }
-    .toll-road { font-size: 11px; color: var(--muted); }
-    .toll-price { font-family: ui-monospace, monospace; font-size: 15px; font-weight: 700; color: var(--green); }
     .mini-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -212,21 +243,56 @@
       font-size: 12px;
       font-weight: 700;
     }
-
-    /* UNITS & FUEL */
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .result-highlight {
-      margin-top: 10px;
-      padding: 10px;
-      background: var(--surface-2);
-      border-radius: 10px;
+    .quick-table { display: flex; flex-direction: column; gap: 5px; max-height: 34vh; overflow-y: auto; }
+    .quick-row {
       display: flex;
       justify-content: space-between;
-      font-family: ui-monospace, monospace;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--cyan);
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border-radius: 8px;
+      font-size: 13px;
     }
+    .quick-row strong { font-family: ui-monospace, monospace; color: var(--green); }
+
+    /* TOLLS */
+    .cat-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 3px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .cat-btn.active { border-color: var(--cyan); color: var(--cyan); background: #071b21; }
+    .toll-total-bar {
+      background: linear-gradient(135deg, #16100a, #09181c);
+      border: 1px solid var(--orange);
+      border-radius: 13px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+    .toll-total-val { font-size: 25px; font-weight: 800; color: var(--orange); font-family: ui-monospace, monospace; }
+    .toll-list { max-height: 44vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .toll-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .toll-item.selected { border-color: var(--cyan); background: #08171c; }
+    .toll-name { font-size: 14px; font-weight: 600; }
+    .toll-road { font-size: 11px; color: var(--muted); }
+    .toll-price { font-family: ui-monospace, monospace; font-size: 15px; font-weight: 700; color: var(--green); }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
     .toast {
       position: fixed;
       bottom: 24px;
@@ -249,33 +315,22 @@
 <body>
   <header>
     <div class="brand">CALC<span>DECK</span></div>
-    <div class="status-pill" id="offlineBadge">OFFLINE READY</div>
+    <div class="status-pill">v3 OFFLINE</div>
   </header>
 
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('calc', this)">Αριθμ. &amp; ΦΠΑ</button>
-    <button class="tab-btn" onclick="switchTab('tolls', this)">Διόδια GR</button>
-    <button class="tab-btn" onclick="switchTab('units', this)">Καύσιμα/Μον.</button>
+    <button class="tab-btn active" onclick="switchTab('calc', this)">Αριθμ.</button>
+    <button class="tab-btn" onclick="switchTab('vatpct', this)">ΦΠΑ &amp; %</button>
+    <button class="tab-btn" onclick="switchTab('units', this)">Μονάδες</button>
+    <button class="tab-btn" onclick="switchTab('tolls', this)">Διόδια</button>
+    <button class="tab-btn" onclick="switchTab('fuel', this)">Καύσιμα</button>
   </div>
 
-  <!-- TAB 1: CALCULATOR & VAT -->
+  <!-- TAB 1: CALCULATOR -->
   <div id="tab-calc" class="panel active">
     <div class="display-box" onclick="copyMainValue()">
       <div class="expr" id="exprDisplay">Πάτα το ποσό για αντιγραφή</div>
       <div class="main-val" id="mainDisplay">0</div>
-    </div>
-
-    <div class="vat-strip">
-      <button class="vat-btn active-rate" id="rate24" onclick="setVatRate(24)">24%</button>
-      <button class="vat-btn" id="rate13" onclick="setVatRate(13)">13%</button>
-      <button class="vat-btn" id="rate6" onclick="setVatRate(6)">6%</button>
-      <button class="vat-btn vat-mode" id="vatModeBtn" onclick="toggleVatMode()">+ ΦΠΑ</button>
-    </div>
-
-    <div class="vat-breakdown">
-      <div class="vat-cell"><small>Καθαρή Αξία</small><strong id="vatNet">0.00 €</strong></div>
-      <div class="vat-cell"><small>Ποσό ΦΠΑ</small><strong id="vatTax">0.00 €</strong></div>
-      <div class="vat-cell"><small>Τελικό Σύνολο</small><strong id="vatGross">0.00 €</strong></div>
     </div>
 
     <div class="keypad">
@@ -306,7 +361,127 @@
     </div>
   </div>
 
-  <!-- TAB 2: TOLLS -->
+  <!-- TAB 2: ΦΠΑ (Προσθήκη & Αφαίρεση), ΠΟΣΟΣΤΑ & ΜΕΘΟΔΟΣ ΤΩΝ ΤΡΙΩΝ -->
+  <div id="tab-vatpct" class="panel" style="overflow-y:auto;">
+    <!-- VAT CARD -->
+    <div class="card">
+      <span class="section-title">1. Υπολογισμός &amp; Αφαίρεση ΦΠΑ Προϊόντος</span>
+      <div class="grid-2">
+        <div>
+          <label class="label-sm">Ποσό (€)</label>
+          <input type="number" id="vatInputAmount" value="100" step="any" oninput="calcDualVat()">
+        </div>
+        <div>
+          <label class="label-sm">Συντελεστής (%)</label>
+          <div class="grid-3">
+            <button class="rate-btn active" id="vrate24" onclick="selectVatRate(24, this)">24%</button>
+            <button class="rate-btn" id="vrate13" onclick="selectVatRate(13, this)">13%</button>
+            <button class="rate-btn" id="vrate6" onclick="selectVatRate(6, this)">6%</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="vat-dual">
+        <div class="vat-box">
+          <h4>+ Προσθήκη ΦΠΑ</h4>
+          <div class="vat-line"><span>Καθαρό:</span><strong id="addNet">100.00 €</strong></div>
+          <div class="vat-line"><span>ΦΠΑ:</span><strong id="addTax">24.00 €</strong></div>
+          <div class="vat-line total"><span>Τελικό:</span><strong id="addGross">124.00 €</strong></div>
+        </div>
+        <div class="vat-box sub">
+          <h4>− Αφαίρεση ΦΠΑ</h4>
+          <div class="vat-line"><span>Καθαρό:</span><strong id="subNet">80.65 €</strong></div>
+          <div class="vat-line"><span>ΦΠΑ:</span><strong id="subTax">19.35 €</strong></div>
+          <div class="vat-line total"><span>Αρχικό:</span><strong id="subGross">100.00 €</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RULE OF THREE CARD -->
+    <div class="card">
+      <span class="section-title">2. Μέθοδος των Τριών (Απλή Αναλογία)</span>
+      <div class="r3-grid">
+        <div>
+          <label class="label-sm">Αν το (A)</label>
+          <input type="number" id="r3a" value="100" step="any" oninput="calcRule3()">
+        </div>
+        <div class="r3-arrow">→</div>
+        <div>
+          <label class="label-sm">Είναι (B)</label>
+          <input type="number" id="r3b" value="25" step="any" oninput="calcRule3()">
+        </div>
+        <div>
+          <label class="label-sm">Τότε το (C)</label>
+          <input type="number" id="r3c" value="40" step="any" oninput="calcRule3()">
+        </div>
+        <div class="r3-arrow">→</div>
+        <div>
+          <label class="label-sm">Είναι (X)</label>
+          <div class="r3-result" id="r3x" onclick="copyText(this.textContent)">10</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERCENTAGES CARD -->
+    <div class="card">
+      <span class="section-title">3. Ποσοστά &amp; Εκπτώσεις (%)</span>
+      <div class="grid-2">
+        <div>
+          <label class="label-sm">Ποσοστό (%)</label>
+          <input type="number" id="pctRate" value="20" step="any" oninput="calcPct()">
+        </div>
+        <div>
+          <label class="label-sm">Πάνω στο Ποσό</label>
+          <input type="number" id="pctBase" value="150" step="any" oninput="calcPct()">
+        </div>
+      </div>
+      <div class="pct-row"><span>Ποσό Ποσοστού:</span><strong id="pctPart">30.00</strong></div>
+      <div class="pct-row"><span>Με Έκπτωση (− %):</span><strong id="pctMinus">120.00</strong></div>
+      <div class="pct-row"><span>Με Αύξηση (+ %):</span><strong id="pctPlus">180.00</strong></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: FULL UNIT CONVERTER (INCLUDING TEMPERATURE) -->
+  <div id="tab-units" class="panel">
+    <div class="ucat-grid">
+      <button class="ucat-btn active" onclick="setUnitCat('length', this)">Μήκος/Ίντσες</button>
+      <button class="ucat-btn" onclick="setUnitCat('temp', this)">Θερμοκρ. °C/°F</button>
+      <button class="ucat-btn" onclick="setUnitCat('weight', this)">Βάρος</button>
+      <button class="ucat-btn" onclick="setUnitCat('volume', this)">Όγκος</button>
+      <button class="ucat-btn" onclick="setUnitCat('area', this)">Εμβαδόν/Στρέμ.</button>
+      <button class="ucat-btn" onclick="setUnitCat('pressure', this)">Πίεση bar/PSI</button>
+      <button class="ucat-btn" onclick="setUnitCat('speed', this)">Ταχύτητα</button>
+      <button class="ucat-btn" onclick="setUnitCat('data', this)">Δεδομένα</button>
+    </div>
+
+    <div class="card">
+      <label class="label-sm">Τιμή Εισόδου</label>
+      <input type="number" id="unitValIn" value="10" step="any" oninput="convertUnits()">
+
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label class="label-sm">Από</label>
+          <select id="unitFrom" onchange="convertUnits()"></select>
+        </div>
+        <div>
+          <label class="label-sm">Σε</label>
+          <select id="unitTo" onchange="convertUnits()"></select>
+        </div>
+      </div>
+
+      <div class="result-highlight" onclick="copyText(document.getElementById('unitResultOut').textContent)">
+        <span id="unitResultOut">25.4 cm</span>
+        <button class="mini-btn" onclick="event.stopPropagation(); swapUnits()">⇄ Swap</button>
+      </div>
+    </div>
+
+    <div class="card" style="flex:1;">
+      <label class="label-sm" style="color:var(--orange);">Όλες οι Ισοδυναμίες Ταυτόχρονα</label>
+      <div class="quick-table" id="unitAllTable"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: TOLLS -->
   <div id="tab-tolls" class="panel">
     <div class="toll-total-bar">
       <div>
@@ -319,17 +494,16 @@
       </div>
     </div>
 
-    <div class="cat-grid">
+    <div class="grid-4" style="margin-bottom:8px;">
       <button class="cat-btn" data-cat="0" onclick="setVehicleCat(0, this)">Κατ. 1<br><small>Μηχανή</small></button>
       <button class="cat-btn active" data-cat="1" onclick="setVehicleCat(1, this)">Κατ. 2<br><small>Ι.Χ./Van</small></button>
       <button class="cat-btn" data-cat="2" onclick="setVehicleCat(2, this)">Κατ. 3<br><small>2-3 Άξ.</small></button>
       <button class="cat-btn" data-cat="3" onclick="setVehicleCat(3, this)">Κατ. 4<br><small>Νταλίκα</small></button>
     </div>
 
-    <div class="card" style="padding:10px;">
-      <label class="label-sm">Έτοιμες Διαδρομές (Presets)</label>
+    <div class="card" style="padding:9px;">
       <select id="routePreset" onchange="applyPreset(this.value)">
-        <option value="">-- Επίλεξε Διαδρομή ή τικάρισε σταθμούς --</option>
+        <option value="">-- Έτοιμη Διαδρομή ή τικάρισε σταθμούς --</option>
         <option value="skg_ath">Θεσσαλονίκη → Αθήνα (ΠΑΘΕ)</option>
         <option value="skg_kipoi">Θεσσαλονίκη → Κήποι Έβρου (Εγνατία)</option>
         <option value="skg_igoum">Θεσσαλονίκη → Ηγουμενίτσα (Εγνατία)</option>
@@ -347,10 +521,10 @@
     </div>
   </div>
 
-  <!-- TAB 3: FUEL & UNITS -->
-  <div id="tab-units" class="panel">
+  <!-- TAB 5: FUEL -->
+  <div id="tab-fuel" class="panel">
     <div class="card">
-      <label class="label-sm" style="color:var(--orange);">Υπολογισμός Καυσίμου Διαδρομής (+ Διόδια)</label>
+      <span class="section-title">Υπολογισμός Καυσίμου Διαδρομής (+ Διόδια)</span>
       <div class="grid-2">
         <div>
           <label class="label-sm">Απόσταση (km)</label>
@@ -367,36 +541,11 @@
       </div>
       <div class="result-highlight">
         <span id="fuelLitersOut">32.5 L</span>
-        <span id="fuelCostOut">Καύσιμα: 56.88 €</span>
+        <span id="fuelCostOut">56.88 €</span>
       </div>
-      <div class="result-highlight" style="color:var(--orange); margin-top:6px;">
-        <span>Σύνολο (Καύσιμα + Διόδια):</span>
+      <div class="result-highlight" style="color:var(--orange); margin-top:8px;">
+        <span style="font-size:13px;">Σύνολο + Διόδια:</span>
         <span id="tripGrandTotal">56.88 €</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <label class="label-sm" style="color:var(--cyan);">Γρήγορες Μετατροπές</label>
-      <div class="grid-2">
-        <div>
-          <label class="label-sm">Τιμή Εισόδου</label>
-          <input type="number" id="convIn" value="100" oninput="calcUnits()">
-        </div>
-        <div>
-          <label class="label-sm">Τύπος</label>
-          <select id="convType" onchange="calcUnits()">
-            <option value="km_mi">km → Μίλια (mi)</option>
-            <option value="mi_km">Μίλια (mi) → km</option>
-            <option value="bar_psi">bar → PSI (Ελαστικά)</option>
-            <option value="psi_bar">PSI → bar</option>
-            <option value="kg_lb">Κιλά (kg) → Λίβρες (lbs)</option>
-            <option value="c_f">°C → °F</option>
-          </select>
-        </div>
-      </div>
-      <div class="result-highlight">
-        <span>Αποτέλεσμα:</span>
-        <span id="convOut">62.14 mi</span>
       </div>
     </div>
   </div>
@@ -404,7 +553,6 @@
   <div class="toast" id="toast">Αντιγράφηκε!</div>
 
   <script>
-    // --- SERVICE WORKER ---
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
@@ -416,54 +564,37 @@
       setTimeout(() => t.classList.remove('show'), 1400);
     }
 
+    function copyText(txt) {
+      navigator.clipboard?.writeText(String(txt).trim());
+      showToast('Αντιγράφηκε: ' + String(txt).trim());
+    }
+
     function switchTab(name, btn) {
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + name).classList.add('active');
       btn.classList.add('active');
-      if (name === 'units') calcFuel();
+      if (name === 'fuel') calcFuel();
     }
 
-    // --- CALCULATOR & VAT ---
+    // --- CALCULATOR ---
     let currentExpr = '';
-    let vatRate = 24;
-    let vatMode = 'add'; // 'add' (+ΦΠΑ) or 'sub' (Αποφορολόγηση)
-
     function getActiveNumber() {
       try {
         if (!currentExpr) return 0;
         const sanitized = currentExpr.replace(/[^0-9+\-*/.()]/g, '');
         const val = Function('"use strict";return (' + sanitized + ')')();
         return isFinite(val) ? val : 0;
-      } catch {
-        return 0;
-      }
+      } catch { return 0; }
     }
-
     function updateCalcUI() {
       document.getElementById('mainDisplay').textContent = currentExpr || '0';
-      const val = getActiveNumber();
-      let net = 0, tax = 0, gross = 0;
-      if (vatMode === 'add') {
-        net = val;
-        tax = val * (vatRate / 100);
-        gross = net + tax;
-      } else {
-        gross = val;
-        net = val / (1 + vatRate / 100);
-        tax = gross - net;
-      }
-      document.getElementById('vatNet').textContent = net.toFixed(2) + ' €';
-      document.getElementById('vatTax').textContent = tax.toFixed(2) + ' €';
-      document.getElementById('vatGross').textContent = gross.toFixed(2) + ' €';
     }
-
     function appendNum(n) {
       if (currentExpr === '0' && n !== '.') currentExpr = '';
       currentExpr += n;
       updateCalcUI();
     }
-
     function appendOp(op) {
       if (!currentExpr) return;
       const last = currentExpr.slice(-1);
@@ -471,55 +602,214 @@
       currentExpr += op;
       updateCalcUI();
     }
-
     function clearAll() {
       currentExpr = '';
       document.getElementById('exprDisplay').textContent = 'Πάτα το ποσό για αντιγραφή';
       updateCalcUI();
     }
-
-    function backspace() {
-      currentExpr = currentExpr.slice(0, -1);
-      updateCalcUI();
-    }
-
-    function applyPercent() {
-      const val = getActiveNumber();
-      currentExpr = String(val / 100);
-      updateCalcUI();
-    }
-
+    function backspace() { currentExpr = currentExpr.slice(0, -1); updateCalcUI(); }
+    function applyPercent() { currentExpr = String(getActiveNumber() / 100); updateCalcUI(); }
     function calculate() {
       if (!currentExpr) return;
       document.getElementById('exprDisplay').textContent = currentExpr + ' =';
-      const res = getActiveNumber();
-      currentExpr = String(Math.round(res * 10000) / 10000);
+      currentExpr = String(Math.round(getActiveNumber() * 10000) / 10000);
       updateCalcUI();
     }
-
-    function setVatRate(rate) {
-      vatRate = rate;
-      document.querySelectorAll('.vat-btn[id^="rate"]').forEach(b => b.classList.remove('active-rate'));
-      document.getElementById('rate' + rate).classList.add('active-rate');
-      updateCalcUI();
-    }
-
-    function toggleVatMode() {
-      vatMode = vatMode === 'add' ? 'sub' : 'add';
-      const btn = document.getElementById('vatModeBtn');
-      btn.textContent = vatMode === 'add' ? '+ ΦΠΑ' : '− ΦΠΑ (Αποφ.)';
-      updateCalcUI();
-    }
-
     function copyMainValue() {
-      const val = document.getElementById('mainDisplay').textContent;
-      navigator.clipboard?.writeText(val);
-      showToast('Αντιγράφηκε: ' + val);
+      copyText(document.getElementById('mainDisplay').textContent);
     }
 
-    // --- GREEK TOLLS DATABASE (Editable & Offline Saved) ---
+    // --- DUAL VAT, RULE OF THREE & PERCENTAGES ---
+    let selectedVat = 24;
+    function selectVatRate(rate, btn) {
+      selectedVat = rate;
+      document.querySelectorAll('.rate-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      calcDualVat();
+    }
+
+    function calcDualVat() {
+      const amount = parseFloat(document.getElementById('vatInputAmount').value) || 0;
+      const mult = selectedVat / 100;
+      // Add VAT
+      const addTax = amount * mult;
+      const addGross = amount + addTax;
+      document.getElementById('addNet').textContent = amount.toFixed(2) + ' €';
+      document.getElementById('addTax').textContent = addTax.toFixed(2) + ' €';
+      document.getElementById('addGross').textContent = addGross.toFixed(2) + ' €';
+      // Subtract VAT (Αποφορολόγηση)
+      const subNet = amount / (1 + mult);
+      const subTax = amount - subNet;
+      document.getElementById('subNet').textContent = subNet.toFixed(2) + ' €';
+      document.getElementById('subTax').textContent = subTax.toFixed(2) + ' €';
+      document.getElementById('subGross').textContent = amount.toFixed(2) + ' €';
+    }
+
+    function calcRule3() {
+      const a = parseFloat(document.getElementById('r3a').value);
+      const b = parseFloat(document.getElementById('r3b').value);
+      const c = parseFloat(document.getElementById('r3c').value);
+      if (!a || isNaN(b) || isNaN(c)) {
+        document.getElementById('r3x').textContent = '—';
+        return;
+      }
+      const x = (b * c) / a;
+      document.getElementById('r3x').textContent = formatSmartNum(x);
+    }
+
+    function calcPct() {
+      const r = parseFloat(document.getElementById('pctRate').value) || 0;
+      const base = parseFloat(document.getElementById('pctBase').value) || 0;
+      const part = base * (r / 100);
+      document.getElementById('pctPart').textContent = part.toFixed(2);
+      document.getElementById('pctMinus').textContent = (base - part).toFixed(2);
+      document.getElementById('pctPlus').textContent = (base + part).toFixed(2);
+    }
+
+    // --- FULL UNIT CONVERTER ---
+    const UNIT_DEFS = {
+      length: {
+        defaultFrom: 'in',
+        defaultTo: 'cm',
+        units: {
+          in: { label: 'Ίντσες (in)', toBase: v => v * 0.0254, fromBase: v => v / 0.0254 },
+          cm: { label: 'Εκατοστά (cm)', toBase: v => v * 0.01, fromBase: v => v / 0.01 },
+          mm: { label: 'Χιλιοστά (mm)', toBase: v => v * 0.001, fromBase: v => v / 0.001 },
+          m:  { label: 'Μέτρα (m)', toBase: v => v, fromBase: v => v },
+          ft: { label: 'Πόδια (ft)', toBase: v => v * 0.3048, fromBase: v => v / 0.3048 },
+          yd: { label: 'Γιάρδες (yd)', toBase: v => v * 0.9144, fromBase: v => v / 0.9144 },
+          km: { label: 'Χιλιόμετρα (km)', toBase: v => v * 1000, fromBase: v => v / 1000 },
+          mi: { label: 'Μίλια (mi)', toBase: v => v * 1609.344, fromBase: v => v / 1609.344 }
+        }
+      },
+      temp: {
+        defaultFrom: 'c',
+        defaultTo: 'f',
+        units: {
+          c: { label: 'Κελσίου (°C)', toBase: v => v, fromBase: v => v },
+          f: { label: 'Φαρενάιτ (°F)', toBase: v => (v - 32) * 5/9, fromBase: v => (v * 9/5) + 32 },
+          k: { label: 'Κέλβιν (K)', toBase: v => v - 273.15, fromBase: v => v + 273.15 }
+        }
+      },
+      weight: {
+        defaultFrom: 'kg',
+        defaultTo: 'lb',
+        units: {
+          kg: { label: 'Κιλά (kg)', toBase: v => v, fromBase: v => v },
+          g:  { label: 'Γραμμάρια (g)', toBase: v => v * 0.001, fromBase: v => v * 1000 },
+          lb: { label: 'Λίβρες (lbs)', toBase: v => v * 0.45359237, fromBase: v => v / 0.45359237 },
+          oz: { label: 'Ουγγιές (oz)', toBase: v => v * 0.0283495, fromBase: v => v / 0.0283495 },
+          t:  { label: 'Τόνοι (t)', toBase: v => v * 1000, fromBase: v => v / 1000 }
+        }
+      },
+      volume: {
+        defaultFrom: 'l',
+        defaultTo: 'gal',
+        units: {
+          l:   { label: 'Λίτρα (L)', toBase: v => v, fromBase: v => v },
+          ml:  { label: 'Χιλιοστόλιτρα (mL)', toBase: v => v * 0.001, fromBase: v => v * 1000 },
+          gal: { label: 'Γαλόνια US (gal)', toBase: v => v * 3.78541, fromBase: v => v / 3.78541 },
+          cup: { label: 'Φλιτζάνια (cups)', toBase: v => v * 0.236588, fromBase: v => v / 0.236588 },
+          m3:  { label: 'Κυβικά Μέτρα (m³)', toBase: v => v * 1000, fromBase: v => v / 1000 }
+        }
+      },
+      area: {
+        defaultFrom: 'stremma',
+        defaultTo: 'm2',
+        units: {
+          stremma: { label: 'Στρέμματα (Ελλ.)', toBase: v => v * 1000, fromBase: v => v / 1000 },
+          m2:      { label: 'Τετρ. Μέτρα (m²)', toBase: v => v, fromBase: v => v },
+          ha:      { label: 'Εκτάρια (ha)', toBase: v => v * 10000, fromBase: v => v / 10000 },
+          ft2:     { label: 'Τετρ. Πόδια (ft²)', toBase: v => v * 0.092903, fromBase: v => v / 0.092903 }
+        }
+      },
+      pressure: {
+        defaultFrom: 'bar',
+        defaultTo: 'psi',
+        units: {
+          bar: { label: 'Bar (Ελαστικά)', toBase: v => v, fromBase: v => v },
+          psi: { label: 'PSI', toBase: v => v / 14.50377, fromBase: v => v * 14.50377 },
+          kpa: { label: 'kPa', toBase: v => v / 100, fromBase: v => v * 100 },
+          atm: { label: 'Ατμόσφαιρες (atm)', toBase: v => v * 1.01325, fromBase: v => v / 1.01325 }
+        }
+      },
+      speed: {
+        defaultFrom: 'kmh',
+        defaultTo: 'mph',
+        units: {
+          kmh:   { label: 'km/h', toBase: v => v, fromBase: v => v },
+          mph:   { label: 'mph (Μίλια/ώρα)', toBase: v => v * 1.60934, fromBase: v => v / 1.60934 },
+          ms:    { label: 'm/s', toBase: v => v * 3.6, fromBase: v => v / 3.6 },
+          knots: { label: 'Κόμβοι (knots)', toBase: v => v * 1.852, fromBase: v => v / 1.852 }
+        }
+      },
+      data: {
+        defaultFrom: 'gb',
+        defaultTo: 'mb',
+        units: {
+          mb: { label: 'Megabytes (MB)', toBase: v => v / 1024, fromBase: v => v * 1024 },
+          gb: { label: 'Gigabytes (GB)', toBase: v => v, fromBase: v => v },
+          tb: { label: 'Terabytes (TB)', toBase: v => v * 1024, fromBase: v => v / 1024 }
+        }
+      }
+    };
+
+    let activeUnitCat = 'length';
+    function setUnitCat(cat, btn) {
+      activeUnitCat = cat;
+      document.querySelectorAll('.ucat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      populateUnitSelects();
+    }
+    function populateUnitSelects() {
+      const def = UNIT_DEFS[activeUnitCat];
+      const fromSel = document.getElementById('unitFrom');
+      const toSel = document.getElementById('unitTo');
+      fromSel.innerHTML = '';
+      toSel.innerHTML = '';
+      Object.entries(def.units).forEach(([k, u]) => {
+        fromSel.add(new Option(u.label, k));
+        toSel.add(new Option(u.label, k));
+      });
+      fromSel.value = def.defaultFrom;
+      toSel.value = def.defaultTo;
+      convertUnits();
+    }
+    function swapUnits() {
+      const fromSel = document.getElementById('unitFrom');
+      const toSel = document.getElementById('unitTo');
+      const tmp = fromSel.value;
+      fromSel.value = toSel.value;
+      toSel.value = tmp;
+      convertUnits();
+    }
+    function formatSmartNum(n) {
+      if (!isFinite(n)) return '0';
+      if (Math.abs(n) >= 1000) return n.toLocaleString('el-GR', { maximumFractionDigits: 2 });
+      return String(Math.round(n * 10000) / 10000);
+    }
+    function convertUnits() {
+      const val = parseFloat(document.getElementById('unitValIn').value) || 0;
+      const def = UNIT_DEFS[activeUnitCat];
+      const fromKey = document.getElementById('unitFrom').value;
+      const toKey = document.getElementById('unitTo').value;
+      const baseVal = def.units[fromKey].toBase(val);
+      const outVal = def.units[toKey].fromBase(baseVal);
+      document.getElementById('unitResultOut').textContent = `${formatSmartNum(outVal)} ${toKey.toUpperCase()}`;
+
+      const table = document.getElementById('unitAllTable');
+      table.innerHTML = '';
+      Object.entries(def.units).forEach(([k, u]) => {
+        const converted = u.fromBase(baseVal);
+        const row = document.createElement('div');
+        row.className = 'quick-row';
+        row.innerHTML = `<span>${u.label}</span><strong>${formatSmartNum(converted)}</strong>`;
+        table.appendChild(row);
+      });
+    }
+
+    // --- GREEK TOLLS DATABASE ---
     const DEFAULT_TOLLS = [
-      // ΠΑΘΕ (Θεσσαλονίκη - Αθήνα)
       { id: 'malgara', name: 'Μάλγαρα', road: 'Αυτοκινητόδρομος Αιγαίου', prices: [0.90, 1.30, 3.30, 4.60] },
       { id: 'kleidi', name: 'Κλειδί', road: 'Αυτοκινητόδρομος Αιγαίου', prices: [1.70, 2.40, 6.10, 8.50] },
       { id: 'leptokarya', name: 'Λεπτοκαρυά', road: 'Αυτοκινητόδρομος Αιγαίου', prices: [2.40, 3.40, 8.60, 12.00] },
@@ -530,7 +820,6 @@
       { id: 'tragana', name: 'Τραγάνα', road: 'Κεντρική Οδός (ΠΑΘΕ)', prices: [2.95, 4.20, 10.60, 14.85] },
       { id: 'thiva', name: 'Θήβα', road: 'Νέα Οδός (ΠΑΘΕ)', prices: [2.95, 4.25, 10.65, 14.90] },
       { id: 'afidnes', name: 'Αφίδνες', road: 'Νέα Οδός (ΠΑΘΕ)', prices: [2.50, 3.55, 8.95, 12.50] },
-      // Εγνατία Οδός (Ανατολικά & Δυτικά)
       { id: 'analipsi', name: 'Ανάληψη (Λαγκαδάς)', road: 'Εγνατία Οδός', prices: [1.45, 2.10, 5.20, 7.30] },
       { id: 'asprovalta', name: 'Ασπροβάλτα', road: 'Εγνατία Οδός', prices: [0.85, 1.20, 3.00, 4.20] },
       { id: 'moustheni', name: 'Μουσθένη', road: 'Εγνατία Οδός', prices: [1.45, 2.10, 5.20, 7.30] },
@@ -544,7 +833,6 @@
       { id: 'malakasi', name: 'Μαλακάσι (Μέτσοβο)', road: 'Εγνατία Οδός', prices: [1.65, 2.35, 5.90, 8.25] },
       { id: 'pamvotida', name: 'Παμβώτιδα (Ιωάννινα)', road: 'Εγνατία Οδός', prices: [1.05, 1.50, 3.75, 5.25] },
       { id: 'tyria', name: 'Τύρια (Ηγουμενίτσα)', road: 'Εγνατία Οδός', prices: [1.65, 2.35, 5.90, 8.25] },
-      // Νότια Ελλάδα
       { id: 'attiki', name: 'Αττική Οδός (Είσοδος)', road: 'Αττική Οδός', prices: [1.25, 2.50, 6.25, 10.00] },
       { id: 'elefsina', name: 'Ελευσίνα', road: 'Ολυμπία Οδός', prices: [1.60, 2.30, 5.80, 8.10] },
       { id: 'isthmos', name: 'Ισθμός', road: 'Ολυμπία Οδός', prices: [1.40, 2.00, 5.00, 7.00] },
@@ -569,28 +857,25 @@
 
     let tollsData = JSON.parse(localStorage.getItem('calcdeck_tolls_v1')) || JSON.parse(JSON.stringify(DEFAULT_TOLLS));
     let selectedTolls = new Set(JSON.parse(localStorage.getItem('calcdeck_selected_v1')) || []);
-    let vehicleCat = 1; // Default Cat 2 (Ι.Χ./Van)
+    let vehicleCat = 1;
     let editTollsMode = false;
 
     function saveTollsState() {
       localStorage.setItem('calcdeck_tolls_v1', JSON.stringify(tollsData));
       localStorage.setItem('calcdeck_selected_v1', JSON.stringify([...selectedTolls]));
     }
-
     function setVehicleCat(catIdx, btn) {
       vehicleCat = catIdx;
       document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       renderTolls();
     }
-
     function applyPreset(key) {
       if (!key) return;
       selectedTolls = new Set(PRESETS[key] || []);
       saveTollsState();
       renderTolls();
     }
-
     function toggleToll(id) {
       if (editTollsMode) {
         const item = tollsData.find(t => t.id === id);
@@ -611,7 +896,6 @@
       saveTollsState();
       renderTolls();
     }
-
     function toggleEditTolls() {
       editTollsMode = !editTollsMode;
       const btn = document.getElementById('editModeBtn');
@@ -620,16 +904,14 @@
       btn.style.color = editTollsMode ? '#000' : 'var(--orange)';
       renderTolls();
     }
-
     function clearTolls() {
       selectedTolls.clear();
       document.getElementById('routePreset').value = '';
       saveTollsState();
       renderTolls();
     }
-
     function addCustomToll() {
-      const name = prompt('Όνομα Σταθμού Διοδίων (π.χ. Στρυμονικό):');
+      const name = prompt('Όνομα Σταθμού Διοδίων:');
       if (!name) return;
       const priceStr = prompt('Τιμή Κατηγορίας 2 (Ι.Χ.) σε €:', '2.00');
       const p2 = parseFloat((priceStr || '0').replace(',', '.')) || 0;
@@ -644,7 +926,6 @@
       saveTollsState();
       renderTolls();
     }
-
     function resetDefaultTolls() {
       if (!confirm('Επαναφορά όλων των τιμών διοδίων στις αρχικές;')) return;
       tollsData = JSON.parse(JSON.stringify(DEFAULT_TOLLS));
@@ -652,20 +933,15 @@
       renderTolls();
       showToast('Έγινε επαναφορά');
     }
-
     function getCurrentTollTotal() {
       let sum = 0;
-      tollsData.forEach(t => {
-        if (selectedTolls.has(t.id)) sum += (t.prices[vehicleCat] || 0);
-      });
+      tollsData.forEach(t => { if (selectedTolls.has(t.id)) sum += (t.prices[vehicleCat] || 0); });
       return sum;
     }
-
     function renderTolls() {
       const list = document.getElementById('tollList');
       list.innerHTML = '';
-      let sum = 0;
-      let count = 0;
+      let sum = 0, count = 0;
       tollsData.forEach(t => {
         const isSel = selectedTolls.has(t.id);
         const price = t.prices[vehicleCat] || 0;
@@ -686,7 +962,7 @@
       document.getElementById('selectedCount').textContent = count;
     }
 
-    // --- FUEL & UNITS ---
+    // --- FUEL ---
     function calcFuel() {
       const km = parseFloat(document.getElementById('fuelKm').value) || 0;
       const cons = parseFloat(document.getElementById('fuelCons').value) || 0;
@@ -695,26 +971,16 @@
       const cost = liters * price;
       const tolls = getCurrentTollTotal();
       document.getElementById('fuelLitersOut').textContent = liters.toFixed(1) + ' L';
-      document.getElementById('fuelCostOut').textContent = 'Καύσιμα: ' + cost.toFixed(2) + ' €';
+      document.getElementById('fuelCostOut').textContent = cost.toFixed(2) + ' €';
       document.getElementById('tripGrandTotal').textContent = (cost + tolls).toFixed(2) + ' €';
     }
 
-    function calcUnits() {
-      const v = parseFloat(document.getElementById('convIn').value) || 0;
-      const type = document.getElementById('convType').value;
-      let res = '';
-      if (type === 'km_mi') res = (v * 0.621371).toFixed(2) + ' mi';
-      if (type === 'mi_km') res = (v / 0.621371).toFixed(2) + ' km';
-      if (type === 'bar_psi') res = (v * 14.5038).toFixed(1) + ' PSI';
-      if (type === 'psi_bar') res = (v / 14.5038).toFixed(2) + ' bar';
-      if (type === 'kg_lb') res = (v * 2.20462).toFixed(2) + ' lbs';
-      if (type === 'c_f') res = ((v * 9/5) + 32).toFixed(1) + ' °F';
-      document.getElementById('convOut').textContent = res;
-    }
-
+    calcDualVat();
+    calcRule3();
+    calcPct();
+    populateUnitSelects();
     renderTolls();
     calcFuel();
-    calcUnits();
   </script>
 </body>
 </html>

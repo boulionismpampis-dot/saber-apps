@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calcdeck-v1';
+const CACHE_NAME = 'calcdeck-v3';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
