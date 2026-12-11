@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#000000">
   <title>SaberRadio</title>
   <link rel="manifest" href="./manifest.json">
@@ -54,7 +53,6 @@
     .status-pill.live { background: #0b2414; color: var(--green); border-color: #174a29; }
     .status-pill.err { background: #260d0d; color: var(--red); border-color: #4d1919; }
 
-    /* NOW PLAYING DECK */
     .player-deck {
       background: linear-gradient(145deg, #14130a, #091519);
       border: 1px solid var(--yellow);
@@ -96,10 +94,8 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 0 20px rgba(255, 214, 0, 0.25);
     }
-    .play-btn:active { transform: scale(0.95); }
-    .play-btn.playing { background: var(--cyan); box-shadow: 0 0 20px rgba(0, 225, 255, 0.25); }
+    .play-btn.playing { background: var(--cyan); }
 
     .deck-controls {
       display: flex;
@@ -110,16 +106,16 @@
       background: rgba(255,255,255,0.06);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 7px 10px;
+      padding: 8px 6px;
       border-radius: 9px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       flex: 1;
       text-align: center;
+      text-decoration: none;
     }
     .ctrl-chip.active { border-color: var(--yellow); color: var(--yellow); }
 
-    /* FILTER TABS */
     .filters {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -137,7 +133,6 @@
     }
     .flt-btn.active { border-color: var(--cyan); color: var(--cyan); background: #07191f; }
 
-    /* STATION LIST */
     .station-list {
       flex: 1;
       overflow-y: auto;
@@ -201,7 +196,7 @@
 </head>
 <body>
   <header>
-    <div class="brand">SABER<span>RADIO</span></div>
+    <div class="brand">SABER<span>RADIO</span> v2</div>
     <div class="status-pill" id="liveBadge">STANDBY</div>
   </header>
 
@@ -210,14 +205,14 @@
       <div class="station-meta">
         <div class="station-freq" id="deckFreq">101.7 FM • ΘΕΣΣΑΛΟΝΙΚΗ</div>
         <div class="station-title" id="deckTitle">Yellow Radio 101.7</div>
-        <div class="station-sub" id="deckSub">Πάτα Play για ζωντανή σύνδεση</div>
+        <div class="station-sub" id="deckSub">Πάτα Play ή επίλεξε σταθμό</div>
       </div>
       <button class="play-btn" id="mainPlayBtn" onclick="togglePlay()">▶</button>
     </div>
 
     <div class="deck-controls">
-      <button class="ctrl-chip active" id="stream1Btn" onclick="switchStreamSlot(0)">Stream 1 (Κύριο)</button>
-      <button class="ctrl-chip" id="stream2Btn" onclick="switchStreamSlot(1)">Stream 2 (Backup)</button>
+      <button class="ctrl-chip" onclick="editCurrentUrl()">✎ Επικόλληση URL</button>
+      <a class="ctrl-chip" id="webPlayerLink" href="https://www.e-radio.gr/Yellow-Radio-1017-Thessaloniki-i2306/live" target="_blank" style="color:var(--cyan);">↗ Web Player</a>
       <button class="ctrl-chip" id="sleepBtn" onclick="cycleSleepTimer()">Ύπνος: Off</button>
     </div>
   </div>
@@ -232,7 +227,7 @@
 
   <div class="bottom-bar">
     <button class="icon-btn" style="color:var(--cyan); flex:1;" onclick="addNewStation()">+ Προσθήκη Σταθμού</button>
-    <button class="icon-btn" onclick="resetStations()">Επαναφορά Λίστας</button>
+    <button class="icon-btn" onclick="resetStations()">Επαναφορά</button>
   </div>
 
   <audio id="audioPlayer" preload="none" playsinline></audio>
@@ -250,10 +245,8 @@
         freq: '101.7 FM • Θεσσαλονίκη',
         cat: 'sports',
         fav: true,
-        streams: [
-          'https://stream.radiojar.com/8065622292uv',
-          'https://s3.onweb.gr:8443/yellowradio'
-        ]
+        stream: 'https://stream.radiojar.com/8065622292uv',
+        web: 'https://www.e-radio.gr/Yellow-Radio-1017-Thessaloniki-i2306/live'
       },
       {
         id: 'metropolis',
@@ -261,10 +254,8 @@
         freq: '95.5 FM • Θεσσαλονίκη',
         cat: 'sports',
         fav: true,
-        streams: [
-          'https://metropolis.live24.gr/metropolis955thess',
-          'https://stream.radiojar.com/metropolis955'
-        ]
+        stream: 'https://metropolis.live24.gr/metropolis955thess',
+        web: 'https://www.e-radio.gr/Metropolis-955-Thessaloniki-i108/live'
       },
       {
         id: 'libero',
@@ -272,10 +263,8 @@
         freq: '107.4 FM • Θεσσαλονίκη',
         cat: 'sports',
         fav: true,
-        streams: [
-          'https://stream.radiojar.com/libero1074',
-          'https://s2.onweb.gr:8443/libero'
-        ]
+        stream: 'https://stream.radiojar.com/libero1074',
+        web: 'https://www.e-radio.gr/Libero-1074-Thessaloniki-i106/live'
       },
       {
         id: 'focus',
@@ -283,10 +272,8 @@
         freq: '103.6 FM • Θεσσαλονίκη',
         cat: 'sports',
         fav: false,
-        streams: [
-          'https://stream.radiojar.com/focusfm1036',
-          'https://focusfm.live24.gr/focusfm'
-        ]
+        stream: 'https://stream.radiojar.com/focusfm1036',
+        web: 'https://www.e-radio.gr/Focus-FM-1036-Thessaloniki-i1447/live'
       },
       {
         id: 'cosmo',
@@ -294,10 +281,8 @@
         freq: '95.1 FM • Θεσσαλονίκη',
         cat: 'music',
         fav: false,
-        streams: [
-          'https://cosmoradio.live24.gr/cosmoradio',
-          'https://stream.radiojar.com/cosmoradio951'
-        ]
+        stream: 'https://cosmoradio.live24.gr/cosmoradio',
+        web: 'https://www.e-radio.gr/Cosmoradio-951-Thessaloniki-i101/live'
       },
       {
         id: 'plus',
@@ -305,10 +290,8 @@
         freq: '102.6 FM • Θεσσαλονίκη',
         cat: 'music',
         fav: false,
-        streams: [
-          'https://plusradio.live24.gr/plusradio',
-          'https://stream.radiojar.com/plusradio'
-        ]
+        stream: 'https://plusradio.live24.gr/plusradio',
+        web: 'https://www.e-radio.gr/Plus-Radio-1026-Thessaloniki-i111/live'
       },
       {
         id: 'zoo',
@@ -316,10 +299,8 @@
         freq: '90.8 FM • Θεσσαλονίκη',
         cat: 'music',
         fav: false,
-        streams: [
-          'https://zooradio.live24.gr/zooradio',
-          'https://stream.radiojar.com/zooradio'
-        ]
+        stream: 'https://zooradio.live24.gr/zooradio',
+        web: 'https://www.e-radio.gr/Zoo-Radio-908-Thessaloniki-i115/live'
       },
       {
         id: 'velvet',
@@ -327,38 +308,13 @@
         freq: '96.8 FM • Θεσσαλονίκη',
         cat: 'music',
         fav: false,
-        streams: [
-          'https://velvet.live24.gr/velvet',
-          'https://stream.radiojar.com/velvet968'
-        ]
-      },
-      {
-        id: 'imagine',
-        name: 'Imagine 89.7',
-        freq: '89.7 FM • Θεσσαλονίκη',
-        cat: 'music',
-        fav: false,
-        streams: [
-          'https://imagine897.live24.gr/imagine897',
-          'https://stream.radiojar.com/imagine897'
-        ]
-      },
-      {
-        id: 'sporfm',
-        name: 'bwinΣΠΟΡ FM 94.6',
-        freq: '94.6 FM • Αθήνα',
-        cat: 'sports',
-        fav: false,
-        streams: [
-          'https://sportfm.live24.gr/sportfm7712',
-          'https://stream.radiojar.com/sportfm946'
-        ]
+        stream: 'https://velvet.live24.gr/velvet',
+        web: 'https://www.e-radio.gr/Velvet-968-Thessaloniki-i114/live'
       }
     ];
 
-    let stations = JSON.parse(localStorage.getItem('saberradio_stations_v1')) || JSON.parse(JSON.stringify(DEFAULT_STATIONS));
-    let currentId = localStorage.getItem('saberradio_last_id') || 'yellow';
-    let streamSlot = 0; // 0 = Stream 1, 1 = Stream 2
+    let stations = JSON.parse(localStorage.getItem('saberradio_stations_v2')) || JSON.parse(JSON.stringify(DEFAULT_STATIONS));
+    let currentId = localStorage.getItem('saberradio_last_id') || 'metropolis';
     let currentFilter = 'all';
     let isPlaying = false;
     let sleepMinutes = 0;
@@ -376,7 +332,7 @@
     }
 
     function saveStations() {
-      localStorage.setItem('saberradio_stations_v1', JSON.stringify(stations));
+      localStorage.setItem('saberradio_stations_v2', JSON.stringify(stations));
     }
 
     function getActiveStation() {
@@ -392,44 +348,34 @@
       const st = getActiveStation();
       document.getElementById('deckFreq').textContent = st.freq;
       document.getElementById('deckTitle').textContent = st.name;
-      document.getElementById('stream1Btn').classList.toggle('active', streamSlot === 0);
-      document.getElementById('stream2Btn').classList.toggle('active', streamSlot === 1);
+      document.getElementById('webPlayerLink').href = st.web || 'https://www.e-radio.gr';
       playBtn.textContent = isPlaying ? '❚❚' : '▶';
       playBtn.classList.toggle('playing', isPlaying);
     }
 
-    function playStation(id, autoSlot = false) {
+    function playStation(id) {
       currentId = id;
       localStorage.setItem('saberradio_last_id', id);
-      if (!autoSlot) streamSlot = 0;
-
       const st = getActiveStation();
-      const url = st.streams[streamSlot] || st.streams[0];
 
       setBadge('', 'ΣΥΝΔΕΣΗ...');
-      document.getElementById('deckSub').textContent = `Φόρτωση Stream ${streamSlot + 1}...`;
+      document.getElementById('deckSub').textContent = 'Αναμονή stream...';
 
       audio.pause();
-      audio.src = url;
+      audio.src = st.stream;
       audio.load();
       audio.play().then(() => {
         isPlaying = true;
         setBadge('live', 'LIVE • ON AIR');
-        document.getElementById('deckSub').textContent = `Εκπέμπει ζωντανά (Stream ${streamSlot + 1})`;
+        document.getElementById('deckSub').textContent = 'Εκπέμπει ζωντανά';
         updateMediaSession(st);
         updateDeckUI();
         renderList();
       }).catch(() => {
-        // Αυτόματο fallback στο Stream 2 αν αποτύχει το Stream 1
-        if (streamSlot === 0 && st.streams[1]) {
-          streamSlot = 1;
-          playStation(id, true);
-        } else {
-          isPlaying = false;
-          setBadge('err', 'ΣΦΑΛΜΑ STREAM');
-          document.getElementById('deckSub').textContent = 'Πάτα ✎ στον σταθμό για ενημέρωση URL';
-          updateDeckUI();
-        }
+        isPlaying = false;
+        setBadge('err', 'ΜΠΛΟΚΑΡΙΣΜΕΝΟ URL');
+        document.getElementById('deckSub').textContent = 'Πάτα "↗ Web Player" ή "✎ Επικόλληση URL"';
+        updateDeckUI();
       });
       updateDeckUI();
       renderList();
@@ -447,22 +393,9 @@
       }
     }
 
-    function switchStreamSlot(slot) {
-      streamSlot = slot;
-      playStation(currentId, true);
+    function editCurrentUrl() {
+      editStationUrl(null, currentId);
     }
-
-    audio.addEventListener('error', () => {
-      const st = getActiveStation();
-      if (streamSlot === 0 && st.streams[1] && isPlaying) {
-        streamSlot = 1;
-        playStation(currentId, true);
-      } else {
-        isPlaying = false;
-        setBadge('err', 'OFFLINE STREAM');
-        updateDeckUI();
-      }
-    });
 
     function updateMediaSession(st) {
       if ('mediaSession' in navigator) {
@@ -494,33 +427,32 @@
     }
 
     function editStationUrl(e, id) {
-      e.stopPropagation();
+      if (e) e.stopPropagation();
       const st = stations.find(s => s.id === id);
       if (!st) return;
-      const newUrl = prompt(`Stream 1 (HTTPS) για "${st.name}":`, st.streams[0]);
+      const newUrl = prompt(`Επικόλληση πραγματικού HTTPS Stream URL για "${st.name}":`, st.stream);
       if (newUrl && newUrl.trim().startsWith('http')) {
-        st.streams[0] = newUrl.trim();
-        const backupUrl = prompt(`Stream 2 Backup (προαιρετικό) για "${st.name}":`, st.streams[1] || '');
-        if (backupUrl !== null) st.streams[1] = backupUrl.trim();
+        st.stream = newUrl.trim();
         saveStations();
-        showToast('Αποθηκεύτηκε το URL!');
-        if (currentId === id) playStation(id);
+        showToast('Αποθηκεύτηκε!');
+        playStation(id);
       }
     }
 
     function addNewStation() {
-      const name = prompt('Όνομα Σταθμού (π.χ. Laikos 87.6):');
+      const name = prompt('Όνομα Σταθμού:');
       if (!name) return;
-      const freq = prompt('Συχνότητα / Περιοχή:', '87.6 FM • Θεσσαλονίκη') || 'FM';
+      const freq = prompt('Συχνότητα / Πόλη:', 'FM • Θεσσαλονίκη') || 'FM';
       const url = prompt('Απευθείας HTTPS Stream URL:');
       if (!url) return;
       const newSt = {
         id: 'st_' + Date.now(),
         name: name.trim(),
         freq: freq.trim(),
-        cat: 'music',
+        cat: 'sports',
         fav: true,
-        streams: [url.trim(), '']
+        stream: url.trim(),
+        web: 'https://www.e-radio.gr'
       };
       stations.unshift(newSt);
       saveStations();
@@ -529,7 +461,7 @@
     }
 
     function resetStations() {
-      if (!confirm('Επαναφορά της αρχικής λίστας σταθμών;')) return;
+      if (!confirm('Επαναφορά αρχικής λίστας;')) return;
       stations = JSON.parse(JSON.stringify(DEFAULT_STATIONS));
       saveStations();
       renderList();

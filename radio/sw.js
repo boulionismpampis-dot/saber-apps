@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saberradio-v1';
+const CACHE_NAME = 'saberradio-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
@@ -15,9 +15,8 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
-// Network-First: πάντα φέρνει την πιο πρόσφατη έκδοση όταν υπάρχει internet
 self.addEventListener('fetch', (e) => {
-  if (e.request.url.includes('stream') || e.request.url.includes('radio') || e.request.destination === 'audio') {
+  if (e.request.destination === 'audio' || e.request.url.includes('live24') || e.request.url.includes('radiojar')) {
     return;
   }
   e.respondWith(
