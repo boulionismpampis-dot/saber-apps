@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#000000">
+  <title>SaberPDF</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0e0e12;
+      --surface-2: #181820;
+      --border: #272733;
+      --text: #f5f5f7;
+      --muted: #8e8e9c;
+      --pink: #ff2a6d;
+      --cyan: #00f0ff;
+      --green: #00e676;
+      --amber: #ffbe00;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      padding: env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 20px) 14px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px;
+    }
+    .brand { font-weight: 900; font-size: 19px; letter-spacing: 0.5px; color: var(--pink); }
+    .brand span { color: var(--cyan); }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #0b2414;
+      color: var(--green);
+      border: 1px solid #174a29;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 9px 2px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--surface-2); color: var(--cyan); border: 1px solid #2b2b38; }
+    .panel { display: none; flex-direction: column; flex: 1; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .sec-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--pink);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .drop-box {
+      border: 2px dashed var(--cyan);
+      background: rgba(0, 240, 255, 0.04);
+      border-radius: 12px;
+      padding: 20px 12px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .drop-box strong { display: block; color: var(--cyan); font-size: 15px; margin-bottom: 4px; }
+    .drop-box small { color: var(--muted); font-size: 12px; }
+
+    input[type="text"], select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      user-select: text;
+    }
+    .btn-main {
+      width: 100%;
+      background: var(--pink);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-main:active { transform: scale(0.98); }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+      max-height: 36vh;
+      overflow-y: auto;
+    }
+    .file-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .file-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+    .mini-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .info-box {
+      background: #08191f;
+      border: 1px solid #133c4a;
+      color: var(--cyan);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--cyan);
+      color: #000;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 9px 16px;
+      border-radius: 99px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">SABER<span>PDF</span></div>
+    <div class="status-pill">100% LOCAL</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('merge', this)">Ένωση</button>
+    <button class="tab-btn" onclick="switchTab('split', this)">Σελίδες</button>
+    <button class="tab-btn" onclick="switchTab('img', this)">Φωτό→PDF</button>
+    <button class="tab-btn" onclick="switchTab('tools', this)">Σφραγίδα</button>
+  </div>
+
+  <!-- TAB 1: MERGE PDFs -->
+  <div id="tab-merge" class="panel active">
+    <div class="card">
+      <span class="sec-title">1. Ένωση Πολλαπλών PDF σε Ένα</span>
+      <div class="drop-box" onclick="document.getElementById('mergeInput').click()">
+        <strong>+ Επιλογή Αρχείων PDF</strong>
+        <small>Διάλεξε 2 ή περισσότερα PDF από τα Αρχεία του iPhone</small>
+      </div>
+      <input type="file" id="mergeInput" accept="application/pdf" multiple style="display:none" onchange="handleMergeFiles(this.files)">
+
+      <div class="file-list" id="mergeList"></div>
+
+      <input type="text" id="mergeOutName" value="SaberPDF_Merged.pdf" placeholder="Όνομα τελικού αρχείου">
+      <button class="btn-main" onclick="runMerge()">Ένωση &amp; Λήψη PDF</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: SPLIT / EXTRACT PAGES -->
+  <div id="tab-split" class="panel">
+    <div class="card">
+      <span class="sec-title">2. Εξαγωγή Συγκεκριμένων Σελίδων</span>
+      <div class="drop-box" onclick="document.getElementById('splitInput').click()">
+        <strong>+ Επιλογή Ενός PDF</strong>
+        <small>Άνοιξε ένα πολυσέλιδο PDF για εξαγωγή σελίδων</small>
+      </div>
+      <input type="file" id="splitInput" accept="application/pdf" style="display:none" onchange="handleSplitFile(this.files[0])">
+
+      <div class="info-box" id="splitInfo"></div>
+
+      <input type="text" id="splitRange" placeholder="Σελίδες (π.χ. 1, 3, 5-8)">
+      <input type="text" id="splitOutName" value="SaberPDF_Extracted.pdf" placeholder="Όνομα νέου PDF">
+      <button class="btn-main" onclick="runSplit()">Εξαγωγή &amp; Λήψη PDF</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: IMAGES TO PDF -->
+  <div id="tab-img" class="panel">
+    <div class="card">
+      <span class="sec-title">3. Φωτογραφίες / Αποδείξεις σε PDF (A4)</span>
+      <div class="drop-box" onclick="document.getElementById('imgInput').click()">
+        <strong>+ Επιλογή Φωτογραφιών (JPG / PNG)</strong>
+        <small>Διάλεξε εικόνες από τη Βιβλιοθήκη Φωτογραφιών</small>
+      </div>
+      <input type="file" id="imgInput" accept="image/jpeg,image/png" multiple style="display:none" onchange="handleImgFiles(this.files)">
+
+      <div class="file-list" id="imgList"></div>
+
+      <input type="text" id="imgOutName" value="SaberPDF_Scan.pdf" placeholder="Όνομα τελικού PDF">
+      <button class="btn-main" onclick="runImagesToPdf()">Δημιουργία &amp; Λήψη PDF</button>
+    </div>
+  </div>
+
+  <!-- TAB 4: ROTATE & WATERMARK -->
+  <div id="tab-tools" class="panel">
+    <div class="card">
+      <span class="sec-title">4. Περιστροφή &amp; Υδατογράφημα</span>
+      <div class="drop-box" onclick="document.getElementById('toolInput').click()">
+        <strong>+ Επιλογή PDF για Επεξεργασία</strong>
+        <small>Περιστροφή σελίδων ή προσθήκη σήμανσης</small>
+      </div>
+      <input type="file" id="toolInput" accept="application/pdf" style="display:none" onchange="handleToolFile(this.files[0])">
+
+      <div class="info-box" id="toolInfo"></div>
+
+      <select id="rotateDeg">
+        <option value="0">Χωρίς Περιστροφή (0°)</option>
+        <option value="90">Περιστροφή Δεξιά (+90°)</option>
+        <option value="180">Αναστροφή (180°)</option>
+        <option value="270">Περιστροφή Αριστερά (-90°)</option>
+      </select>
+
+      <input type="text" id="watermarkText" placeholder="Υδατογράφημα (π.χ. ΑΝΤΙΓΡΑΦΟ ή κενό)">
+      <button class="btn-main" onclick="runTools()">Εφαρμογή &amp; Λήψη PDF</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Έτοιμο!</div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const { PDFDocument, degrees, rgb, StandardFonts } = PDFLib;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function downloadBytes(bytes, filename) {
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename.endsWith('.pdf') ? filename : filename + '.pdf';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 300);
+      showToast('Έτοιμο για αποθήκευση / Share!');
+    }
+
+    // --- 1. MERGE ---
+    let mergeFiles = [];
+    function handleMergeFiles(fileList) {
+      for (const f of fileList) mergeFiles.push(f);
+      renderMergeList();
+    }
+    function renderMergeList() {
+      const list = document.getElementById('mergeList');
+      list.innerHTML = '';
+      mergeFiles.forEach((f, idx) => {
+        list.innerHTML += `
+          <div class="file-item">
+            <span class="file-name">${idx + 1}. ${f.name}</span>
+            <div>
+              <button class="mini-btn" onclick="moveMerge(${idx}, -1)">↑</button>
+              <button class="mini-btn" onclick="moveMerge(${idx}, 1)">↓</button>
+              <button class="mini-btn" style="color:var(--pink)" onclick="removeMerge(${idx})">×</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+    function moveMerge(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= mergeFiles.length) return;
+      [mergeFiles[idx], mergeFiles[target]] = [mergeFiles[target], mergeFiles[idx]];
+      renderMergeList();
+    }
+    function removeMerge(idx) {
+      mergeFiles.splice(idx, 1);
+      renderMergeList();
+    }
+    async function runMerge() {
+      if (mergeFiles.length < 2) {
+        showToast('Διάλεξε τουλάχιστον 2 PDF');
+        return;
+      }
+      showToast('Ένωση σε εξέλιξη...');
+      const mergedPdf = await PDFDocument.create();
+      for (const file of mergeFiles) {
+        const buf = await file.arrayBuffer();
+        const pdf = await PDFDocument.load(buf);
+        const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+        copiedPages.forEach(p => mergedPdf.addPage(p));
+      }
+      const outBytes = await mergedPdf.save();
+      downloadBytes(outBytes, document.getElementById('mergeOutName').value || 'Merged.pdf');
+    }
+
+    // --- 2. SPLIT / EXTRACT ---
+    let splitFileObj = null;
+    let splitTotalPages = 0;
+    async function handleSplitFile(file) {
+      if (!file) return;
+      splitFileObj = file;
+      const buf = await file.arrayBuffer();
+      const pdf = await PDFDocument.load(buf);
+      splitTotalPages = pdf.getPageCount();
+      const info = document.getElementById('splitInfo');
+      info.style.display = 'block';
+      info.textContent = `Αρχείο: ${file.name} • Σύνολο σελίδων: ${splitTotalPages}`;
+    }
+    function parsePageRanges(rangeStr, maxPages) {
+      const indices = new Set();
+      const parts = rangeStr.split(',');
+      for (let p of parts) {
+        p = p.trim();
+        if (!p) continue;
+        if (p.includes('-')) {
+          const [start, end] = p.split('-').map(n => parseInt(n.trim(), 10));
+          if (!isNaN(start) && !isNaN(end)) {
+            for (let i = Math.min(start, end); i <= Math.max(start, end); i++) {
+              if (i >= 1 && i <= maxPages) indices.add(i - 1);
+            }
+          }
+        } else {
+          const num = parseInt(p, 10);
+          if (!isNaN(num) && num >= 1 && num <= maxPages) indices.add(num - 1);
+        }
+      }
+      return [...indices].sort((a, b) => a - b);
+    }
+    async function runSplit() {
+      if (!splitFileObj) { showToast('Επίλεξε πρώτα ένα PDF'); return; }
+      const rangeStr = document.getElementById('splitRange').value;
+      const pages = parsePageRanges(rangeStr, splitTotalPages);
+      if (pages.length === 0) { showToast('Γράψε έγκυρες σελίδες (π.χ. 1-3)'); return; }
+      const buf = await splitFileObj.arrayBuffer();
+      const srcPdf = await PDFDocument.load(buf);
+      const newPdf = await PDFDocument.create();
+      const copied = await newPdf.copyPages(srcPdf, pages);
+      copied.forEach(p => newPdf.addPage(p));
+      const outBytes = await newPdf.save();
+      downloadBytes(outBytes, document.getElementById('splitOutName').value || 'Extracted.pdf');
+    }
+
+    // --- 3. IMAGES TO PDF ---
+    let imgFiles = [];
+    function handleImgFiles(fileList) {
+      for (const f of fileList) imgFiles.push(f);
+      const list = document.getElementById('imgList');
+      list.innerHTML = '';
+      imgFiles.forEach((f, i) => {
+        list.innerHTML += `<div class="file-item"><span class="file-name">${i + 1}. ${f.name}</span><button class="mini-btn" style="color:var(--pink)" onclick="imgFiles.splice(${i},1);handleImgFiles([])">×</button></div>`;
+      });
+    }
+    async function runImagesToPdf() {
+      if (imgFiles.length === 0) { showToast('Διάλεξε πρώτα φωτογραφίες'); return; }
+      showToast('Δημιουργία PDF...');
+      const pdfDoc = await PDFDocument.create();
+      const a4W = 595.28, a4H = 841.89;
+      for (const file of imgFiles) {
+        const buf = await file.arrayBuffer();
+        const img = file.type === 'image/png' ? await pdfDoc.embedPng(buf) : await pdfDoc.embedJpg(buf);
+        const page = pdfDoc.addPage([a4W, a4H]);
+        const scale = Math.min((a4W - 40) / img.width, (a4H - 40) / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        page.drawImage(img, {
+          x: (a4W - w) / 2,
+          y: (a4H - h) / 2,
+          width: w,
+          height: h
+        });
+      }
+      const outBytes = await pdfDoc.save();
+      downloadBytes(outBytes, document.getElementById('imgOutName').value || 'Scan.pdf');
+    }
+
+    // --- 4. ROTATE & WATERMARK ---
+    let toolFileObj = null;
+    async function handleToolFile(file) {
+      if (!file) return;
+      toolFileObj = file;
+      const info = document.getElementById('toolInfo');
+      info.style.display = 'block';
+      info.textContent = `Επιλεγμένο: ${file.name}`;
+    }
+    async function runTools() {
+      if (!toolFileObj) { showToast('Επίλεξε πρώτα ένα PDF'); return; }
+      const buf = await toolFileObj.arrayBuffer();
+      const pdfDoc = await PDFDocument.load(buf);
+      const rot = parseInt(document.getElementById('rotateDeg').value, 10) || 0;
+      const wmText = document.getElementById('watermarkText').value.trim();
+      const font = wmText ? await pdfDoc.embedFont(StandardFonts.HelveticaBold) : null;
+
+      pdfDoc.getPages().forEach(page => {
+        if (rot !== 0) {
+          const curRot = page.getRotation().angle;
+          page.setRotation(degrees((curRot + rot) % 360));
+        }
+        if (wmText && font) {
+          const { width, height } = page.getSize();
+          page.drawText(wmText, {
+            x: width * 0.18,
+            y: height * 0.45,
+            size: 42,
+            font: font,
+            color: rgb(0.95, 0.15, 0.35),
+            opacity: 0.28,
+            rotate: degrees(35)
+          });
+        }
+      });
+
+      const outBytes = await pdfDoc.save();
+      downloadBytes(outBytes, 'Edited_' + toolFileObj.name);
+    }
+  </script>
+</body>
+</html>
