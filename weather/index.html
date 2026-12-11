@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#000000">
+  <title>SaberWeather</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0b0b10;
+      --surface-2: #14141d;
+      --border: #262638;
+      --text: #f5f5ff;
+      --muted: #8a8aa3;
+      --cyan: #00f0ff;
+      --pink: #ff007f;
+      --lime: #39ff14;
+      --amber: #ffbe00;
+      --pixel-head: 'Press Start 2P', ui-monospace, monospace;
+      --pixel-body: 'Silkscreen', ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--pixel-body);
+      padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 18px) 12px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px;
+    }
+    .brand {
+      font-family: var(--pixel-head);
+      font-size: 13px;
+      color: var(--cyan);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
+      letter-spacing: 0.5px;
+    }
+    .brand span {
+      color: var(--pink);
+      text-shadow: 0 0 10px rgba(255, 0, 127, 0.55);
+    }
+    .status-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #081f12;
+      color: var(--lime);
+      border: 1px solid #164a28;
+      text-shadow: 0 0 6px rgba(57, 255, 20, 0.4);
+    }
+
+    /* SEARCH & SAVED CITIES */
+    .search-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    input[type="text"] {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--cyan);
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.15);
+      color: var(--text);
+      font-family: var(--pixel-body);
+      font-size: 13px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      user-select: text;
+      outline: none;
+    }
+    .neon-btn {
+      background: var(--pink);
+      color: #fff;
+      border: none;
+      font-family: var(--pixel-body);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 0 12px;
+      border-radius: 8px;
+      box-shadow: 0 0 12px rgba(255, 0, 127, 0.4);
+      cursor: pointer;
+    }
+    .neon-btn:active { transform: scale(0.96); }
+
+    .search-results {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--pink);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+    .sr-item {
+      padding: 8px;
+      background: var(--surface);
+      border-radius: 6px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .city-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .city-chips::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--pixel-body);
+      font-size: 11px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: #06181f;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+    }
+    .chip .del-x {
+      color: var(--pink);
+      font-weight: 700;
+      padding-left: 3px;
+    }
+
+    /* HERO PIXEL WEATHER DECK */
+    .hero-card {
+      background: linear-gradient(145deg, #09131a, #170814);
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.18), inset 0 0 20px rgba(255, 0, 127, 0.08);
+      border-radius: 14px;
+      padding: 16px 14px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .city-name {
+      font-family: var(--pixel-head);
+      font-size: 14px;
+      color: var(--amber);
+      text-shadow: 0 0 8px rgba(255, 190, 0, 0.5);
+      line-height: 1.4;
+    }
+    .weather-desc {
+      font-size: 13px;
+      color: var(--cyan);
+      margin-top: 6px;
+    }
+    .temp-big {
+      font-family: var(--pixel-head);
+      font-size: 32px;
+      color: var(--text);
+      text-shadow: 2px 2px 0px var(--pink), -1px -1px 0px var(--cyan);
+      margin-top: 12px;
+    }
+    .pixel-art {
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.45));
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .metric-box {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .metric-box small {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .metric-box strong {
+      font-size: 13px;
+      color: var(--lime);
+      text-shadow: 0 0 6px rgba(57, 255, 20, 0.35);
+    }
+
+    /* SECTIONS */
+    .sec-title {
+      font-family: var(--pixel-head);
+      font-size: 10px;
+      color: var(--pink);
+      text-shadow: 0 0 6px rgba(255, 0, 127, 0.4);
+      margin: 8px 2px 6px 2px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* HOURLY STRIP */
+    .hourly-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .hourly-strip::-webkit-scrollbar { display: none; }
+    .hr-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      min-width: 68px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .hr-time { font-size: 11px; color: var(--muted); }
+    .hr-icon { font-size: 20px; margin: 5px 0; }
+    .hr-temp { font-size: 13px; font-weight: 700; color: var(--cyan); }
+
+    /* 7-DAY FORECAST */
+    .daily-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .day-row {
+      display: grid;
+      grid-template-columns: 1.4fr 0.7fr 1.2fr;
+      align-items: center;
+      padding: 7px 4px;
+      border-bottom: 1px solid #161622;
+      font-size: 12px;
+    }
+    .day-row:last-child { border-bottom: none; }
+    .day-name { color: var(--text); font-weight: 700; }
+    .day-icon { text-align: center; font-size: 18px; }
+    .day-temps { text-align: right; font-weight: 700; }
+    .t-min { color: var(--cyan); }
+    .t-max { color: var(--amber); }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--cyan);
+      color: #000;
+      font-family: var(--pixel-body);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      box-shadow: 0 0 14px var(--cyan);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">SABER<span>WEATHER</span></div>
+    <div class="status-pill" id="syncBadge">LIVE</div>
+  </header>
+
+  <div class="search-row">
+    <input type="text" id="citySearchInput" placeholder="Αναζήτηση πόλης (π.χ. Θέρμη, Ρώμη)..." onkeydown="if(event.key==='Enter') searchCity()">
+    <button class="neon-btn" onclick="searchCity()">GO</button>
+  </div>
+
+  <div class="search-results" id="searchResults"></div>
+  <div class="city-chips" id="cityChips"></div>
+
+  <div class="hero-card">
+    <div class="hero-top">
+      <div>
+        <div class="city-name" id="heroCity">ΘΕΣΣΑΛΟΝΙΚΗ</div>
+        <div class="weather-desc" id="heroDesc">Φόρτωση δεδομένων...</div>
+        <div class="temp-big" id="heroTemp">--°</div>
+      </div>
+      <div class="pixel-art" id="heroPixelSvg"></div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-box"><small>ΑΙΣΘΗΣΗ</small><strong id="heroFeels">--°</strong></div>
+      <div class="metric-box"><small>ΥΓΡΑΣΙΑ</small><strong id="heroHum">--%</strong></div>
+      <div class="metric-box"><small>ΑΝΕΜΟΣ</small><strong id="heroWind">-- km/h</strong></div>
+    </div>
+  </div>
+
+  <div class="sec-title"><span>ΕΠΟΜΕΝΕΣ ΩΡΕΣ (24H)</span><span id="updateTime" style="color:var(--muted);">--:--</span></div>
+  <div class="hourly-strip" id="hourlyStrip"></div>
+
+  <div class="sec-title"><span>ΠΡΟΓΝΩΣΗ 7 ΗΜΕΡΩΝ</span></div>
+  <div class="daily-card" id="dailyList"></div>
+
+  <div class="toast" id="toast">Έτοιμο!</div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const DEFAULT_CITIES = [
+      { id: 'skg', name: 'Θεσσαλονίκη', lat: 40.6401, lon: 22.9444, locked: true },
+      { id: 'thermi', name: 'Θέρμη', lat: 40.5486, lon: 23.0197, locked: false },
+      { id: 'ath', name: 'Αθήνα', lat: 37.9838, lon: 23.7275, locked: false },
+      { id: 'kilkis', name: 'Κιλκίς', lat: 40.9937, lon: 22.8754, locked: false },
+      { id: 'skopje', name: 'Σκόπια', lat: 41.9981, lon: 21.4254, locked: false },
+      { id: 'rome', name: 'Ρώμη', lat: 41.9028, lon: 12.4964, locked: false }
+    ];
+
+    let cities = JSON.parse(localStorage.getItem('saberweather_cities_v1')) || JSON.parse(JSON.stringify(DEFAULT_CITIES));
+    let activeCityId = localStorage.getItem('saberweather_active_id') || 'skg';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1500);
+    }
+
+    function saveCities() {
+      localStorage.setItem('saberweather_cities_v1', JSON.stringify(cities));
+    }
+
+    function getPixelWeatherInfo(code, isDay = 1) {
+      // WMO Weather interpretation codes
+      if (code === 0) {
+        return {
+          text: isDay ? 'ΚΑΘΑΡΟΣ ΟΥΡΑΝΟΣ' : 'ΑΙΘΡΙΑ ΝΥΧΤΑ',
+          emoji: isDay ? '☀️' : '🌙',
+          svg: isDay
+            ? `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="6" y="1" width="4" height="2" fill="#ffbe00"/><rect x="6" y="13" width="4" height="2" fill="#ffbe00"/><rect x="1" y="6" width="2" height="4" fill="#ffbe00"/><rect x="13" y="6" width="2" height="4" fill="#ffbe00"/><rect x="4" y="4" width="8" height="8" fill="#ffbe00"/><rect x="5" y="5" width="6" height="6" fill="#fff066"/></svg>`
+            : `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="6" y="2" width="5" height="2" fill="#00f0ff"/><rect x="4" y="4" width="4" height="8" fill="#00f0ff"/><rect x="6" y="12" width="5" height="2" fill="#00f0ff"/><rect x="11" y="4" width="2" height="2" fill="#ff007f"/></svg>`
+        };
+      }
+      if (code <= 3) {
+        return {
+          text: code === 1 ? 'ΑΡΑΙΗ ΣΥΝΝΕΦΙΑ' : 'ΣΥΝΝΕΦΙΑ',
+          emoji: '⛅',
+          svg: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="2" width="5" height="5" fill="#ffbe00"/><rect x="6" y="6" width="6" height="2" fill="#00f0ff"/><rect x="4" y="8" width="10" height="4" fill="#00f0ff"/><rect x="3" y="9" width="12" height="3" fill="#80f8ff"/></svg>`
+        };
+      }
+      if (code === 45 || code === 48) {
+        return {
+          text: 'ΟΜΙΧΛΗ',
+          emoji: '🌫️',
+          svg: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="4" width="12" height="2" fill="#8a8aa3"/><rect x="3" y="8" width="10" height="2" fill="#00f0ff"/><rect x="2" y="12" width="12" height="2" fill="#8a8aa3"/></svg>`
+        };
+      }
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+        return {
+          text: 'ΒΡΟΧΗ',
+          emoji: '🌧️',
+          svg: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="5" y="2" width="6" height="2" fill="#00f0ff"/><rect x="3" y="4" width="10" height="4" fill="#00f0ff"/><rect x="4" y="10" width="2" height="3" fill="#ff007f"/><rect x="8" y="11" width="2" height="3" fill="#39ff14"/><rect x="11" y="10" width="2" height="3" fill="#ff007f"/></svg>`
+        };
+      }
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+        return {
+          text: 'ΧΙΟΝΟΠΤΩΣΗ',
+          emoji: '❄️',
+          svg: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="2" width="2" height="12" fill="#00f0ff"/><rect x="2" y="7" width="12" height="2" fill="#00f0ff"/><rect x="4" y="4" width="2" height="2" fill="#ffffff"/><rect x="10" y="4" width="2" height="2" fill="#ffffff"/><rect x="4" y="10" width="2" height="2" fill="#ffffff"/><rect x="10" y="10" width="2" height="2" fill="#ffffff"/></svg>`
+        };
+      }
+      return {
+        text: 'ΚΑΤΑΙΓΙΔΑ',
+        emoji: '⛈️',
+        svg: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="3" width="10" height="4" fill="#ff007f"/><rect x="8" y="7" width="3" height="3" fill="#ffbe00"/><rect x="6" y="10" width="3" height="4" fill="#ffbe00"/></svg>`
+      };
+    }
+
+    function renderCityChips() {
+      const container = document.getElementById('cityChips');
+      container.innerHTML = '';
+      cities.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'chip' + (c.id === activeCityId ? ' active' : '');
+        div.onclick = () => selectCity(c.id);
+        div.innerHTML = `<span>${c.name}</span>${!c.locked ? `<span class="del-x" onclick="removeCity(event, '${c.id}')">×</span>` : ''}`;
+        container.appendChild(div);
+      });
+    }
+
+    function removeCity(e, id) {
+      e.stopPropagation();
+      cities = cities.filter(c => c.id !== id);
+      saveCities();
+      if (activeCityId === id) activeCityId = cities[0].id;
+      renderCityChips();
+      loadWeather();
+    }
+
+    function selectCity(id) {
+      activeCityId = id;
+      localStorage.setItem('saberweather_active_id', id);
+      renderCityChips();
+      loadWeather();
+    }
+
+    async function searchCity() {
+      const q = document.getElementById('citySearchInput').value.trim();
+      if (!q) return;
+      const box = document.getElementById('searchResults');
+      box.style.display = 'flex';
+      box.innerHTML = '<div style="font-size:12px;color:var(--cyan);">Αναζήτηση...</div>';
+
+      try {
+        const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=el&format=json`);
+        const data = await res.json();
+        if (!data.results || data.results.length === 0) {
+          box.innerHTML = '<div style="font-size:12px;color:var(--pink);">Δεν βρέθηκε τοποθεσία</div>';
+          return;
+        }
+        box.innerHTML = '';
+        data.results.forEach(r => {
+          const item = document.createElement('div');
+          item.className = 'sr-item';
+          const country = r.country || '';
+          const admin = r.admin1 ? `, ${r.admin1}` : '';
+          item.innerHTML = `<span>${r.name}${admin} (${country})</span><span style="color:var(--lime);">+ ΠΡΟΣΘΗΚΗ</span>`;
+          item.onclick = () => {
+            const newId = 'c_' + Date.now();
+            cities.unshift({ id: newId, name: r.name, lat: r.latitude, lon: r.longitude, locked: false });
+            saveCities();
+            box.style.display = 'none';
+            document.getElementById('citySearchInput').value = '';
+            selectCity(newId);
+            showToast('Προστέθηκε: ' + r.name);
+          };
+          box.appendChild(item);
+        });
+      } catch {
+        box.innerHTML = '<div style="font-size:12px;color:var(--pink);">Σφάλμα σύνδεσης</div>';
+      }
+    }
+
+    function renderWeatherData(city, data) {
+      const cur = data.current;
+      const info = getPixelWeatherInfo(cur.weather_code, cur.is_day);
+
+      document.getElementById('heroCity').textContent = city.name.toUpperCase();
+      document.getElementById('heroDesc').textContent = info.text;
+      document.getElementById('heroTemp').textContent = Math.round(cur.temperature_2m) + '°C';
+      document.getElementById('heroPixelSvg').innerHTML = info.svg;
+      document.getElementById('heroFeels').textContent = Math.round(cur.apparent_temperature) + '°C';
+      document.getElementById('heroHum').textContent = cur.relative_humidity_2m + '%';
+      document.getElementById('heroWind').textContent = Math.round(cur.wind_speed_10m) + ' km/h';
+
+      const now = new Date();
+      document.getElementById('updateTime').textContent = now.toTimeString().slice(0, 5);
+
+      // Hourly (next 24 hours from current hour)
+      const hourlyStrip = document.getElementById('hourlyStrip');
+      hourlyStrip.innerHTML = '';
+      const currentHourISO = cur.time.slice(0, 13);
+      let startIdx = data.hourly.time.findIndex(t => t.startsWith(currentHourISO));
+      if (startIdx < 0) startIdx = 0;
+
+      for (let i = startIdx; i < Math.min(startIdx + 24, data.hourly.time.length); i += 2) {
+        const tStr = data.hourly.time[i].slice(11, 16);
+        const hCode = data.hourly.weather_code[i];
+        const hTemp = Math.round(data.hourly.temperature_2m[i]);
+        const hInfo = getPixelWeatherInfo(hCode, 1);
+        hourlyStrip.innerHTML += `
+          <div class="hr-card">
+            <div class="hr-time">${tStr}</div>
+            <div class="hr-icon">${hInfo.emoji}</div>
+            <div class="hr-temp">${hTemp}°</div>
+          </div>
+        `;
+      }
+
+      // 7-Day Forecast
+      const dailyList = document.getElementById('dailyList');
+      dailyList.innerHTML = '';
+      const daysGr = ['Κυριακή', 'Δευτέρα', 'Τρίτη', 'Τετάρτη', 'Πέμπτη', 'Παρασκευή', 'Σάββατο'];
+      for (let d = 0; d < data.daily.time.length; d++) {
+        const dateObj = new Date(data.daily.time[d] + 'T12:00:00');
+        const label = d === 0 ? 'Σήμερα' : daysGr[dateObj.getDay()];
+        const dInfo = getPixelWeatherInfo(data.daily.weather_code[d], 1);
+        const tMin = Math.round(data.daily.temperature_2m_min[d]);
+        const tMax = Math.round(data.daily.temperature_2m_max[d]);
+        dailyList.innerHTML += `
+          <div class="day-row">
+            <div class="day-name">${label}</div>
+            <div class="day-icon">${dInfo.emoji}</div>
+            <div class="day-temps"><span class="t-min">${tMin}°</span> / <span class="t-max">${tMax}°</span></div>
+          </div>
+        `;
+      }
+    }
+
+    async function loadWeather() {
+      const city = cities.find(c => c.id === activeCityId) || cities[0];
+      const badge = document.getElementById('syncBadge');
+      badge.textContent = 'SYNC...';
+
+      const cacheKey = 'saberweather_cache_' + city.id;
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        try { renderWeatherData(city, JSON.parse(cached)); } catch {}
+      }
+
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
+        const res = await fetch(url);
+        const data = await res.json();
+        localStorage.setItem(cacheKey, JSON.stringify(data));
+        renderWeatherData(city, data);
+        badge.textContent = 'LIVE';
+        badge.style.color = 'var(--lime)';
+      } catch {
+        badge.textContent = 'OFFLINE';
+        badge.style.color = 'var(--amber)';
+      }
+    }
+
+    renderCityChips();
+    loadWeather();
+  </script>
+</body>
+</html>
