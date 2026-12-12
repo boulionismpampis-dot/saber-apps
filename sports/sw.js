@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arislive-v3';
+const CACHE_NAME = 'arislive-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', (e) => {
