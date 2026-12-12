@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arislive-v5';
+const CACHE_NAME = 'arislive-v6';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -16,6 +16,7 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
+  // Never intercept or cache external APIs
   if (!e.request.url.startsWith(self.location.origin)) {
     return;
   }

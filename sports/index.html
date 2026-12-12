@@ -38,23 +38,38 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 4px;
+      padding: 8px 4px 4px 4px;
     }
     .brand { font-weight: 900; font-size: 20px; letter-spacing: 0.5px; color: var(--yellow); }
     .brand span { color: #ffffff; }
-    .hdr-right { display: flex; align-items: center; gap: 8px; }
-    .sync-tag { font-size: 11px; color: var(--muted); font-weight: 700; }
     .refresh-btn {
       background: #1f1a00;
       border: 1px solid var(--yellow);
       color: var(--yellow);
       font-size: 12px;
       font-weight: 800;
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 99px;
       cursor: pointer;
     }
     .refresh-btn:active { transform: scale(0.95); }
+
+    /* LIVE SYNC DIAGNOSTICS BAR */
+    .sync-bar {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sync-bar.ok { border-color: #154a2a; color: var(--green); }
+    .sync-bar.warn { border-color: #4d3507; color: var(--amber); }
 
     /* 4 MAIN NAVIGATION TABS */
     .main-tabs {
@@ -356,12 +371,14 @@
 </head>
 <body>
   <header>
-    <div class="brand">ARIS<span>LIVE</span></div>
-    <div class="hdr-right">
-      <span class="sync-tag" id="globalSyncTime">--:--</span>
-      <button class="refresh-btn" id="refBtn" onclick="fullSync()">🔄 Ανανέωση</button>
-    </div>
+    <div class="brand">ARIS<span>LIVE</span> v6</div>
+    <button class="refresh-btn" id="refBtn" onclick="fullSync()">🔄 Ανανέωση</button>
   </header>
+
+  <div class="sync-bar" id="syncBar">
+    <span id="syncText">Εκκίνηση συγχρονισμού...</span>
+    <span id="syncClock">--:--</span>
+  </div>
 
   <div class="main-tabs">
     <button class="m-tab active" onclick="switchMain('schedule', this)">ΠΡΟΓΡΑΜΜΑ</button>
@@ -370,7 +387,7 @@
     <button class="m-tab" onclick="switchMain('news', this)">HOT NEWS</button>
   </div>
 
-  <!-- TAB 1: ARIS SCHEDULE + SAME-DAY COUNTDOWN + RED LIVE DOT -->
+  <!-- TAB 1: ARIS SCHEDULE -->
   <div id="panel-schedule" class="panel active">
     <div class="sub-strip">
       <div class="sub-pill active" onclick="setSchedFilter('all', this)">Όλα (Άρης)</div>
@@ -406,7 +423,7 @@
     </div>
   </div>
 
-  <!-- TAB 3: COMPETITIONS (GREECE & EUROPE) -->
+  <!-- TAB 3: COMPETITIONS -->
   <div id="panel-comps" class="panel">
     <div class="summary-card">
       <div class="sum-title">🇪🇺 ΣΥΝΟΨΗ ΕΥΡΩΠΑΪΚΩΝ ΔΙΟΡΓΑΝΩΣΕΩΝ</div>
@@ -438,15 +455,15 @@
         <option value="basket">🏀 Άρης Μπάσκετ</option>
         <option value="foot">⚽ Άρης Ποδόσφαιρο</option>
       </select>
-      <label>Διοργάνωση (π.χ. Basket League / EuroCup / Super League)</label>
+      <label>Διοργάνωση</label>
       <input type="text" id="edLeague" placeholder="Basket League">
       <label>Αγώνας (π.χ. Κολοσσός Ρόδου - Άρης)</label>
       <input type="text" id="edTeams">
-      <label>Ημερομηνία (ΕΕΕΕ-ΜΜ-ΗΗ)</label>
+      <label>Ημερομηνία</label>
       <input type="date" id="edDate">
-      <label>Ώρα Έναρξης (ΩΩ:ΛΛ)</label>
+      <label>Ώρα Έναρξης</label>
       <input type="time" id="edTime">
-      <label>Κανάλι / Ραδιόφωνο (π.χ. Sport FM / Nova / Cosmote)</label>
+      <label>Κανάλι / Ραδιόφωνο</label>
       <input type="text" id="edChan">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
         <button class="edit-btn" style="padding:10px;color:var(--red);" onclick="deleteCustomMatch()">Διαγραφή / Reset</button>
@@ -461,6 +478,20 @@
     }
 
     let lastSyncTs = 0;
+    const syncStats = { sched: false, stand: false, news: false };
+
+    function updateSyncBar() {
+      const bar = document.getElementById('syncBar');
+      const txt = document.getElementById('syncText');
+      const okCount = [syncStats.sched, syncStats.stand, syncStats.news].filter(Boolean).length;
+      const s1 = syncStats.sched ? 'Πρόγρ ✓' : 'Πρόγρ ✗';
+      const s2 = syncStats.stand ? 'Βαθμ ✓' : 'Βαθμ ✗';
+      const s3 = syncStats.news ? 'News ✓' : 'News ✗';
+      txt.textContent = `${s1}  •  ${s2}  •  ${s3}`;
+      bar.className = 'sync-bar ' + (okCount === 3 ? 'ok' : 'warn');
+      const now = new Date();
+      document.getElementById('syncClock').textContent = now.toTimeString().slice(0, 5);
+    }
 
     function switchMain(tab, btn) {
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
@@ -475,12 +506,12 @@
       return d.toLocaleDateString('el-GR', { weekday: 'short', day: '2-digit', month: '2-digit' }) + ' • ' + d.toTimeString().slice(0, 5);
     }
 
-    // --- 1. ESPN API + MANUAL OVERRIDES FOR ARIS FULL SCHEDULE ---
+    // --- 1. ARIS SCHEDULE (CLEAN SIMPLE GET -> ZERO CORS PREFLIGHT) ---
     let schedFilter = 'all';
-    let apiUpcoming = JSON.parse(localStorage.getItem('arislive_api_up_v5') || '[]');
-    let apiPast = JSON.parse(localStorage.getItem('arislive_api_past_v5') || '[]');
-    let customMatches = JSON.parse(localStorage.getItem('arislive_custom_v5') || '[]');
-    let overrides = JSON.parse(localStorage.getItem('arislive_ov_v5') || '{}');
+    let apiUpcoming = JSON.parse(localStorage.getItem('arislive_api_up_v6') || '[]');
+    let apiPast = JSON.parse(localStorage.getItem('arislive_api_past_v6') || '[]');
+    let customMatches = JSON.parse(localStorage.getItem('arislive_custom_v6') || '[]');
+    let overrides = JSON.parse(localStorage.getItem('arislive_ov_v6') || '{}');
     let editingEventId = null;
     let isAddingNew = false;
 
@@ -534,14 +565,13 @@
       const ch = document.getElementById('edChan').value.trim();
 
       if (teams && d && t) {
-        const localDate = new Date(`${d}T${t}:00`);
-        const iso = localDate.toISOString();
+        const iso = new Date(`${d}T${t}:00`).toISOString();
         if (isAddingNew) {
           customMatches.push({ id: editingEventId, sport, league, teams, iso, channel: ch || '📻 Sport FM' });
-          localStorage.setItem('arislive_custom_v5', JSON.stringify(customMatches));
+          localStorage.setItem('arislive_custom_v6', JSON.stringify(customMatches));
         } else {
           overrides[editingEventId] = { sport, league, teams, iso, channel: ch };
-          localStorage.setItem('arislive_ov_v5', JSON.stringify(overrides));
+          localStorage.setItem('arislive_ov_v6', JSON.stringify(overrides));
         }
       }
       document.getElementById('editModal').classList.remove('open');
@@ -551,70 +581,78 @@
     function deleteCustomMatch() {
       if (!editingEventId) return;
       customMatches = customMatches.filter(m => m.id !== editingEventId);
-      localStorage.setItem('arislive_custom_v5', JSON.stringify(customMatches));
+      localStorage.setItem('arislive_custom_v6', JSON.stringify(customMatches));
       delete overrides[editingEventId];
-      localStorage.setItem('arislive_ov_v5', JSON.stringify(overrides));
+      localStorage.setItem('arislive_ov_v6', JSON.stringify(overrides));
       document.getElementById('editModal').classList.remove('open');
       renderSchedule();
     }
 
     async function fetchEspnSchedule() {
-      const ts = Date.now();
-      const newUp = [];
-      const newPast = [];
-
-      // Fetch Greek Super League full season window (past 30 days + next 90 days)
-      const now = new Date();
-      const startD = new Date(now.getTime() - 35 * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
-      const endD = new Date(now.getTime() + 90 * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
-
+      syncStats.sched = false;
       try {
-        const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/gre.1/scoreboard?dates=${startD}-${endD}&limit=200&_=${ts}`, { cache: 'no-store' });
-        const data = await res.json();
-        if (data && data.events) {
-          data.events.forEach(ev => {
-            const name = ev.name || '';
-            const shortName = ev.shortName || '';
-            if (!name.toLowerCase().includes('aris') && !shortName.toLowerCase().includes('ari')) return;
-
-            const comp = ev.competitions && ev.competitions[0];
-            const state = comp && comp.status && comp.status.type && comp.status.type.state;
-            const home = comp.competitors.find(c => c.homeAway === 'home');
-            const away = comp.competitors.find(c => c.homeAway === 'away');
-            const teamsStr = `${home ? home.team.displayName : ''} - ${away ? away.team.displayName : ''}`;
-
-            if (state === 'post') {
-              newPast.push({
-                id: 'espn_' + ev.id,
-                sport: 'foot',
-                league: 'Super League',
-                teams: teamsStr,
-                score: `${home ? home.score : '-'} - ${away ? away.score : '-'}`,
-                iso: ev.date
-              });
-            } else {
-              newUp.push({
-                id: 'espn_' + ev.id,
-                sport: 'foot',
-                league: 'Super League',
-                teams: teamsStr,
-                iso: ev.date,
-                channel: '📺 Nova / Cosmote / Metropolis'
-              });
-            }
-          });
+        // Step 1: Resolve Aris exact Team ID in Greek Super League (simple GET, no custom headers)
+        let teamId = localStorage.getItem('arislive_espn_teamid');
+        if (!teamId) {
+          const tRes = await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/gre.1/teams');
+          const tJson = await tRes.json();
+          const teams = tJson?.sports?.[0]?.leagues?.[0]?.teams || [];
+          const arisObj = teams.find(x => (x.team?.displayName || '').toLowerCase().includes('aris'));
+          if (arisObj && arisObj.team?.id) {
+            teamId = arisObj.team.id;
+            localStorage.setItem('arislive_espn_teamid', teamId);
+          }
         }
-      } catch {}
 
-      if (newUp.length > 0) {
+        if (!teamId) throw new Error('Team ID not found');
+
+        // Step 2: Fetch full season schedule for Aris Football
+        const sRes = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/gre.1/teams/${teamId}/schedule`);
+        const sJson = await sRes.json();
+        const events = sJson?.events || [];
+
+        const newUp = [];
+        const newPast = [];
+
+        events.forEach(ev => {
+          const comp = ev.competitions?.[0];
+          if (!comp) return;
+          const state = comp.status?.type?.state;
+          const home = comp.competitors?.find(c => c.homeAway === 'home');
+          const away = comp.competitors?.find(c => c.homeAway === 'away');
+          const teamsStr = `${home?.team?.shortDisplayName || home?.team?.displayName || ''} - ${away?.team?.shortDisplayName || away?.team?.displayName || ''}`;
+
+          if (state === 'post') {
+            newPast.push({
+              id: 'espn_' + ev.id,
+              sport: 'foot',
+              league: 'Super League',
+              teams: teamsStr,
+              score: `${home?.score?.displayValue ?? home?.score ?? '-'} - ${away?.score?.displayValue ?? away?.score ?? '-'}`,
+              iso: ev.date
+            });
+          } else {
+            newUp.push({
+              id: 'espn_' + ev.id,
+              sport: 'foot',
+              league: 'Super League',
+              teams: teamsStr,
+              iso: ev.date,
+              channel: '📺 Nova / Cosmote / Metropolis'
+            });
+          }
+        });
+
         apiUpcoming = newUp;
-        localStorage.setItem('arislive_api_up_v5', JSON.stringify(apiUpcoming));
-      }
-      if (newPast.length > 0) {
         apiPast = newPast;
-        localStorage.setItem('arislive_api_past_v5', JSON.stringify(apiPast));
+        localStorage.setItem('arislive_api_up_v6', JSON.stringify(apiUpcoming));
+        localStorage.setItem('arislive_api_past_v6', JSON.stringify(apiPast));
+        syncStats.sched = true;
+      } catch (err) {
+        console.warn('Schedule sync error:', err);
       }
       renderSchedule();
+      updateSyncBar();
     }
 
     function renderSchedule() {
@@ -629,7 +667,7 @@
       document.getElementById('upCount').textContent = `${mergedUp.length} αγώνες`;
 
       if (mergedUp.length === 0) {
-        upBox.innerHTML = `<div class="match-card" style="text-align:center;color:var(--muted);font-size:13px;">Πάτα <strong>+ Προσθήκη Αγώνα</strong> πάνω δεξιά για να καταχωρήσεις τα επόμενα ματς του Άρη στο μπάσκετ ή πάτα <strong>🔄 Ανανέωση</strong>.</div>`;
+        upBox.innerHTML = `<div class="match-card" style="text-align:center;color:var(--muted);font-size:13px;">Δεν υπάρχουν καταχωρημένοι αγώνες σε αυτό το φίλτρο. Πάτα <strong>+ Προσθήκη Αγώνα</strong> ή <strong>🔄 Ανανέωση</strong>.</div>`;
       } else {
         upBox.innerHTML = mergedUp.map(m => {
           const icon = m.sport === 'basket' ? '🏀' : '⚽';
@@ -656,7 +694,7 @@
         .slice(0, 10);
 
       pastBox.innerHTML = filteredPast.length === 0
-        ? `<div class="match-card" style="text-align:center;color:var(--muted);font-size:12px;">Φόρτωση πρόσφατων σκορ...</div>`
+        ? `<div class="match-card" style="text-align:center;color:var(--muted);font-size:12px;">Δεν βρέθηκαν πρόσφατα σκορ.</div>`
         : filteredPast.map(m => {
             const d = new Date(m.iso);
             const dGr = isNaN(d.getTime()) ? '' : d.toLocaleDateString('el-GR', { day: '2-digit', month: '2-digit' });
@@ -677,7 +715,6 @@
       tickCountdowns();
     }
 
-    // SAME-DAY COUNTDOWN & BLINKING RED LIVE DOT
     function tickCountdowns() {
       const now = new Date();
       const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -720,7 +757,7 @@
     }
     setInterval(tickCountdowns, 1000);
 
-    // --- 2. LIVE STANDINGS (ESPN STANDINGS API) ---
+    // --- 2. LIVE STANDINGS (SIMPLE GET) ---
     const STANDINGS_CFG = {
       slgr: { api: 'https://site.api.espn.com/apis/v2/sports/soccer/gre.1/standings', name: 'Super League Ελλάδας', url: 'https://www.slgr.gr/el/standings/' },
       euroleague: { api: 'https://site.api.espn.com/apis/v2/sports/basketball/eur.euroleague/standings', name: 'EuroLeague', url: 'https://www.euroleaguebasketball.net/en/euroleague/standings/' },
@@ -745,14 +782,13 @@
         box.innerHTML = `
           <div style="padding:20px 12px;text-align:center;">
             <div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:8px;">${cfg.name}</div>
-            <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">Άνοιξε τον ζωντανό επίσημο πίνακα βαθμολογίας με ένα πάτημα:</div>
             <a class="refresh-btn" style="text-decoration:none;display:inline-block;padding:10px 18px;" href="${cfg.url}" target="_blank">📊 Προβολή Βαθμολογίας →</a>
           </div>
         `;
         return;
       }
 
-      const cacheKey = 'arislive_espn_st_v5_' + activeStanding;
+      const cacheKey = 'arislive_espn_st_v6_' + activeStanding;
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
         try { renderEspnTable(JSON.parse(cached)); } catch {}
@@ -761,14 +797,18 @@
       }
 
       try {
-        const res = await fetch(`${cfg.api}?_=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(cfg.api);
         const data = await res.json();
-        const entries = data && data.children && data.children[0] && data.children[0].standings && data.children[0].standings.entries;
+        const entries = data?.children?.[0]?.standings?.entries;
         if (entries && entries.length > 0) {
           localStorage.setItem(cacheKey, JSON.stringify(entries));
           renderEspnTable(entries);
+          syncStats.stand = true;
         }
-      } catch {}
+      } catch (err) {
+        console.warn('Standings error:', err);
+      }
+      updateSyncBar();
     }
 
     function renderEspnTable(entries) {
@@ -779,7 +819,7 @@
       };
 
       const rowsHtml = entries.map((e, idx) => {
-        const tName = e.team && (e.team.shortDisplayName || e.team.displayName) || '';
+        const tName = e.team?.shortDisplayName || e.team?.displayName || '';
         const isAris = tName.toLowerCase().includes('aris');
         const rank = getStat(e.stats, 'rank') !== '-' ? getStat(e.stats, 'rank') : (idx + 1);
         const gp = getStat(e.stats, 'gamesPlayed');
@@ -811,7 +851,7 @@
       `;
     }
 
-    // --- 3. ALL COMPETITIONS (ESPN LIVE SCOREBOARDS + DIRECT LINKS) ---
+    // --- 3. ALL COMPETITIONS (SIMPLE GET) ---
     const COMPETITIONS = [
       { key: 'slgr', espn: 'soccer/gre.1', label: '⚽ Super League', link: 'https://www.flashscore.gr/football/greece/super-league/' },
       { key: 'ucl', espn: 'soccer/uefa.champions', label: '🇪🇺 Champions League', link: 'https://www.flashscore.gr/football/europe/champions-league/' },
@@ -845,14 +885,13 @@
         box.innerHTML = `
           <div class="match-card" style="text-align:center;padding:18px;">
             <div style="font-size:14px;font-weight:800;margin-bottom:8px;">${comp.label}</div>
-            <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">Ζωντανό πρόγραμμα, αγωνιστικές και βαθμολογία:</div>
             <a class="ext-link" style="display:inline-block;padding:10px 16px;" href="${comp.link}" target="_blank">📊 Άνοιγμα ${comp.label} (Flashscore) →</a>
           </div>
         `;
         return;
       }
 
-      const cacheKey = 'arislive_espn_comp_v5_' + comp.key;
+      const cacheKey = 'arislive_espn_comp_v6_' + comp.key;
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
         try { renderEspnEvents(JSON.parse(cached), comp); } catch {}
@@ -861,31 +900,33 @@
       }
 
       try {
-        const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${comp.espn}/scoreboard?_=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${comp.espn}/scoreboard`);
         const data = await res.json();
         if (data && data.events) {
           localStorage.setItem(cacheKey, JSON.stringify(data.events));
           renderEspnEvents(data.events, comp);
         }
-      } catch {}
+      } catch (err) {
+        console.warn('Comp sync error:', err);
+      }
     }
 
     function renderEspnEvents(events, comp) {
       const box = document.getElementById('compEventsList');
       if (!events || events.length === 0) {
-        box.innerHTML = `<div class="match-card" style="text-align:center;color:var(--muted);font-size:13px;">Δεν υπάρχουν προγραμματισμένοι αγώνες αυτή την εβδομάδα.<br><a class="ext-link" style="display:inline-block;margin-top:10px;" href="${comp.link}" target="_blank">Πλήρες Πρόγραμμα →</a></div>`;
+        box.innerHTML = `<div class="match-card" style="text-align:center;color:var(--muted);font-size:13px;">Δεν υπάρχουν αγώνες αυτή την εβδομάδα.<br><a class="ext-link" style="display:inline-block;margin-top:10px;" href="${comp.link}" target="_blank">Πλήρες Πρόγραμμα →</a></div>`;
         return;
       }
 
       const cards = events.map(ev => {
-        const c = ev.competitions && ev.competitions[0];
-        const home = c.competitors.find(x => x.homeAway === 'home');
-        const away = c.competitors.find(x => x.homeAway === 'away');
-        const hName = home ? home.team.shortDisplayName : '';
-        const aName = away ? away.team.shortDisplayName : '';
+        const c = ev.competitions?.[0];
+        const home = c?.competitors?.find(x => x.homeAway === 'home');
+        const away = c?.competitors?.find(x => x.homeAway === 'away');
+        const hName = home?.team?.shortDisplayName || '';
+        const aName = away?.team?.shortDisplayName || '';
         const isAris = (hName + aName).toLowerCase().includes('aris');
-        const state = c.status && c.status.type && c.status.type.state;
-        const detail = c.status && c.status.type && c.status.type.shortDetail;
+        const state = c?.status?.type?.state;
+        const detail = c?.status?.type?.shortDetail || '';
 
         let rightBadge = '';
         if (state === 'in') {
@@ -908,7 +949,7 @@
       box.innerHTML = cards + `<a class="ext-link" style="display:block;margin-top:8px;" href="${comp.link}" target="_blank">📊 Πλήρες Κέντρο Αγώνων ${comp.label} →</a>`;
     }
 
-    // --- 4. HOT NEWS (PRESSARIS, ALLABOUTARIS, METROSPORT, GAZZETTA, SPORT24) ---
+    // --- 4. DUAL-ENGINE HOT NEWS (LIVE XML DOMPARSER + RSS2JSON FALLBACK) ---
     const NEWS_SOURCES = [
       { id: 'all', label: '🔥 Όλα (Top 5)', query: 'Άρης (site:pressaris.gr OR site:allaboutaris.gr OR site:metrosport.gr OR site:gazzetta.gr OR site:sport24.gr) when:2d' },
       { id: 'pressaris', label: 'Pressaris', query: 'site:pressaris.gr when:2d' },
@@ -928,47 +969,62 @@
     function selectSource(id) {
       activeSource = id;
       renderSourceChips();
-      loadHotNews(true);
+      loadHotNews();
     }
 
-    async function loadHotNews(bypass = false) {
+    async function loadHotNews() {
+      syncStats.news = false;
       const st = document.getElementById('newsStatus');
       const cnt = document.getElementById('newsCount');
       const srcObj = NEWS_SOURCES.find(s => s.id === activeSource) || NEWS_SOURCES[0];
-      const cacheKey = 'arislive_hotnews_v5_' + activeSource;
+      const cacheKey = 'arislive_hotnews_v6_' + activeSource;
 
-      if (!bypass) {
-        const cached = localStorage.getItem(cacheKey);
-        if (cached) {
-          try { renderNewsList(JSON.parse(cached)); } catch {}
-        }
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        try { renderNewsList(JSON.parse(cached)); } catch {}
       }
 
       st.textContent = 'Λήψη φρέσκων άρθρων...';
       st.style.color = 'var(--cyan)';
 
+      const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(srcObj.query)}&hl=el&gl=GR&ceid=GR:el`;
+      let parsedItems = [];
+
+      // Engine 1: Live XML via AllOrigins + Browser DOMParser (Zero Server Cache)
       try {
-        const ts = Date.now();
-        const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(srcObj.query)}&hl=el&gl=GR&ceid=GR:el&_t=${ts}`;
-        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}&_=${ts}`;
+        const res = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`);
+        const xmlText = await res.text();
+        const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+        const nodes = Array.from(doc.querySelectorAll('item'));
+        parsedItems = nodes.map(n => ({
+          title: n.querySelector('title')?.textContent || '',
+          link: n.querySelector('link')?.textContent || '#',
+          pubDate: n.querySelector('pubDate')?.textContent || ''
+        })).filter(x => x.title);
+      } catch {}
 
-        const res = await fetch(apiUrl, { cache: 'no-store' });
-        const data = await res.json();
+      // Engine 2: Fallback to rss2json if Engine 1 fails
+      if (parsedItems.length === 0) {
+        try {
+          const res2 = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`);
+          const d2 = await res2.json();
+          if (d2 && d2.items) parsedItems = d2.items;
+        } catch {}
+      }
 
-        if (data && data.items && data.items.length > 0) {
-          const sorted = data.items.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
-          localStorage.setItem(cacheKey, JSON.stringify(sorted));
-          renderNewsList(sorted);
-          cnt.textContent = `${sorted.length} άρθρα`;
-          st.textContent = 'Ενημερωμένο (48ωρο)';
-          st.style.color = 'var(--green)';
-        } else {
-          st.textContent = 'Δεν βρέθηκαν νέα άρθρα';
-        }
-      } catch {
+      if (parsedItems.length > 0) {
+        parsedItems.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+        localStorage.setItem(cacheKey, JSON.stringify(parsedItems));
+        renderNewsList(parsedItems);
+        cnt.textContent = `${parsedItems.length} άρθρα`;
+        st.textContent = 'Ενημερωμένο (Live XML)';
+        st.style.color = 'var(--green)';
+        syncStats.news = true;
+      } else {
         st.textContent = 'Offline (Αποθηκευμένα)';
         st.style.color = 'var(--amber)';
       }
+      updateSyncBar();
     }
 
     function renderNewsList(items) {
@@ -995,15 +1051,13 @@
         fetchEspnSchedule(),
         loadStandings(),
         loadCompetitionEvents(),
-        loadHotNews(true)
+        loadHotNews()
       ]);
-      const now = new Date();
-      document.getElementById('globalSyncTime').textContent = now.toTimeString().slice(0, 5);
       btn.textContent = '🔄 Ανανέωση';
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && (Date.now() - lastSyncTs > 120000)) {
+      if (document.visibilityState === 'visible' && (Date.now() - lastSyncTs > 60000)) {
         fullSync();
       }
     });
