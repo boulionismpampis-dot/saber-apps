@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#000000">
+  <title>QRVault</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <script src="./qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0e0e14;
+      --surface-2: #171722;
+      --border: #262636;
+      --text: #f5f5f7;
+      --muted: #8e8e9e;
+      --cyan: #00f0ff;
+      --green: #00e676;
+      --amber: #ffbe00;
+      --red: #ff3b4b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 90px) 12px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px;
+    }
+    .brand { font-weight: 900; font-size: 21px; letter-spacing: 0.5px; color: var(--cyan); }
+    .brand span { color: #ffffff; }
+    .hdr-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+
+    /* FILTER CHIPS */
+    .filter-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filter-strip::-webkit-scrollbar { display: none; }
+    .f-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .f-chip.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: #061c22;
+    }
+
+    /* CARDS GRID */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .qr-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 126px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s;
+    }
+    .qr-card:active { transform: scale(0.97); border-color: var(--cyan); }
+    .qr-card.pinned {
+      border-color: var(--cyan);
+      background: linear-gradient(145deg, #071b22, #0e0e14);
+    }
+    .c-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .c-ico { font-size: 26px; line-height: 1; }
+    .c-tag {
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.1);
+      padding: 3px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .c-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 4px;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .c-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    /* BOTTOM ADD BUTTON DOCK */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(6, 6, 10, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(env(safe-area-inset-bottom) + 12px) 14px;
+      z-index: 50;
+    }
+    .add-huge-btn {
+      width: 100%;
+      height: 54px;
+      border-radius: 15px;
+      border: none;
+      background: var(--cyan);
+      color: #000000;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.25);
+    }
+    .add-huge-btn:active { transform: scale(0.98); }
+
+    /* FULLSCREEN SHOW QR MODAL */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 900;
+      padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 16px) 16px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+    .overlay.open { display: flex; }
+
+    .show-box {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--cyan);
+      border-radius: 22px;
+      padding: 18px;
+      text-align: center;
+    }
+    .show-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .show-title { font-size: 18px; font-weight: 900; color: var(--text); text-align: left; }
+    .close-x {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* PURE WHITE HIGH-CONTRAST QUIET ZONE FOR INSTANT CAMERA SCAN */
+    .qr-stage {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0 12px 0;
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.14);
+    }
+    #qrCanvas {
+      width: 248px;
+      height: 248px;
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    .secret-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      margin-bottom: 12px;
+      font-family: ui-monospace, monospace;
+      font-size: 13px;
+      color: var(--amber);
+      word-break: break-all;
+      user-select: text;
+    }
+
+    .show-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .act-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .act-btn.primary { border-color: var(--cyan); color: var(--cyan); }
+    .act-btn.danger { border-color: #4a151b; color: var(--red); }
+
+    /* ADD / EDIT FORM MODAL */
+    .form-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--cyan);
+      border-radius: 20px;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .form-box h3 { margin: 0 0 12px 0; font-size: 17px; color: var(--cyan); }
+    .form-box label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      margin: 10px 0 4px 0;
+      text-transform: uppercase;
+    }
+    .form-box input, .form-box select, .form-box textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      user-select: text;
+      outline: none;
+    }
+    .form-box input:focus, .form-box textarea:focus { border-color: var(--cyan); }
+
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--green);
+      color: #000000;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 99px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 9999;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">QR<span>VAULT</span></div>
+    <div class="hdr-actions">
+      <button class="icon-btn" onclick="exportBackup()">⬇ Backup</button>
+      <button class="icon-btn" onclick="document.getElementById('importFile').click()">⬆ Import</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+    </div>
+  </header>
+
+  <div class="filter-strip" id="filterStrip"></div>
+  <div class="cards-grid" id="cardsGrid"></div>
+
+  <div class="bottom-dock">
+    <button class="add-huge-btn" onclick="openFormModal(null)">+ ΝΕΑ ΚΑΡΤΑ QR</button>
+  </div>
+
+  <!-- FULLSCREEN SHOW QR MODAL -->
+  <div class="overlay" id="showOverlay" onclick="closeShowModal()">
+    <div class="show-box" onclick="event.stopPropagation()">
+      <div class="show-hdr">
+        <div class="show-title" id="showTitle">Wi-Fi</div>
+        <button class="close-x" onclick="closeShowModal()">✕</button>
+      </div>
+      <div class="qr-stage">
+        <canvas id="qrCanvas"></canvas>
+      </div>
+      <div class="secret-box" id="showDetailText">••••••••</div>
+      <div class="show-actions">
+        <button class="act-btn" id="revealBtn" onclick="toggleReveal()">👁️ Εμφάνιση</button>
+        <button class="act-btn primary" onclick="copyCurrentValue()">📋 Copy</button>
+        <button class="act-btn primary" onclick="shareQrPng()">↗ Share QR</button>
+      </div>
+      <div class="show-actions" style="margin-bottom:0;">
+        <button class="act-btn" id="pinBtn" onclick="togglePinCurrent()">📌 Pin</button>
+        <button class="act-btn" onclick="editCurrent()">✎ Αλλαγή</button>
+        <button class="act-btn danger" onclick="deleteCurrent()">🗑️ Διαγραφή</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT FORM MODAL -->
+  <div class="overlay" id="formOverlay" onclick="closeFormModal()">
+    <div class="form-box" onclick="event.stopPropagation()">
+      <div class="show-hdr">
+        <h3 id="formHeading" style="margin:0;">+ Νέα Κάρτα QR</h3>
+        <button class="close-x" onclick="closeFormModal()">✕</button>
+      </div>
+
+      <label>Τύπος Κάρτας</label>
+      <select id="fType" onchange="renderDynamicFields()">
+        <option value="wifi">📶 Wi-Fi Δίκτυο</option>
+        <option value="vcard">👤 Επαφή (vCard)</option>
+        <option value="iban">🏦 IBAN / Τράπεζα</option>
+        <option value="whatsapp">💬 WhatsApp Chat (Χωρίς αποθήκευση)</option>
+        <option value="link">🔗 Link / Revolut / Social</option>
+        <option value="maps">📍 Τοποθεσία / Διεύθυνση</option>
+        <option value="text">🧾 ΑΦΜ / Τιμολόγιο / Κείμενο</option>
+      </select>
+
+      <label>Τίτλος Κάρτας (π.χ. Wi-Fi Σπιτιού, Το Revolut μου)</label>
+      <input type="text" id="fTitle" placeholder="π.χ. Wi-Fi Σπιτιού">
+
+      <div id="dynamicFields"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;">
+        <button class="act-btn" style="padding:12px;" onclick="closeFormModal()">Άκυρο</button>
+        <button class="add-huge-btn" style="height:44px;font-size:14px;" onclick="saveCard()">Αποθήκευση</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Έτοιμο!</div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const TYPE_META = {
+      wifi:     { icon: '📶', label: 'Wi-Fi' },
+      vcard:    { icon: '👤', label: 'Επαφή' },
+      iban:     { icon: '🏦', label: 'IBAN' },
+      whatsapp: { icon: '💬', label: 'WhatsApp' },
+      link:     { icon: '🔗', label: 'Link' },
+      maps:     { icon: '📍', label: 'Χάρτης' },
+      text:     { icon: '🧾', label: 'Κείμενο' }
+    };
+
+    let cards = JSON.parse(localStorage.getItem('qrvault_cards_v1') || '[]');
+    let activeFilter = 'all';
+    let currentCardId = null;
+    let editingId = null;
+    let isRevealed = false;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1700);
+    }
+
+    function saveStorage() {
+      localStorage.setItem('qrvault_cards_v1', JSON.stringify(cards));
+    }
+
+    // Escape special characters per official Wi-Fi QR standard
+    function escWifi(str) {
+      return (str || '').replace(/([\\;,:"])/g, '\\$1');
+    }
+
+    // Convert Card data into exact scannable URI payload + readable copy text
+    function buildPayload(card) {
+      const d = card.data || {};
+      switch (card.type) {
+        case 'wifi': {
+          const enc = d.enc || 'WPA';
+          const hidden = d.hidden ? 'true' : 'false';
+          const qrText = enc === 'nopass'
+            ? `WIFI:T:nopass;S:${escWifi(d.ssid)};H:${hidden};;`
+            : `WIFI:T:${enc};S:${escWifi(d.ssid)};P:${escWifi(d.pass)};H:${hidden};;`;
+          return {
+            qr: qrText,
+            display: `SSID: ${d.ssid || ''}\nPass: ${d.pass || '(Ανοιχτό)'}`,
+            copy: d.pass || d.ssid || '',
+            masked: `Δίκτυο: ${d.ssid || ''} • Κωδικός: ••••••••`
+          };
+        }
+        case 'vcard': {
+          const lines = [
+            'BEGIN:VCARD',
+            'VERSION:3.0',
+            `N:${d.last || ''};${d.first || ''};;;`,
+            `FN:${[d.first, d.last].filter(Boolean).join(' ')}`
+          ];
+          if (d.phone) lines.push(`TEL;TYPE=CELL:${d.phone}`);
+          if (d.email) lines.push(`EMAIL:${d.email}`);
+          if (d.org) lines.push(`ORG:${d.org}`);
+          lines.push('END:VCARD');
+          const summary = [ [d.first, d.last].filter(Boolean).join(' '), d.phone, d.email ].filter(Boolean).join(' • ');
+          return { qr: lines.join('\n'), display: summary, copy: d.phone || summary, masked: summary };
+        }
+        case 'iban': {
+          const cleanIban = (d.iban || '').replace(/\s+/g, '').toUpperCase();
+          const pretty = cleanIban.replace(/(.{4})/g, '$1 ').trim();
+          const info = [d.bank, d.holder, pretty].filter(Boolean).join('\n');
+          return {
+            qr: cleanIban,
+            display: info,
+            copy: cleanIban,
+            masked: `${d.bank || 'IBAN'} • •••• ${cleanIban.slice(-4)}`
+          };
+        }
+        case 'whatsapp': {
+          let num = (d.phone || '').replace(/[^\d]/g, '');
+          if (num.length === 10 && num.startsWith('69')) num = '30' + num;
+          const msgPart = d.msg ? `?text=${encodeURIComponent(d.msg)}` : '';
+          const url = `https://wa.me/${num}${msgPart}`;
+          return { qr: url, display: `+${num}`, copy: url, masked: `WhatsApp: +${num}` };
+        }
+        case 'link': {
+          let url = (d.url || '').trim();
+          if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+          return { qr: url, display: url, copy: url, masked: url };
+        }
+        case 'maps': {
+          const raw = (d.loc || '').trim();
+          const url = /^https?:\/\//i.test(raw)
+            ? raw
+            : `https://maps.google.com/?q=${encodeURIComponent(raw)}`;
+          return { qr: url, display: raw, copy: url, masked: raw };
+        }
+        default: {
+          const txt = (d.text || '').trim();
+          return { qr: txt, display: txt, copy: txt, masked: txt.length > 26 ? txt.slice(0, 26) + '…' : txt };
+        }
+      }
+    }
+
+    // --- RENDER FILTER STRIP & CARDS ---
+    function renderFilters() {
+      const cats = [
+        { id: 'all', label: 'Όλα' },
+        { id: 'wifi', label: '📶 Wi-Fi' },
+        { id: 'vcard', label: '👤 Επαφές' },
+        { id: 'iban', label: '🏦 IBAN' },
+        { id: 'whatsapp', label: '💬 WhatsApp' },
+        { id: 'link', label: '🔗 Links' },
+        { id: 'maps', label: '📍 Χάρτες' },
+        { id: 'text', label: '🧾 Κείμενο' }
+      ];
+      document.getElementById('filterStrip').innerHTML = cats.map(c =>
+        `<div class="f-chip ${c.id === activeFilter ? 'active' : ''}" onclick="setFilter('${c.id}')">${c.label}</div>`
+      ).join('');
+    }
+
+    function setFilter(id) {
+      activeFilter = id;
+      renderFilters();
+      renderCards();
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cardsGrid');
+      const sorted = [...cards].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      const filtered = activeFilter === 'all' ? sorted : sorted.filter(c => c.type === activeFilter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            Δεν έχεις προσθέσει ακόμα κάρτες εδώ.<br><br>
+            Πάτα <strong>+ ΝΕΑ ΚΑΡΤΑ QR</strong> κάτω για να φτιάξεις το Wi-Fi σου, την επαφή σου, το IBAN ή το Revolut link σου!
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => {
+        const meta = TYPE_META[c.type] || TYPE_META.text;
+        const p = buildPayload(c);
+        return `
+          <div class="qr-card ${c.pinned ? 'pinned' : ''}" onclick="openShowModal('${c.id}')">
+            <div class="c-top">
+              <span class="c-ico">${meta.icon}</span>
+              <span class="c-tag">${c.pinned ? '📌 ' : ''}${meta.label}</span>
+            </div>
+            <div>
+              <div class="c-title">${c.title}</div>
+              <div class="c-sub">${p.masked}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- CRISP CANVAS QR RENDERER (UTF-8 SAFE FOR GREEK) ---
+    function drawQrToCanvas(text) {
+      const canvas = document.getElementById('qrCanvas');
+      const ctx = canvas.getContext('2d');
+
+      if (typeof qrcode === 'undefined') {
+        canvas.width = 248; canvas.height = 248;
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 248, 248);
+        ctx.fillStyle = '#000000'; ctx.font = 'bold 14px sans-serif';
+        ctx.fillText('Λείπει το qrcode.min.js', 36, 128);
+        return;
+      }
+
+      const utf8Bytes = Array.from(new TextEncoder().encode(text), b => String.fromCharCode(b)).join('');
+      const qr = qrcode(0, 'M');
+      qr.addData(utf8Bytes, 'Byte');
+      qr.make();
+
+      const count = qr.getModuleCount();
+      const quiet = 4; // Spec-compliant 4-module white border
+      const total = count + quiet * 2;
+      const scale = Math.max(4, Math.floor(320 / total));
+      const dim = total * scale;
+
+      canvas.width = dim;
+      canvas.height = dim;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, dim, dim);
+
+      ctx.fillStyle = '#000000';
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+          }
+        }
+      }
+    }
+
+    // --- FULLSCREEN SHOW MODAL ---
+    function openShowModal(id) {
+      const card = cards.find(c => c.id === id);
+      if (!card) return;
+      currentCardId = id;
+      isRevealed = false;
+      const meta = TYPE_META[card.type] || TYPE_META.text;
+      const p = buildPayload(card);
+
+      document.getElementById('showTitle').textContent = `${meta.icon} ${card.title}`;
+      document.getElementById('showDetailText').textContent = p.masked;
+      document.getElementById('revealBtn').textContent = '👁️ Εμφάνιση';
+      document.getElementById('pinBtn').textContent = card.pinned ? '📌 Unpin' : '📌 Pin';
+
+      drawQrToCanvas(p.qr);
+      document.getElementById('showOverlay').classList.add('open');
+    }
+
+    function closeShowModal() {
+      document.getElementById('showOverlay').classList.remove('open');
+    }
+
+    function toggleReveal() {
+      const card = cards.find(c => c.id === currentCardId);
+      if (!card) return;
+      const p = buildPayload(card);
+      isRevealed = !isRevealed;
+      document.getElementById('showDetailText').textContent = isRevealed ? p.display : p.masked;
+      document.getElementById('revealBtn').textContent = isRevealed ? '🙈 Απόκρυψη' : '👁️ Εμφάνιση';
+    }
+
+    function copyCurrentValue() {
+      const card = cards.find(c => c.id === currentCardId);
+      if (!card) return;
+      const p = buildPayload(card);
+      navigator.clipboard.writeText(p.copy).then(() => showToast('Αντιγράφηκε!')).catch(() => {});
+    }
+
+    function shareQrPng() {
+      const card = cards.find(c => c.id === currentCardId);
+      const canvas = document.getElementById('qrCanvas');
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], `${(card?.title || 'QRVault').replace(/\s+/g, '_')}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: card?.title || 'QR Code' }).catch(() => {});
+        } else {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = file.name;
+          a.click();
+          showToast('Κατέβηκε ως PNG!');
+        }
+      });
+    }
+
+    function togglePinCurrent() {
+      const card = cards.find(c => c.id === currentCardId);
+      if (!card) return;
+      card.pinned = !card.pinned;
+      saveStorage();
+      document.getElementById('pinBtn').textContent = card.pinned ? '📌 Unpin' : '📌 Pin';
+      renderCards();
+    }
+
+    function editCurrent() {
+      const id = currentCardId;
+      closeShowModal();
+      openFormModal(id);
+    }
+
+    function deleteCurrent() {
+      cards = cards.filter(c => c.id !== currentCardId);
+      saveStorage();
+      closeShowModal();
+      renderCards();
+      showToast('Η κάρτα διαγράφηκε');
+    }
+
+    // --- DYNAMIC ADD / EDIT FORM ---
+    function openFormModal(id) {
+      editingId = id;
+      const card = id ? cards.find(c => c.id === id) : null;
+      document.getElementById('formHeading').textContent = card ? '✎ Επεξεργασία Κάρτας' : '+ Νέα Κάρτα QR';
+      document.getElementById('fType').value = card ? card.type : (activeFilter !== 'all' ? activeFilter : 'wifi');
+      document.getElementById('fTitle').value = card ? card.title : '';
+      renderDynamicFields(card ? card.data : {});
+      document.getElementById('formOverlay').classList.add('open');
+    }
+
+    function closeFormModal() {
+      document.getElementById('formOverlay').classList.remove('open');
+    }
+
+    function renderDynamicFields(prefill = {}) {
+      const type = document.getElementById('fType').value;
+      const box = document.getElementById('dynamicFields');
+      const v = (k) => (prefill[k] || '').replace(/"/g, '&quot;');
+
+      if (type === 'wifi') {
+        box.innerHTML = `
+          <label>Όνομα Δικτύου (SSID)</label>
+          <input id="d_ssid" value="${v('ssid')}" placeholder="π.χ. COSMOTE-12345">
+          <label>Κωδικός Wi-Fi (Password)</label>
+          <input id="d_pass" value="${v('pass')}" placeholder="Ο κωδικός του router">
+          <label>Ασφάλεια</label>
+          <select id="d_enc">
+            <option value="WPA" ${prefill.enc === 'WPA' || !prefill.enc ? 'selected' : ''}>WPA / WPA2 / WPA3 (Τυπικό)</option>
+            <option value="WEP" ${prefill.enc === 'WEP' ? 'selected' : ''}>WEP</option>
+            <option value="nopass" ${prefill.enc === 'nopass' ? 'selected' : ''}>Ανοιχτό (Χωρίς κωδικό)</option>
+          </select>
+        `;
+      } else if (type === 'vcard') {
+        box.innerHTML = `
+          <label>Όνομα</label>
+          <input id="d_first" value="${v('first')}" placeholder="π.χ. Μπάμπης">
+          <label>Επώνυμο</label>
+          <input id="d_last" value="${v('last')}" placeholder="Επώνυμο">
+          <label>Κινητό Τηλέφωνο</label>
+          <input id="d_phone" type="tel" value="${v('phone')}" placeholder="+3069...">
+          <label>Email (Προαιρετικό)</label>
+          <input id="d_email" type="email" value="${v('email')}" placeholder="email@example.com">
+          <label>Εταιρεία / Ιδιότητα (Προαιρετικό)</label>
+          <input id="d_org" value="${v('org')}" placeholder="">
+        `;
+      } else if (type === 'iban') {
+        box.innerHTML = `
+          <label>Αριθμός IBAN</label>
+          <input id="d_iban" value="${v('iban')}" placeholder="GR00 0000 0000 ...">
+          <label>Τράπεζα (Προαιρετικό)</label>
+          <input id="d_bank" value="${v('bank')}" placeholder="π.χ. Πειραιώς / Εθνική / Revolut">
+          <label>Δικαιούχος (Προαιρετικό)</label>
+          <input id="d_holder" value="${v('holder')}" placeholder="Ονοματεπώνυμο">
+        `;
+      } else if (type === 'whatsapp') {
+        box.innerHTML = `
+          <label>Αριθμός Κινητού</label>
+          <input id="d_phone" type="tel" value="${v('phone')}" placeholder="69... ή +3069...">
+          <label>Προσυμπληρωμένο Μήνυμα (Προαιρετικό)</label>
+          <input id="d_msg" value="${v('msg')}" placeholder="π.χ. Γεια σου!">
+        `;
+      } else if (type === 'link') {
+        box.innerHTML = `
+          <label>Διεύθυνση URL</label>
+          <input id="d_url" type="url" value="${v('url')}" placeholder="https://revolut.me/...">
+        `;
+      } else if (type === 'maps') {
+        box.innerHTML = `
+          <label>Διεύθυνση ή Link από Google Maps</label>
+          <input id="d_loc" value="${v('loc')}" placeholder="π.χ. Οδός, Πόλη ή https://maps.app.goo.gl/...">
+        `;
+      } else {
+        box.innerHTML = `
+          <label>Κείμενο / Στοιχεία Τιμολογίου (ΑΦΜ, ΔΟΥ κ.λπ.)</label>
+          <textarea id="d_text" rows="4" placeholder="Γράψε ό,τι θέλεις να κωδικοποιηθεί...">${prefill.text || ''}</textarea>
+        `;
+      }
+    }
+
+    function saveCard() {
+      const type = document.getElementById('fType').value;
+      const title = document.getElementById('fTitle').value.trim() || TYPE_META[type].label;
+      let data = {};
+
+      if (type === 'wifi') {
+        data = {
+          ssid: document.getElementById('d_ssid').value.trim(),
+          pass: document.getElementById('d_pass').value,
+          enc: document.getElementById('d_enc').value
+        };
+        if (!data.ssid) return showToast('Βάλε το όνομα του Wi-Fi');
+      } else if (type === 'vcard') {
+        data = {
+          first: document.getElementById('d_first').value.trim(),
+          last: document.getElementById('d_last').value.trim(),
+          phone: document.getElementById('d_phone').value.trim(),
+          email: document.getElementById('d_email').value.trim(),
+          org: document.getElementById('d_org').value.trim()
+        };
+        if (!data.first && !data.phone) return showToast('Βάλε όνομα ή τηλέφωνο');
+      } else if (type === 'iban') {
+        data = {
+          iban: document.getElementById('d_iban').value.trim(),
+          bank: document.getElementById('d_bank').value.trim(),
+          holder: document.getElementById('d_holder').value.trim()
+        };
+        if (!data.iban) return showToast('Βάλε τον αριθμό IBAN');
+      } else if (type === 'whatsapp') {
+        data = {
+          phone: document.getElementById('d_phone').value.trim(),
+          msg: document.getElementById('d_msg').value.trim()
+        };
+        if (!data.phone) return showToast('Βάλε αριθμό τηλεφώνου');
+      } else if (type === 'link') {
+        data = { url: document.getElementById('d_url').value.trim() };
+        if (!data.url) return showToast('Βάλε το link');
+      } else if (type === 'maps') {
+        data = { loc: document.getElementById('d_loc').value.trim() };
+        if (!data.loc) return showToast('Βάλε διεύθυνση ή link χάρτη');
+      } else {
+        data = { text: document.getElementById('d_text').value.trim() };
+        if (!data.text) return showToast('Γράψε το κείμενο');
+      }
+
+      if (editingId) {
+        const idx = cards.findIndex(c => c.id === editingId);
+        if (idx !== -1) cards[idx] = { ...cards[idx], type, title, data };
+      } else {
+        cards.unshift({ id: 'qr_' + Date.now(), type, title, pinned: false, data });
+      }
+
+      saveStorage();
+      closeFormModal();
+      renderCards();
+      showToast('Αποθηκεύτηκε!');
+    }
+
+    // --- BACKUP & RESTORE JSON ---
+    function exportBackup() {
+      if (cards.length === 0) return showToast('Δεν υπάρχουν κάρτες για backup');
+      const blob = new Blob([JSON.stringify(cards, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `QRVault_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('Κατέβηκε το backup!');
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed)) {
+            cards = parsed;
+            saveStorage();
+            renderCards();
+            showToast(`Εισήχθησαν ${cards.length} κάρτες!`);
+          }
+        } catch {
+          showToast('Μη έγκυρο αρχείο backup');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    renderFilters();
+    renderCards();
+  </script>
+</body>
+</html>
