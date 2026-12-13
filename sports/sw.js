@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arislive-v7';
+const CACHE_NAME = 'arislive-v8';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -15,11 +15,9 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  // Never intercept external API calls
   if (!e.request.url.startsWith(self.location.origin)) {
     return;
   }
-  // Network-first for app shell so updates apply immediately
   e.respondWith(
     fetch(e.request, { cache: 'reload' })
       .then((res) => {
