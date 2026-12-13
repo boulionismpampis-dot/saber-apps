@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#000000">
+  <title>Drop8Bit</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0b0714;
+      --surface-2: #150e26;
+      --border: #3a2366;
+      --text: #f4f1ff;
+      --muted: #9e91c7;
+      --gold: #ffd600;
+      --cyan: #00f0ff;
+      --purple: #c84bff;
+      --green: #00ff66;
+      --red: #ff2a55;
+      --pixel: 'Press Start 2P', ui-monospace, 'Courier New', monospace;
+      --mono: ui-monospace, 'SF Mono', 'Menlo', monospace;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      padding: env(safe-area-inset-top) 10px calc(env(safe-area-inset-bottom) + 28px) 10px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image: repeating-linear-gradient(
+        0deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 3px
+      );
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 2px 8px 2px;
+      gap: 6px;
+    }
+    .brand {
+      font-family: var(--pixel);
+      font-size: 13px;
+      color: var(--gold);
+      text-shadow: 2px 2px 0px #5e1885;
+    }
+    .brand span { color: var(--cyan); }
+    .hdr-right { display: flex; gap: 5px; }
+    .px-btn {
+      font-family: var(--pixel);
+      font-size: 7.5px;
+      background: var(--surface-2);
+      color: var(--cyan);
+      border: 2px solid var(--cyan);
+      padding: 7px 8px;
+      cursor: pointer;
+    }
+    .px-btn.on { background: var(--green); color: #000; border-color: #fff; }
+    .px-btn.gold { color: var(--gold); border-color: var(--gold); }
+    .px-btn:active { transform: translate(1px, 1px); }
+
+    /* SEND BOX */
+    .send-card {
+      background: var(--surface);
+      border: 2px solid var(--purple);
+      padding: 10px;
+      margin-bottom: 10px;
+      box-shadow: 3px 3px 0px #2b0f47;
+    }
+    .px-input {
+      width: 100%;
+      background: #000000;
+      border: 2px solid var(--border);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px;
+      margin-bottom: 8px;
+      user-select: text;
+      outline: none;
+    }
+    .px-input:focus { border-color: var(--cyan); }
+    .send-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.3fr;
+      gap: 6px;
+    }
+    .act-huge {
+      font-family: var(--pixel);
+      font-size: 8px;
+      padding: 10px 6px;
+      border: 2px solid;
+      cursor: pointer;
+      text-align: center;
+    }
+    .act-send { background: var(--gold); color: #000; border-color: #fff; font-weight: 900; }
+    .act-media { background: var(--surface-2); color: var(--cyan); border-color: var(--cyan); }
+
+    /* FEED ITEMS */
+    .item-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      padding: 11px;
+      margin-bottom: 9px;
+      box-shadow: 3px 3px 0px #180c2b;
+    }
+    .item-card.from-mac { border-left: 5px solid var(--cyan); }
+    .item-card.from-phone { border-left: 5px solid var(--gold); }
+    .i-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--pixel);
+      font-size: 7px;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+    .i-src.mac { color: var(--cyan); }
+    .i-src.phone { color: var(--gold); }
+    .i-text {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+      line-height: 1.4;
+      margin-bottom: 8px;
+      user-select: text;
+    }
+    .i-img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      background: #000;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .i-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      font-family: var(--pixel);
+      font-size: 7.5px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 9px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .mini-btn.open { border-color: var(--green); color: var(--green); }
+    .mini-btn.del { border-color: var(--red); color: var(--red); margin-left: auto; }
+
+    /* TOKEN MODAL */
+    .overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.94);
+      z-index: 900; padding: 18px; align-items: center; justify-content: center;
+    }
+    .overlay.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 390px; background: var(--surface);
+      border: 2px solid var(--cyan); padding: 16px;
+    }
+    .modal-box h3 { font-family: var(--pixel); font-size: 10px; color: var(--gold); margin: 0 0 10px 0; line-height: 1.5; }
+    .toast {
+      position: fixed; top: calc(env(safe-area-inset-top) + 14px); left: 50%; transform: translateX(-50%);
+      background: var(--green); color: #000; font-family: var(--pixel); font-size: 8px;
+      padding: 8px 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 9999;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">DROP<span>8BIT</span></div>
+    <div class="hdr-right">
+      <button class="px-btn" id="autoBtn" onclick="toggleAutoOpen()">⚡ AUTO-OPEN</button>
+      <button class="px-btn gold" onclick="openCfg()">🔑</button>
+      <button class="px-btn" onclick="syncRelay(true)">🔄</button>
+    </div>
+  </header>
+
+  <div class="send-card">
+    <input type="text" class="px-input" id="dropInput" placeholder="Πέτα link, κείμενο ή σημείωμα προς Mac...">
+    <div class="send-row">
+      <button class="act-huge act-send" onclick="sendTextOrLink()">▲ SEND</button>
+      <button class="act-huge act-media" onclick="document.getElementById('picPick').click()">🖼️ PHOTO</button>
+      <button class="act-huge act-media" onclick="document.getElementById('filePick').click()">📎 FILE</button>
+    </div>
+    <input type="file" id="picPick" accept="image/*" style="display:none" onchange="handleImageFile(event)">
+    <input type="file" id="filePick" style="display:none" onchange="handleRepoFile(event)">
+  </div>
+
+  <div id="feedBox"></div>
+
+  <!-- GITHUB TOKEN CONFIG MODAL -->
+  <div class="overlay" id="cfgOverlay" onclick="closeCfg()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3>🔑 GITHUB SYNC TOKEN</h3>
+      <div style="font-size:12px;color:var(--muted);line-height:1.45;margin-bottom:8px;">
+        Αποθηκεύεται <strong>μόνο</strong> στο κινητό σου για να γράφει στο <code>saber-apps</code>.
+      </div>
+      <input type="password" class="px-input" id="ghTokenIn" placeholder="github_pat_...">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="mini-btn" style="padding:10px;" onclick="closeCfg()">ΚΛΕΙΣΙΜΟ</button>
+        <button class="act-huge act-send" onclick="saveCfg()">ΑΠΟΘΗΚΕΥΣΗ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">ΕΤΟΙΜΟ!</div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+const OWNER = 'boulionismpampis-dot';
+const REPO  = 'saber-apps';
+const RELAY_PATH = 'drop/relay.json';
+
+let ghToken = localStorage.getItem('drop8_gh_token') || '';
+let autoOpenLinks = localStorage.getItem('drop8_auto_open') === '1';
+let seenLinkIds = JSON.parse(localStorage.getItem('drop8_seen_links') || '[]');
+let relayItems = JSON.parse(localStorage.getItem('drop8_cache_items') || '[]');
+let firstLoadDone = false;
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+function updateAutoBtn() {
+  const b = document.getElementById('autoBtn');
+  b.classList.toggle('on', autoOpenLinks);
+  b.textContent = autoOpenLinks ? '⚡ AUTO: ON' : '⚡ AUTO-OPEN';
+}
+
+function toggleAutoOpen() {
+  autoOpenLinks = !autoOpenLinks;
+  localStorage.setItem('drop8_auto_open', autoOpenLinks ? '1' : '0');
+  updateAutoBtn();
+  showToast(autoOpenLinks ? 'AUTO-OPEN LINK ON!' : 'AUTO-OPEN OFF');
+}
+
+function openCfg() {
+  document.getElementById('ghTokenIn').value = ghToken;
+  document.getElementById('cfgOverlay').classList.add('open');
+}
+function closeCfg() { document.getElementById('cfgOverlay').classList.remove('open'); }
+function saveCfg() {
+  ghToken = document.getElementById('ghTokenIn').value.trim();
+  localStorage.setItem('drop8_gh_token', ghToken);
+  closeCfg();
+  showToast('TOKEN SAVED!');
+}
+
+function isUrl(s) {
+  return /^https?:\/\/\S+$/i.test((s || '').trim());
+}
+
+async function readRelayRemote() {
+  const res = await fetch(`https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${RELAY_PATH}?_=${Date.now()}`);
+  if (!res.ok) throw new Error('Read failed');
+  return await res.json();
+}
+
+async function writeRelayRemote(newItems) {
+  if (!ghToken) {
+    openCfg();
+    throw new Error('Missing token');
+  }
+  const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${RELAY_PATH}`;
+  let sha = undefined;
+  try {
+    const metaRes = await fetch(apiUrl, { headers: { Authorization: `Bearer ${ghToken}` } });
+    if (metaRes.ok) {
+      const meta = await metaRes.json();
+      sha = meta.sha;
+    }
+  } catch {}
+
+  const payload = { updatedAt: new Date().toISOString(), items: newItems.slice(0, 25) };
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+
+  const putRes = await fetch(apiUrl, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${ghToken}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      message: 'Drop8Bit sync from iPhone',
+      content: b64,
+      sha
+    })
+  });
+  if (!putRes.ok) {
+    showToast('ΣΦΑΛΜΑ TOKEN / REPO');
+    throw new Error('PUT failed');
+  }
+}
+
+async function sendTextOrLink() {
+  const inp = document.getElementById('dropInput');
+  const txt = inp.value.trim();
+  if (!txt) return;
+
+  const entry = {
+    id: 'd_' + Date.now(),
+    from: 'iPhone',
+    kind: isUrl(txt) ? 'link' : 'text',
+    content: txt,
+    ts: new Date().toISOString()
+  };
+
+  const next = [entry, ...relayItems];
+  relayItems = next;
+  localStorage.setItem('drop8_cache_items', JSON.stringify(relayItems));
+  seenLinkIds.push(entry.id);
+  localStorage.setItem('drop8_seen_links', JSON.stringify(seenLinkIds));
+  inp.value = '';
+  renderFeed();
+  showToast('ΣΤΑΛΘΗΚΕ!');
+
+  try {
+    await writeRelayRemote(next);
+  } catch {}
+}
+
+// Compress photo to lightweight JPEG dataURL for fast cross-device preview
+function handleImageFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = async () => {
+      const maxDim = 900;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      const dataUrl = cv.toDataURL('image/jpeg', 0.72);
+
+      const entry = {
+        id: 'p_' + Date.now(),
+        from: 'iPhone',
+        kind: 'image',
+        name: file.name || 'photo.jpg',
+        dataUrl,
+        ts: new Date().toISOString()
+      };
+      relayItems = [entry, ...relayItems];
+      localStorage.setItem('drop8_cache_items', JSON.stringify(relayItems));
+      renderFeed();
+      showToast('ΦΩΤΟ ΣΤΑΛΘΗΚΕ!');
+      try { await writeRelayRemote(relayItems); } catch {}
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+// Upload any file to repo drop/files/ folder so both devices can download cleanly
+async function handleRepoFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!ghToken) { openCfg(); return; }
+
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const base64Content = String(reader.result).split(',')[1] || '';
+    const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+    const filePath = `drop/files/${safeName}`;
+
+    try {
+      showToast('ΑΝΕΒΑΣΜΑ ΑΡΧΕΙΟΥ...');
+      const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${filePath}`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${ghToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: `Drop file ${safeName}`, content: base64Content })
+      });
+      if (!r.ok) throw new Error();
+      const rawUrl = `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${filePath}`;
+      const entry = {
+        id: 'f_' + Date.now(),
+        from: 'iPhone',
+        kind: 'file',
+        name: file.name,
+        url: rawUrl,
+        ts: new Date().toISOString()
+      };
+      relayItems = [entry, ...relayItems];
+      localStorage.setItem('drop8_cache_items', JSON.stringify(relayItems));
+      await writeRelayRemote(relayItems);
+      renderFeed();
+      showToast('ΑΡΧΕΙΟ ΕΤΟΙΜΟ!');
+    } catch {
+      showToast('ΑΠΟΤΥΧΙΑ ΑΝΕΒΑΣΜΑΤΟΣ');
+    }
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+async function deleteItem(id) {
+  relayItems = relayItems.filter(x => x.id !== id);
+  localStorage.setItem('drop8_cache_items', JSON.stringify(relayItems));
+  renderFeed();
+  try { await writeRelayRemote(relayItems); } catch {}
+}
+
+function copyVal(txt) {
+  navigator.clipboard.writeText(txt).then(() => showToast('COPIED!')).catch(() => {});
+}
+
+function renderFeed() {
+  const box = document.getElementById('feedBox');
+  if (!relayItems || relayItems.length === 0) {
+    box.innerHTML = `<div class="item-card" style="text-align:center;color:var(--muted);font-size:12.5px;">Κενό relay. Στείλε link, κείμενο, φωτό ή αρχείο από Mac ή iPhone!</div>`;
+    return;
+  }
+
+  box.innerHTML = relayItems.map(it => {
+    const isMac = it.from === 'Mac';
+    const d = new Date(it.ts);
+    const tStr = isNaN(d.getTime()) ? '' : d.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' });
+    let bodyHtml = '';
+    let btnsHtml = '';
+
+    if (it.kind === 'link') {
+      bodyHtml = `<div class="i-text" style="color:var(--cyan);">${it.content}</div>`;
+      btnsHtml = `<a class="mini-btn open" href="${it.content}" target="_blank">↗ OPEN</a><button class="mini-btn" onclick="copyVal('${it.content.replace(/'/g, "\\'")}')">📋 COPY</button>`;
+    } else if (it.kind === 'image') {
+      bodyHtml = `<div class="i-text">🖼️ ${it.name || 'Photo'}</div><img class="i-img" src="${it.dataUrl}" alt="">`;
+      btnsHtml = `<a class="mini-btn open" href="${it.dataUrl}" download="${it.name || 'photo.jpg'}">⬇ SAVE</a>`;
+    } else if (it.kind === 'file') {
+      bodyHtml = `<div class="i-text">📎 ${it.name}</div>`;
+      btnsHtml = `<a class="mini-btn open" href="${it.url}" target="_blank" download>⬇ DOWNLOAD</a>`;
+    } else {
+      bodyHtml = `<div class="i-text">${it.content}</div>`;
+      btnsHtml = `<button class="mini-btn" onclick="copyVal('${(it.content || '').replace(/'/g, "\\'")}')">📋 COPY</button>`;
+    }
+
+    btnsHtml += `<button class="mini-btn del" onclick="deleteItem('${it.id}')">✕</button>`;
+
+    return `
+      <div class="item-card ${isMac ? 'from-mac' : 'from-phone'}">
+        <div class="i-meta">
+          <span class="i-src ${isMac ? 'mac' : 'phone'}">${isMac ? '💻 MAC →' : '📱 IPHONE →'}</span>
+          <span>${tStr}</span>
+        </div>
+        ${bodyHtml}
+        <div class="i-btns">${btnsHtml}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function syncRelay(manual = false) {
+  try {
+    const data = await readRelayRemote();
+    const remoteItems = Array.isArray(data?.items) ? data.items : [];
+    relayItems = remoteItems;
+    localStorage.setItem('drop8_cache_items', JSON.stringify(relayItems));
+    renderFeed();
+
+    // Auto-open newest incoming Mac link if enabled
+    if (firstLoadDone && autoOpenLinks) {
+      const incomingMacLink = remoteItems.find(x => x.from === 'Mac' && x.kind === 'link' && !seenLinkIds.includes(x.id));
+      if (incomingMacLink) {
+        seenLinkIds.push(incomingMacLink.id);
+        localStorage.setItem('drop8_seen_links', JSON.stringify(seenLinkIds));
+        window.open(incomingMacLink.content, '_blank');
+      }
+    } else {
+      remoteItems.filter(x => x.kind === 'link').forEach(x => {
+        if (!seenLinkIds.includes(x.id)) seenLinkIds.push(x.id);
+      });
+      localStorage.setItem('drop8_seen_links', JSON.stringify(seenLinkIds));
+    }
+    firstLoadDone = true;
+    if (manual) showToast('SYNCED!');
+  } catch {
+    if (manual) showToast('OFFLINE / CACHE');
+  }
+}
+
+updateAutoBtn();
+renderFeed();
+syncRelay(false);
+setInterval(() => syncRelay(false), 12000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') syncRelay(false);
+});
+</script>
+</body>
+</html>
