@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#000000">
+  <title>MedSOS</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0c0c12;
+      --surface-2: #161622;
+      --border: #2c2c40;
+      --text: #ffffff;
+      --muted: #b0b0c8;
+      --red: #ff2244;
+      --gold: #ffd600;
+      --cyan: #00f0ff;
+      --green: #00ff66;
+      --pixel: 'Press Start 2P', ui-monospace, 'Courier New', monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 28px) 12px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image: repeating-linear-gradient(
+        0deg, rgba(255,255,255,0.016) 0px, rgba(255,255,255,0.016) 1px, transparent 1px, transparent 3px
+      );
+    }
+
+    /* HEADER WITH ALWAYS-ON 112 BUTTON */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 2px 10px 2px;
+      gap: 8px;
+    }
+    .brand {
+      font-family: var(--pixel);
+      font-size: 14px;
+      color: var(--red);
+      text-shadow: 2px 2px 0px #520010;
+    }
+    .brand span { color: #ffffff; }
+    .quick-112 {
+      font-family: var(--pixel);
+      font-size: 11px;
+      background: var(--red);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 9px 12px;
+      border: 2px solid #ffffff;
+      box-shadow: 3px 3px 0px #660011;
+    }
+    .quick-112:active { transform: translate(1px, 1px); box-shadow: none; }
+
+    /* 2 HUGE MAIN TABS */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .m-tab {
+      font-family: var(--pixel);
+      font-size: 10px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 2px solid var(--border);
+      padding: 15px 4px;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .m-tab.active-sos {
+      background: var(--red);
+      color: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 3px 3px 0px #660014;
+    }
+    .m-tab.active-duty {
+      background: var(--green);
+      color: #000000;
+      border-color: #ffffff;
+      box-shadow: 3px 3px 0px #065222;
+    }
+
+    .panel { display: none; flex-direction: column; flex: 1; }
+    .panel.active { display: flex; }
+
+    /* SECTION LABELS */
+    .sec-hdr {
+      font-family: var(--pixel);
+      font-size: 9.5px;
+      padding: 8px 10px;
+      margin: 14px 0 9px 0;
+      border-left: 5px solid;
+      background: var(--surface);
+      letter-spacing: 0.4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sec-hdr:first-child { margin-top: 0; }
+    .sec-red   { border-color: var(--red); color: var(--red); }
+    .sec-gold  { border-color: var(--gold); color: var(--gold); }
+    .sec-cyan  { border-color: var(--cyan); color: var(--cyan); }
+    .sec-green { border-color: var(--green); color: var(--green); }
+
+    /* OFFLINE GPS LOCATOR CARD */
+    .gps-box {
+      background: linear-gradient(145deg, #061c10, #0b0b12);
+      border: 2px solid var(--green);
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 4px 4px 0px #043d1a;
+    }
+    .gps-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .gps-btn {
+      font-family: var(--pixel);
+      font-size: 9.5px;
+      background: var(--green);
+      color: #000000;
+      border: 2px solid #ffffff;
+      padding: 11px 12px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .gps-btn:active { transform: scale(0.98); }
+    .gps-result {
+      display: none;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .gps-coords {
+      font-family: ui-monospace, 'SF Mono', monospace;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--gold);
+      background: #000000;
+      border: 2px solid var(--border);
+      padding: 10px 6px;
+      letter-spacing: 0.5px;
+      user-select: text;
+    }
+    .gps-acc {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      margin: 6px 0 9px 0;
+    }
+    .gps-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .mini-act {
+      font-family: var(--pixel);
+      font-size: 8px;
+      background: var(--surface-2);
+      color: #ffffff;
+      border: 2px solid var(--green);
+      padding: 10px 4px;
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    /* GIANT SOS BUTTON GRID (2 COLUMNS) */
+    .sos-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .sos-card {
+      background: var(--surface);
+      border: 2px solid var(--red);
+      padding: 13px 10px;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 92px;
+      box-shadow: 3px 3px 0px #4a0612;
+    }
+    .sos-card:active { transform: translate(1px, 1px); box-shadow: none; background: #26060d; }
+    .sos-card.full { grid-column: 1 / -1; min-height: 76px; }
+    .sos-num {
+      font-family: var(--pixel);
+      font-size: 20px;
+      color: var(--gold);
+      margin-bottom: 7px;
+      letter-spacing: 0.5px;
+    }
+    .sos-card.full .sos-num { font-size: 16px; }
+    .sos-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+    .sos-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* WIDE DIAL ROWS (HIGHWAYS, UTILITIES, CUSTOM ICE) */
+    .dial-list { display: flex; flex-direction: column; gap: 8px; }
+    .dial-row {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .dial-row.gold { border-color: var(--gold); box-shadow: 3px 3px 0px #4d4000; }
+    .dial-row.cyan { border-color: var(--cyan); box-shadow: 3px 3px 0px #06424d; }
+    .dial-row.green { border-color: var(--green); box-shadow: 3px 3px 0px #06421d; }
+    .dial-row:active { transform: translate(1px, 1px); box-shadow: none; }
+
+    .d-info { flex: 1; min-width: 0; }
+    .d-title { font-size: 16px; font-weight: 900; color: #ffffff; line-height: 1.25; }
+    .d-sub { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-top: 3px; }
+    .d-num {
+      font-family: var(--pixel);
+      font-size: 13px;
+      color: var(--gold);
+      background: #000000;
+      border: 2px solid var(--border);
+      padding: 9px 10px;
+      white-space: nowrap;
+    }
+    .dial-row.cyan .d-num { color: var(--cyan); border-color: #134a54; }
+    .dial-row.green .d-num { color: var(--green); border-color: #124d27; }
+
+    /* DUTY PHARMACY & HOSPITAL PORTAL BUTTONS */
+    .duty-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .duty-btn {
+      background: linear-gradient(145deg, #071f12, #0c0c12);
+      border: 2px solid var(--green);
+      padding: 16px 10px;
+      text-decoration: none;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 98px;
+      box-shadow: 3px 3px 0px #06451e;
+    }
+    .duty-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+    .duty-btn.full {
+      grid-column: 1 / -1;
+      min-height: 76px;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 14px;
+    }
+    .duty-btn.hosp-main {
+      background: linear-gradient(145deg, #290710, #0c0c12);
+      border-color: var(--red);
+      box-shadow: 4px 4px 0px #590616;
+    }
+    .duty-btn.official {
+      background: linear-gradient(145deg, #061c24, #0c0c12);
+      border-color: var(--cyan);
+      box-shadow: 3px 3px 0px #06424d;
+    }
+    .duty-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+    .duty-sub {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--green);
+      margin-top: 5px;
+    }
+    .duty-btn.official .duty-sub { color: var(--cyan); }
+    .duty-btn.hosp-main .duty-sub { color: var(--gold); }
+    .duty-arrow {
+      font-family: var(--pixel);
+      font-size: 13px;
+      color: var(--gold);
+      margin-left: 8px;
+    }
+
+    /* COMPACT HOSPITAL NAVIGATION CARDS */
+    .hosp-row {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      padding: 11px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .h-name { font-size: 15.5px; font-weight: 900; color: #ffffff; }
+    .h-area { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .h-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .h-act {
+      font-family: var(--pixel);
+      font-size: 9px;
+      padding: 10px 10px;
+      border: 2px solid;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .h-call { background: #141422; border-color: var(--cyan); color: var(--cyan); }
+    .h-nav  { background: #1f1900; border-color: var(--gold); color: var(--gold); }
+
+    /* CUSTOM ICE BUTTONS */
+    .ice-add-btn {
+      font-family: var(--pixel);
+      font-size: 8px;
+      background: #072613;
+      color: var(--green);
+      border: 2px solid var(--green);
+      padding: 6px 9px;
+      cursor: pointer;
+    }
+    .ice-edit-btn {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      color: var(--muted);
+      padding: 9px 10px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* MODAL FOR CUSTOM ICE */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      z-index: 900;
+      padding: 18px;
+      align-items: center;
+      justify-content: center;
+    }
+    .overlay.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 2px solid var(--green);
+      padding: 16px;
+      box-shadow: 4px 4px 0px #06451e;
+    }
+    .modal-box h3 {
+      font-family: var(--pixel);
+      font-size: 11px;
+      color: var(--green);
+      margin: 0 0 12px 0;
+      line-height: 1.5;
+    }
+    .modal-box label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      margin: 10px 0 4px 0;
+    }
+    .modal-box input {
+      width: 100%;
+      background: #000000;
+      border: 2px solid var(--border);
+      color: #ffffff;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      user-select: text;
+      outline: none;
+    }
+    .modal-box input:focus { border-color: var(--green); }
+
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gold);
+      color: #000000;
+      font-family: var(--pixel);
+      font-size: 9px;
+      padding: 10px 14px;
+      border: 2px solid #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 9999;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">MED<span>SOS</span> 8-BIT</div>
+    <a class="quick-112" href="tel:112">📞 112</a>
+  </header>
+
+  <div class="main-tabs">
+    <button class="m-tab active-sos" id="tabSos" onclick="switchTab('sos')">🚨 SOS</button>
+    <button class="m-tab" id="tabDuty" onclick="switchTab('duty')">🏥 ΕΦΗΜΕΡΙΕΣ</button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TAB 1: SOS EMERGENCY DIALER & OFFLINE GPS (100% OFFLINE)  -->
+  <!-- ========================================================= -->
+  <div id="panel-sos" class="panel active">
+
+    <!-- OFFLINE GPS COORDINATES CARD -->
+    <div class="gps-box">
+      <div class="gps-top">
+        <button class="gps-btn" id="gpsBtn" onclick="locateMe()">📍 ΕΝΤΟΠΙΣΜΟΣ GPS ΣΤΙΓΜΑΤΟΣ</button>
+      </div>
+      <div class="gps-result" id="gpsResult">
+        <div class="gps-coords" id="gpsCoords">--.-----, --.-----</div>
+        <div class="gps-acc" id="gpsAcc">Ακρίβεια: --m</div>
+        <div class="gps-actions">
+          <button class="mini-act" onclick="copyGps()">📋 COPY</button>
+          <a class="mini-act" id="gpsSmsLink" href="#">💬 SMS</a>
+          <a class="mini-act" id="gpsMapLink" href="#" target="_blank">🧭 ΧΑΡΤΗΣ</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. LIFE & SAFETY -->
+    <div class="sec-hdr sec-red">🔴 ΑΜΕΣΟΣ ΚΙΝΔΥΝΟΣ (24ΩΡΟ)</div>
+    <div class="sos-grid">
+      <a class="sos-card" href="tel:112">
+        <div class="sos-num">112</div>
+        <div class="sos-title">Έκτακτη Ανάγκη</div>
+        <div class="sos-sub">Και χωρίς σήμα παρόχου</div>
+      </a>
+      <a class="sos-card" href="tel:166">
+        <div class="sos-num">166</div>
+        <div class="sos-title">ΕΚΑΒ</div>
+        <div class="sos-sub">Ασθενοφόρο</div>
+      </a>
+      <a class="sos-card" href="tel:100">
+        <div class="sos-num">100</div>
+        <div class="sos-title">Αστυνομία</div>
+        <div class="sos-sub">Άμεση Δράση</div>
+      </a>
+      <a class="sos-card" href="tel:199">
+        <div class="sos-num">199</div>
+        <div class="sos-title">Πυροσβεστική</div>
+        <div class="sos-sub">Πυρκαγιά / Διάσωση</div>
+      </a>
+      <a class="sos-card" href="tel:108">
+        <div class="sos-num">108</div>
+        <div class="sos-title">Λιμενικό</div>
+        <div class="sos-sub">Θάλασσα / Ακτές</div>
+      </a>
+      <a class="sos-card" href="tel:2107793777">
+        <div class="sos-num" style="font-size:12px;line-height:1.4;">210 7793777</div>
+        <div class="sos-title">Δηλητηριάσεις</div>
+        <div class="sos-sub">24ωρο Πανελλαδικό</div>
+      </a>
+    </div>
+
+    <!-- 2. HIGHWAYS -->
+    <div class="sec-hdr sec-gold">🟡 ΑΥΤΟΚΙΝΗΤΟΔΡΟΜΟΙ (ΒΟΗΘΕΙΑ)</div>
+    <div class="dial-list">
+      <a class="dial-row gold" href="tel:1077">
+        <div class="d-info">
+          <div class="d-title">Εγνατία Οδός</div>
+          <div class="d-sub">Βόρεια Ελλάδα • Έκτακτη ανάγκη</div>
+        </div>
+        <div class="d-num">1077</div>
+      </a>
+      <a class="dial-row gold" href="tel:1075">
+        <div class="d-info">
+          <div class="d-title">Αυτοκινητόδρομος Αιγαίου</div>
+          <div class="d-sub">Θεσσαλονίκη – Λαμία</div>
+        </div>
+        <div class="d-num">1075</div>
+      </a>
+      <a class="dial-row gold" href="tel:1076">
+        <div class="d-info">
+          <div class="d-title">Νέα &amp; Κεντρική Οδός</div>
+          <div class="d-sub">Ε65 / Ιόνια / ΑΘΕ</div>
+        </div>
+        <div class="d-num">1076</div>
+      </a>
+      <a class="dial-row gold" href="tel:1025">
+        <div class="d-info">
+          <div class="d-title">Ολυμπία Οδός</div>
+          <div class="d-sub">Αθήνα – Κόρινθος – Πάτρα</div>
+        </div>
+        <div class="d-num">1025</div>
+      </a>
+      <a class="dial-row gold" href="tel:1024">
+        <div class="d-info">
+          <div class="d-title">Αττική Οδός</div>
+          <div class="d-sub">Έκτακτη ανάγκη 24ωρο</div>
+        </div>
+        <div class="d-num">1024</div>
+      </a>
+    </div>
+
+    <!-- 3. UTILITIES -->
+    <div class="sec-hdr sec-cyan">🔵 ΒΛΑΒΕΣ ΔΙΚΤΥΩΝ (24ΩΡΟ)</div>
+    <div class="dial-list">
+      <a class="dial-row cyan" href="tel:11500">
+        <div class="d-info">
+          <div class="d-title">ΔΕΔΔΗΕ — Ρεύμα</div>
+          <div class="d-sub">Διακοπές / Κομμένα καλώδια</div>
+        </div>
+        <div class="d-num">11500</div>
+      </a>
+      <a class="dial-row cyan" href="tel:8004004000">
+        <div class="d-info">
+          <div class="d-title">ΔΕΔΔΗΕ (Δωρεάν)</div>
+          <div class="d-sub">Γραμμή χωρίς χρέωση</div>
+        </div>
+        <div class="d-num" style="font-size:10px;">8004004000</div>
+      </a>
+      <a class="dial-row cyan" href="tel:11124">
+        <div class="d-info">
+          <div class="d-title">ΕΥΑΘ — Νερό Θεσ/νίκης</div>
+          <div class="d-sub">24ωρες βλάβες ύδρευσης</div>
+        </div>
+        <div class="d-num">11124</div>
+      </a>
+      <a class="dial-row cyan" href="tel:10302">
+        <div class="d-info">
+          <div class="d-title">Φυσικό Αέριο (Enaon)</div>
+          <div class="d-sub">24ωρη γραμμή διαρροής αερίου</div>
+        </div>
+        <div class="d-num">10302</div>
+      </a>
+    </div>
+
+    <!-- 4. MY CUSTOM SOS (ICE SLOTS) -->
+    <div class="sec-hdr sec-green">
+      <span>🟢 ΔΙΚΑ ΜΟΥ SOS (ICE)</span>
+      <button class="ice-add-btn" onclick="openIceModal(null)">+ ΝΕΟ</button>
+    </div>
+    <div class="dial-list" id="customIceList"></div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TAB 2: THESSALONIKI PHARMACIES & HOSPITALS (1-TAP LINKS)  -->
+  <!-- ========================================================= -->
+  <div id="panel-duty" class="panel">
+
+    <div class="sec-hdr sec-green">💊 ΦΑΡΜΑΚΕΙΑ ΣΗΜΕΡΑ (ΘΕΣ/ΝΙΚΗ)</div>
+    <div class="duty-grid">
+      <a class="duty-btn" href="https://www.vrisko.gr/efimeries-farmakeion/thermi" target="_blank">
+        <div class="duty-title">ΘΕΡΜΗ</div>
+        <div class="duty-sub">Εφημερίες &amp; Νύχτα →</div>
+      </a>
+      <a class="duty-btn" href="https://www.vrisko.gr/efimeries-farmakeion/kalamaria" target="_blank">
+        <div class="duty-title">ΑΝΑΤΟΛΙΚΑ</div>
+        <div class="duty-sub">Καλαμαριά / Πυλαία →</div>
+      </a>
+      <a class="duty-btn" href="https://www.vrisko.gr/efimeries-farmakeion/evosmos" target="_blank">
+        <div class="duty-title">ΔΥΤΙΚΑ</div>
+        <div class="duty-sub">Εύοσμος / Σταυρούπολη →</div>
+      </a>
+      <a class="duty-btn" href="https://www.vrisko.gr/efimeries-farmakeion/thessaloniki" target="_blank">
+        <div class="duty-title">ΘΕΣΣΑΛΟΝΙΚΗ</div>
+        <div class="duty-sub">Όλες οι περιοχές →</div>
+      </a>
+      <a class="duty-btn full official" href="https://www.fsth.gr/" target="_blank">
+        <div>
+          <div class="duty-title">Επίσημος ΦΣΘ (fsth.gr)</div>
+          <div class="duty-sub">Φαρμακευτικός Σύλλογος Θεσσαλονίκης</div>
+        </div>
+        <div class="duty-arrow">↗</div>
+      </a>
+    </div>
+
+    <div class="sec-hdr sec-red">🏥 ΝΟΣΟΚΟΜΕΙΑ ΘΕΣΣΑΛΟΝΙΚΗΣ</div>
+    <div class="duty-grid" style="margin-bottom:10px;">
+      <a class="duty-btn full hosp-main" href="https://www.vrisko.gr/efimeries-nosokomeion/thessaloniki" target="_blank">
+        <div>
+          <div class="duty-title">ΕΦΗΜΕΡΙΕΣ ΝΟΣΟΚΟΜΕΙΩΝ ΣΗΜΕΡΑ</div>
+          <div class="duty-sub">Δες ποιο έχει Γενική Εφημερία &amp; Κλινικές</div>
+        </div>
+        <div class="duty-arrow">↗</div>
+      </a>
+    </div>
+
+    <div class="dial-list" id="hospitalsList"></div>
+  </div>
+
+  <!-- MODAL FOR EDITING / ADDING PERSONAL SOS (ICE) -->
+  <div class="overlay" id="iceOverlay" onclick="closeIceModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 id="iceModalTitle">✎ ΠΡΟΣΩΠΙΚΟ SOS (ICE)</h3>
+      <label>Τίτλος (π.χ. Οδική Βοήθεια, Πατέρας, Γιατρός)</label>
+      <input type="text" id="iceTitle" placeholder="π.χ. Οδική Βοήθεια">
+      <label>Σημείωση (π.χ. Αριθμός συμβολαίου)</label>
+      <input type="text" id="iceSub" placeholder="Προαιρετικό">
+      <label>Τηλέφωνο</label>
+      <input type="tel" id="icePhone" placeholder="π.χ. 210... ή 69...">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;">
+        <button class="mini-act" style="border-color:var(--red);color:var(--red);padding:12px;" onclick="deleteIceSlot()">ΔΙΑΓΡΑΦΗ</button>
+        <button class="gps-btn" style="padding:12px;" onclick="saveIceSlot()">ΑΠΟΘΗΚΕΥΣΗ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">ΕΤΟΙΜΟ!</div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // --- TABS ---
+    function switchTab(tab) {
+      const isSos = tab === 'sos';
+      document.getElementById('panel-sos').classList.toggle('active', isSos);
+      document.getElementById('panel-duty').classList.toggle('active', !isSos);
+      document.getElementById('tabSos').className = 'm-tab' + (isSos ? ' active-sos' : '');
+      document.getElementById('tabDuty').className = 'm-tab' + (!isSos ? ' active-duty' : '');
+    }
+
+    // --- OFFLINE HARDWARE GPS LOCATOR ---
+    let lastCoordsText = '';
+
+    function locateMe() {
+      const btn = document.getElementById('gpsBtn');
+      const resBox = document.getElementById('gpsResult');
+      if (!navigator.geolocation) {
+        return showToast('ΔΕΝ ΥΠΟΣΤΗΡΙΖΕΤΑΙ GPS');
+      }
+      btn.textContent = '⏳ ΕΝΤΟΠΙΣΜΟΣ ΔΟΡΥΦΟΡΩΝ...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lon = pos.coords.longitude.toFixed(5);
+          const acc = Math.round(pos.coords.accuracy);
+          lastCoordsText = `${lat}, ${lon}`;
+          const mapUrl = `https://maps.google.com/?q=${lat},${lon}`;
+          const smsBody = `SOS! Η τοποθεσία μου: ${lat}, ${lon} (${mapUrl})`;
+
+          document.getElementById('gpsCoords').textContent = lastCoordsText;
+          document.getElementById('gpsAcc').textContent = `Ακρίβεια GPS: ±${acc} μέτρα`;
+          document.getElementById('gpsMapLink').href = mapUrl;
+          document.getElementById('gpsSmsLink').href = `sms:?&body=${encodeURIComponent(smsBody)}`;
+
+          resBox.style.display = 'block';
+          btn.textContent = '🔄 ΑΝΑΝΕΩΣΗ GPS ΣΤΙΓΜΑΤΟΣ';
+        },
+        () => {
+          btn.textContent = '📍 ΕΝΤΟΠΙΣΜΟΣ GPS ΣΤΙΓΜΑΤΟΣ';
+          showToast('ΕΝΕΡΓΟΠΟΙΗΣΕ ΤΟΠΟΘΕΣΙΑ ΣΤΟ SAFARI');
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    }
+
+    function copyGps() {
+      if (!lastCoordsText) return;
+      navigator.clipboard.writeText(lastCoordsText)
+        .then(() => showToast('ΑΝΤΙΓΡΑΦΗΚΑΝ ΟΙ ΣΥΝΤΕΤΑΓΜΕΝΕΣ!'))
+        .catch(() => {});
+    }
+
+    // --- 7 MAJOR THESSALONIKI HOSPITALS (1-TAP CALL & NAVIGATION) ---
+    const HOSPITALS = [
+      { name: 'Άγιος Παύλος', area: 'Φοίνικας / Καλαμαριά (Ανατολικά)', phone: '2313304400', q: 'Γενικό Νοσοκομείο Θεσσαλονίκης Άγιος Παύλος' },
+      { name: 'Ιπποκράτειο', area: 'Κωνσταντινουπόλεως (Ανατολικό Κέντρο)', phone: '2313312000', q: 'Ιπποκράτειο Γενικό Νοσοκομείο Θεσσαλονίκης' },
+      { name: 'ΑΧΕΠΑ', area: 'Πανεπιστημιούπολη / Κέντρο', phone: '2313303110', q: 'Πανεπιστημιακό Γενικό Νοσοκομείο Θεσσαλονίκης ΑΧΕΠΑ' },
+      { name: 'Παπαγεωργίου', area: 'Ευκαρπία / Περιφερειακός', phone: '2313323000', q: 'Γενικό Νοσοκομείο Παπαγεωργίου Θεσσαλονίκη' },
+      { name: 'Παπανικολάου', area: 'Εξοχή (Ασβεστοχώρι)', phone: '2313307000', q: 'Γενικό Νοσοκομείο Θεσσαλονίκης Γ. Παπανικολάου' },
+      { name: 'Γ. Γεννηματάς', area: 'Εθνικής Αμύνης / Κέντρο', phone: '2313308100', q: 'Γενικό Νοσοκομείο Θεσσαλονίκης Γ. Γεννηματάς' },
+      { name: 'Άγιος Δημήτριος', area: 'Ελένης Ζωγράφου / Άνω Πόλη', phone: '2313322100', q: 'Γενικό Νοσοκομείο Θεσσαλονίκης Άγιος Δημήτριος' }
+    ];
+
+    function renderHospitals() {
+      document.getElementById('hospitalsList').innerHTML = HOSPITALS.map(h => `
+        <div class="hosp-row">
+          <div class="d-info">
+            <div class="h-name">${h.name}</div>
+            <div class="h-area">${h.area}</div>
+          </div>
+          <div class="h-btns">
+            <a class="h-act h-call" href="tel:${h.phone}">📞</a>
+            <a class="h-act h-nav" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.q)}" target="_blank">🧭 GO</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // --- CUSTOM PERSONAL SOS (ICE SLOTS IN LOCALSTORAGE) ---
+    const DEFAULT_ICE = [
+      { id: 'ice_1', title: 'Οδική Βοήθεια', sub: 'Πάτα ✎ για να βάλεις το τηλέφωνο της ασφάλειας', phone: '' },
+      { id: 'ice_2', title: 'Άτομο Έκτακτης Ανάγκης (ICE)', sub: 'Πάτα ✎ για να προσθέσεις δικό σου άνθρωπο', phone: '' }
+    ];
+
+    let customIce = JSON.parse(localStorage.getItem('medsos_custom_v1') || 'null') || DEFAULT_ICE;
+    let editingIceId = null;
+
+    function renderIce() {
+      const box = document.getElementById('customIceList');
+      if (customIce.length === 0) {
+        box.innerHTML = `<div class="hosp-row" style="justify-content:center;color:var(--muted);font-size:13px;">Πάτα <strong>+ ΝΕΟ</strong> για να προσθέσεις Οδική Βοήθεια ή ICE επαφή.</div>`;
+        return;
+      }
+      box.innerHTML = customIce.map(item => {
+        const cleanTel = (item.phone || '').replace(/[^\d+]/g, '');
+        const dialHtml = cleanTel
+          ? `<a class="d-num" style="text-decoration:none;color:var(--green);border-color:var(--green);" href="tel:${cleanTel}">📞 ${esc(item.phone)}</a>`
+          : `<button class="ice-add-btn" onclick="openIceModal('${item.id}')">+ ΤΗΛ</button>`;
+        return `
+          <div class="dial-row green">
+            <div class="d-info">
+              <div class="d-title">${esc(item.title)}</div>
+              ${item.sub ? `<div class="d-sub">${esc(item.sub)}</div>` : ''}
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${dialHtml}
+              <button class="ice-edit-btn" onclick="openIceModal('${item.id}')">✎</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openIceModal(id) {
+      editingIceId = id;
+      const item = id ? customIce.find(x => x.id === id) : null;
+      document.getElementById('iceModalTitle').textContent = item ? '✎ ΕΠΕΞΕΡΓΑΣΙΑ SOS' : '+ ΝΕΟ ΠΡΟΣΩΠΙΚΟ SOS';
+      document.getElementById('iceTitle').value = item ? item.title : '';
+      document.getElementById('iceSub').value = item ? item.sub : '';
+      document.getElementById('icePhone').value = item ? item.phone : '';
+      document.getElementById('iceOverlay').classList.add('open');
+    }
+
+    function closeIceModal() {
+      document.getElementById('iceOverlay').classList.remove('open');
+    }
+
+    function saveIceSlot() {
+      const title = document.getElementById('iceTitle').value.trim();
+      const sub = document.getElementById('iceSub').value.trim();
+      const phone = document.getElementById('icePhone').value.trim();
+      if (!title) return showToast('ΒΑΛΕ ΤΙΤΛΟ');
+
+      if (editingIceId) {
+        const idx = customIce.findIndex(x => x.id === editingIceId);
+        if (idx !== -1) customIce[idx] = { id: editingIceId, title, sub, phone };
+      } else {
+        customIce.push({ id: 'ice_' + Date.now(), title, sub, phone });
+      }
+      localStorage.setItem('medsos_custom_v1', JSON.stringify(customIce));
+      closeIceModal();
+      renderIce();
+      showToast('ΑΠΟΘΗΚΕΥΤΗΚΕ!');
+    }
+
+    function deleteIceSlot() {
+      if (!editingIceId) return closeIceModal();
+      customIce = customIce.filter(x => x.id !== editingIceId);
+      localStorage.setItem('medsos_custom_v1', JSON.stringify(customIce));
+      closeIceModal();
+      renderIce();
+      showToast('ΔΙΑΓΡΑΦΗΚΕ');
+    }
+
+    renderHospitals();
+    renderIce();
+  </script>
+</body>
+</html>
