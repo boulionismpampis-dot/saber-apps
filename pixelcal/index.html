@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#000000">
+  <title>PixelCal</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0b0714;
+      --surface-2: #140d24;
+      --border: #3a2366;
+      --text: #f3f0ff;
+      --muted: #9b8ec4;
+      --gold: #ffd600;
+      --cyan: #00f0ff;
+      --purple: #c84bff;
+      --green: #00ff66;
+      --red: #ff2a55;
+      --orange: #ff9100;
+      --pixel: 'Press Start 2P', ui-monospace, 'Courier New', monospace;
+      --mono: ui-monospace, 'SF Mono', 'Courier New', monospace;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      padding: env(safe-area-inset-top) 10px calc(env(safe-area-inset-bottom) + 24px) 10px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image: repeating-linear-gradient(
+        0deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 3px
+      );
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px 8px 4px;
+    }
+    .brand {
+      font-family: var(--pixel);
+      font-size: 13px;
+      color: var(--gold);
+      text-shadow: 2px 2px 0px #5e1885;
+    }
+    .brand span { color: var(--cyan); }
+    .today-btn {
+      font-family: var(--pixel);
+      font-size: 8.5px;
+      background: #140a24;
+      color: var(--green);
+      border: 2px solid var(--green);
+      padding: 7px 9px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0px #064d21;
+    }
+    .today-btn:active { transform: translate(1px,1px); box-shadow: none; }
+
+    /* YEAR SELECTOR */
+    .year-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 2px solid var(--purple);
+      padding: 6px 8px;
+      margin-bottom: 9px;
+      box-shadow: 3px 3px 0px #2b0f47;
+    }
+    .yr-btn {
+      font-family: var(--pixel);
+      font-size: 12px;
+      background: var(--surface-2);
+      color: var(--cyan);
+      border: 2px solid var(--border);
+      padding: 7px 11px;
+      cursor: pointer;
+    }
+    .yr-btn:active { background: var(--purple); color: #000; }
+    .yr-display {
+      font-family: var(--pixel);
+      font-size: 14px;
+      color: var(--gold);
+      text-align: center;
+    }
+    .yr-sub {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 700;
+    }
+
+    /* 5 ARCADE TABS */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      font-family: var(--pixel);
+      font-size: 7px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 2px solid var(--border);
+      padding: 9px 1px;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .tab-btn.active {
+      background: var(--gold);
+      color: #000000;
+      border-color: #ffffff;
+      box-shadow: 2px 2px 0px #7a4b00;
+    }
+
+    .panel { display: none; flex-direction: column; flex: 1; }
+    .panel.active { display: flex; }
+
+    /* SUB-FILTER CHIPS */
+    .chip-strip {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .chip-strip::-webkit-scrollbar { display: none; }
+    .chip {
+      font-family: var(--pixel);
+      font-size: 7.5px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      color: var(--muted);
+      padding: 7px 9px;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chip.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: #061c24;
+    }
+
+    /* LEGEND BAR */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      padding: 0 2px;
+      font-weight: 700;
+    }
+    .lg-item { display: flex; align-items: center; gap: 5px; }
+    .lg-sq { width: 10px; height: 10px; display: inline-block; border: 2px solid; }
+    .lg-sq.off { background: #330816; border-color: var(--red); }
+    .lg-sq.cus { background: #2b1804; border-color: var(--orange); }
+    .lg-sq.nam { background: var(--cyan); border-color: var(--cyan); width: 6px; height: 6px; }
+
+    /* MONTH NAV & 8-BIT GRID */
+    .month-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+    .m-label {
+      font-family: var(--pixel);
+      font-size: 10.5px;
+      color: var(--cyan);
+    }
+    .m-arrow {
+      font-family: var(--pixel);
+      font-size: 11px;
+      background: var(--surface-2);
+      color: var(--gold);
+      border: 2px solid var(--border);
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    .cal-box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      padding: 8px 6px;
+      margin-bottom: 10px;
+      box-shadow: 4px 4px 0px #1b0d30;
+    }
+    .dow-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-family: var(--pixel);
+      font-size: 8px;
+      color: var(--purple);
+    }
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .day-cell {
+      aspect-ratio: 1 / 1;
+      background: #0d0917;
+      border: 2px solid #22163b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .day-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .day-num { font-family: var(--pixel); font-size: 10px; color: var(--text); }
+    .day-cell.wknd .day-num { color: #b9a7eb; }
+
+    /* DISTINCT COLORS: OFFICIAL VS CUSTOMARY HOLIDAYS */
+    .day-cell.hol-official { background: #330816; border-color: var(--red); }
+    .day-cell.hol-official .day-num { color: var(--gold); }
+    .day-cell.hol-customary { background: #291604; border-color: var(--orange); border-style: dashed; }
+    .day-cell.hol-customary .day-num { color: var(--orange); }
+
+    .day-cell.is-today { border-color: var(--green); border-style: solid; box-shadow: inset 0 0 0 1px var(--green); }
+    .day-cell.is-today .day-num { color: var(--green); }
+    .day-cell.selected { background: var(--cyan); border-color: #ffffff; border-style: solid; }
+    .day-cell.selected .day-num { color: #000000; }
+
+    .dot-row { display: flex; gap: 2px; margin-top: 3px; height: 4px; }
+    .px-dot { width: 4px; height: 4px; }
+    .px-dot.off { background: var(--gold); }
+    .px-dot.cus { background: var(--orange); }
+    .px-dot.nam { background: var(--cyan); }
+    .px-dot.wld { background: var(--purple); }
+    .day-cell.selected .px-dot { background: #000000; }
+
+    /* RPG CARDS */
+    .rpg-card {
+      background: var(--surface);
+      border: 2px solid var(--cyan);
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 4px 4px 0px #063847;
+    }
+    .rpg-card.purp { border-color: var(--purple); box-shadow: 4px 4px 0px #310e4a; }
+    .card-hdr {
+      font-family: var(--pixel);
+      font-size: 9.5px;
+      color: var(--gold);
+      margin-bottom: 9px;
+      line-height: 1.5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge {
+      display: inline-block;
+      font-family: var(--pixel);
+      font-size: 7.5px;
+      padding: 5px 7px;
+      margin: 0 4px 6px 0;
+      line-height: 1.4;
+    }
+    .badge.off { background: var(--red); color: #ffffff; }
+    .badge.cus { background: var(--orange); color: #000000; }
+    .badge.long3 { background: var(--green); color: #000000; }
+    .badge.wld { background: var(--purple); color: #ffffff; }
+    .badge.deal { background: var(--gold); color: #000000; }
+
+    .sec-lbl {
+      font-family: var(--pixel);
+      font-size: 8px;
+      color: var(--purple);
+      margin: 10px 0 6px 0;
+    }
+    .names-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+      line-height: 1.5;
+      user-select: text;
+    }
+    .otd-item {
+      border-bottom: 1px dashed #2e1d52;
+      padding: 7px 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      user-select: text;
+    }
+    .otd-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .otd-yr { font-family: var(--pixel); font-size: 8.5px; color: var(--gold); margin-right: 6px; }
+
+    /* LIST ROWS (HOLIDAYS, WORLD, DEALS) */
+    .next-banner {
+      background: linear-gradient(90deg, #24071a, #100826);
+      border: 2px solid var(--green);
+      padding: 11px;
+      margin-bottom: 10px;
+      text-align: center;
+      box-shadow: 4px 4px 0px #06451e;
+    }
+    .nb-top { font-family: var(--pixel); font-size: 7.5px; color: var(--green); margin-bottom: 5px; }
+    .nb-main { font-family: var(--pixel); font-size: 10px; color: var(--gold); line-height: 1.6; }
+
+    .item-row {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .item-row.past { opacity: 0.5; }
+    .item-row.off-row { border-left: 5px solid var(--red); }
+    .item-row.cus-row { border-left: 5px solid var(--orange); }
+    .item-row.wld-row { border-left: 5px solid var(--purple); }
+    .item-row.deal-row { border-left: 5px solid var(--gold); }
+    .item-row.next-up { border-color: var(--gold); background: #1c1603; }
+
+    .row-date {
+      font-family: var(--pixel);
+      font-size: 9px;
+      color: var(--cyan);
+      white-space: nowrap;
+      text-align: right;
+    }
+    .row-info { flex: 1; min-width: 0; }
+    .row-title { font-size: 13.5px; font-weight: 800; color: var(--text); line-height: 1.3; }
+    .row-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+    /* SEARCH */
+    .px-input {
+      width: 100%;
+      background: var(--surface);
+      border: 2px solid var(--cyan);
+      color: var(--gold);
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 800;
+      padding: 11px;
+      margin-bottom: 10px;
+      outline: none;
+      user-select: text;
+    }
+    .px-input::placeholder { color: var(--muted); font-weight: 600; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .stat-cell { background: var(--surface-2); border: 2px solid var(--border); padding: 9px 6px; text-align: center; }
+    .stat-k { font-family: var(--pixel); font-size: 7px; color: var(--muted); margin-bottom: 5px; line-height: 1.4; }
+    .stat-v { font-family: var(--pixel); font-size: 9px; color: var(--gold); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">PIXEL<span>CAL</span> 8-BIT</div>
+    <button class="today-btn" onclick="goToday()">★ TODAY</button>
+  </header>
+
+  <div class="year-bar">
+    <button class="yr-btn" onclick="changeYear(-1)">◀</button>
+    <div class="yr-display">
+      <span id="yearLabel">2026</span>
+      <span class="yr-sub" id="easterSub">ΟΡΘ. ΠΑΣΧΑ: --/-- • ΚΑΘ.: --/--</span>
+    </div>
+    <button class="yr-btn" onclick="changeYear(1)">▶</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('cal', this)">CAL</button>
+    <button class="tab-btn" onclick="switchTab('hol', this)">ΑΡΓΙΕΣ</button>
+    <button class="tab-btn" onclick="switchTab('search', this)">ΕΟΡΤΕΣ</button>
+    <button class="tab-btn" onclick="switchTab('world', this)">WORLD</button>
+    <button class="tab-btn" onclick="switchTab('deals', this)">DEALS</button>
+  </div>
+
+  <!-- TAB 1: CALENDAR + INSPECTOR -->
+  <div id="panel-cal" class="panel active">
+    <div class="month-nav">
+      <button class="m-arrow" onclick="changeMonth(-1)">◀</button>
+      <div class="m-label" id="monthLabel">ΔΕΚΕΜΒΡΙΟΣ</div>
+      <button class="m-arrow" onclick="changeMonth(1)">▶</button>
+    </div>
+
+    <div class="legend">
+      <span class="lg-item"><span class="lg-sq off"></span>Επίσημη</span>
+      <span class="lg-item"><span class="lg-sq cus"></span>Μη Επίσημη</span>
+      <span class="lg-item"><span class="lg-sq nam"></span>Εορτή</span>
+    </div>
+
+    <div class="cal-box">
+      <div class="dow-row">
+        <div>ΔΕ</div><div>ΤΡ</div><div>ΤΕ</div><div>ΠΕ</div><div>ΠΑ</div><div>ΣΑ</div><div>ΚΥ</div>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+    </div>
+
+    <div class="rpg-card">
+      <div class="card-hdr">
+        <span id="selDateTitle">--/--/----</span>
+        <span id="selDowTag" style="color:var(--green);">---</span>
+      </div>
+      <div id="selBadges"></div>
+
+      <div class="sec-lbl">★ ΕΟΡΤΟΛΟΓΙΟ</div>
+      <div class="names-box" id="selNamesBox">—</div>
+
+      <div class="sec-lbl" style="margin-top:13px;">★ ΣΑΝ ΣΗΜΕΡΑ (WIKIPEDIA)</div>
+      <div id="otdContainer" style="font-size:12.5px;color:var(--muted);">Φόρτωση...</div>
+    </div>
+  </div>
+
+  <!-- TAB 2: GREEK HOLIDAYS (OFFICIAL VS CUSTOMARY) -->
+  <div id="panel-hol" class="panel">
+    <div class="next-banner">
+      <div class="nb-top">INSERT COIN • ΕΠΟΜΕΝΗ ΕΛΛΗΝΙΚΗ ΑΡΓΙΑ</div>
+      <div class="nb-main" id="nextHolText">---</div>
+    </div>
+    <div class="legend">
+      <span class="lg-item"><span class="lg-sq off"></span>Υποχρεωτική (Κόκκινο)</span>
+      <span class="lg-item"><span class="lg-sq cus"></span>Κατ' Έθιμον / Μη Επίσημη (Πορτοκαλί)</span>
+    </div>
+    <div id="holidaysList"></div>
+  </div>
+
+  <!-- TAB 3: NAME DAYS SEARCH + MOVABLE STATS -->
+  <div id="panel-search" class="panel">
+    <input type="text" class="px-input" id="nameSearch" placeholder="Ψάξε όνομα (π.χ. Μπάμπης, Γιώργος, Μαρία)..." oninput="runNameSearch()">
+    <div id="searchResults"></div>
+
+    <div class="rpg-card purp" style="margin-top:6px;">
+      <div class="card-hdr">ΚΙΝΗΤΕΣ ΕΟΡΤΕΣ <span id="statYearLbl">2026</span></div>
+      <div class="stat-grid" id="movableStats"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: WORLD & CATHOLIC COMMERCIAL HOLIDAYS -->
+  <div id="panel-world" class="panel">
+    <div class="chip-strip" id="worldChips"></div>
+    <div id="worldList"></div>
+  </div>
+
+  <!-- TAB 5: SALES, BLACK FRIDAY & COMMERCIAL CALENDAR -->
+  <div id="panel-deals" class="panel">
+    <div class="next-banner" style="border-color:var(--gold);box-shadow:4px 4px 0px #4f4100;">
+      <div class="nb-top" style="color:var(--gold);">SHOPPING RADAR • ΕΠΟΜΕΝΟ DEAL EVENT</div>
+      <div class="nb-main" id="nextDealText">---</div>
+    </div>
+    <div class="chip-strip" id="dealsChips"></div>
+    <div id="dealsList"></div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const MONTHS_NOM = ['ΙΑΝΟΥΑΡΙΟΣ','ΦΕΒΡΟΥΑΡΙΟΣ','ΜΑΡΤΙΟΣ','ΑΠΡΙΛΙΟΣ','ΜΑΪΟΣ','ΙΟΥΝΙΟΣ','ΙΟΥΛΙΟΣ','ΑΥΓΟΥΣΤΟΣ','ΣΕΠΤΕΜΒΡΙΟΣ','ΟΚΤΩΒΡΙΟΣ','ΝΟΕΜΒΡΙΟΣ','ΔΕΚΕΜΒΡΙΟΣ'];
+    const MONTHS_GEN = ['Ιανουαρίου','Φεβρουαρίου','Μαρτίου','Απριλίου','Μαΐου','Ιουνίου','Ιουλίου','Αυγούστου','Σεπτεμβρίου','Οκτωβρίου','Νοεμβρίου','Δεκεμβρίου'];
+    const DAYS_GR = ['Κυριακή','Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή','Σάββατο'];
+
+    // --- 1. PROCEDURAL DATE ALGORITHMS ---
+    function getOrthodoxEaster(y) {
+      const a = y % 4, b = y % 7, c = y % 19;
+      const d = (19 * c + 15) % 30;
+      const e = (2 * a + 4 * b - d + 34) % 7;
+      const month = Math.floor((d + e + 114) / 31);
+      const day = ((d + e + 114) % 31) + 1;
+      const dt = new Date(y, month - 1, day);
+      dt.setDate(dt.getDate() + Math.floor(y / 100) - Math.floor(y / 400) - 2);
+      return dt;
+    }
+
+    function getCatholicEaster(y) {
+      const a = y % 19, b = Math.floor(y / 100), c = y % 100;
+      const d = Math.floor(b / 4), e = b % 4;
+      const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4), k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31);
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(y, month - 1, day);
+    }
+
+    function addDays(d, n) {
+      const r = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      r.setDate(r.getDate() + n);
+      return r;
+    }
+
+    // nth weekday of month (month0: 0..11, dow: 0=Sun..6=Sat, n: 1..4 or -1 for last)
+    function nthWeekday(y, month0, dow, n) {
+      if (n > 0) {
+        const first = new Date(y, month0, 1);
+        const diff = (dow - first.getDay() + 7) % 7;
+        return new Date(y, month0, 1 + diff + (n - 1) * 7);
+      } else {
+        const last = new Date(y, month0 + 1, 0);
+        const diff = (last.getDay() - dow + 7) % 7;
+        return new Date(y, month0 + 1, 0 - diff);
+      }
+    }
+
+    function mmdd(d) {
+      return String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function ddmm(d) {
+      return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+    function normGr(str) {
+      return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+
+    // --- 2. FIXED GREEK NAME DAYS (FULL 12 MONTHS) ---
+    const FIXED_NAMEDAYS = {
+      '01-01': 'Βασίλης, Βασιλική, Βάσω, Τηλέμαχος',
+      '01-02': 'Σίλβεστρος, Σεραφείμ',
+      '01-06': 'Φώτης, Φωτεινή, Θεοφάνης, Φάνης, Ιορδάνης, Ουρανία',
+      '01-07': 'Ιωάννης, Γιάννης, Ιωάννα, Γιάννα, Πρόδρομος, Τζένη',
+      '01-11': 'Θεοδόσιος, Θεοδόσης',
+      '01-12': 'Τατιανή, Τάνια',
+      '01-14': 'Νίνα',
+      '01-17': 'Αντώνης, Αντώνιος, Αντωνία, Τόνια',
+      '01-18': 'Αθανάσιος, Θανάσης, Θάνος, Αθανασία, Νάνσυ, Κύριλλος',
+      '01-19': 'Μακάριος, Ευφρασία',
+      '01-20': 'Ευθύμιος, Θύμιος, Ευθυμία',
+      '01-21': 'Μάξιμος, Αγνή, Νεόφυτος, Ευγένιος',
+      '01-22': 'Τιμόθεος, Τίμος',
+      '01-24': 'Ξένη, Ξένια',
+      '01-25': 'Γρηγόρης, Γρηγόριος, Γρηγορία, Μαργαρίτα',
+      '01-26': 'Ξενοφών, Φώντας',
+      '01-27': 'Χρυσόστομος',
+      '01-28': 'Εφραίμ, Παλλάδιος',
+      '01-30': 'Τριών Ιεραρχών, Μαύρα',
+      '02-01': 'Τρύφων, Τρύφωνας',
+      '02-02': 'Υπαπαντή (Μαρία, Παναγιώτα)',
+      '02-03': 'Συμεών, Σίμος, Σταμάτης',
+      '02-04': 'Ισίδωρος, Ισιδώρα',
+      '02-05': 'Αγάθη',
+      '02-06': 'Φώτιος, Ιουλιανός',
+      '02-10': 'Χαράλαμπος, Μπάμπης, Χαραλαμπία, Χαρά',
+      '02-11': 'Βλάσης, Βλάσιος, Θεοδώρα, Αυγή',
+      '02-12': 'Μελέτιος, Μελέτης',
+      '02-14': 'Βαλεντίνος, Βαλεντίνα, Ντίνος',
+      '02-17': 'Θεόδωρος, Θοδωρής, Θεοδώρα, Δώρα',
+      '02-19': 'Φιλοθέη',
+      '02-23': 'Πολύκαρπος',
+      '02-26': 'Φωτεινή, Πορφύριος, Σεβαστιανός',
+      '03-01': 'Ευδοκία',
+      '03-02': 'Ευθαλία, Θάλεια',
+      '03-04': 'Γεράσιμος',
+      '03-09': 'Σαράντης, Σαράντος, Ηλιάνα',
+      '03-16': 'Χριστόδουλος',
+      '03-17': 'Αλέξιος, Αλέξης, Αλεξία',
+      '03-19': 'Χρύσανθος, Δαρεία',
+      '03-25': 'Ευάγγελος, Βαγγέλης, Ευαγγελία, Εύα, Βαγγελιώ',
+      '03-26': 'Γαβριήλ',
+      '03-27': 'Λυδία',
+      '04-06': 'Ευτύχιος',
+      '04-14': 'Αρίσταρχος, Θωμαΐς',
+      '04-15': 'Λεωνίδας',
+      '04-16': 'Ειρήνη, Αγάπη, Χιονία',
+      '04-21': 'Αλεξάνδρα',
+      '04-22': 'Ναθαναήλ',
+      '04-25': 'Μάρκος, Νίκη',
+      '04-29': 'Ιάσων, Ιάσονας',
+      '04-30': 'Ιάκωβος, Αργυρώ',
+      '05-01': 'Ιερεμίας, Ταμάρα',
+      '05-02': 'Αθανάσιος (ανακομιδή)',
+      '05-03': 'Ροδόπη, Μαύρα',
+      '05-04': 'Πελαγία',
+      '05-05': 'Ειρήνη, Ρένα, Ειρηναίος',
+      '05-06': 'Ιώβ, Σεραφείμ',
+      '05-08': 'Θεολόγος, Αρσένιος',
+      '05-09': 'Χριστόφορος, Ησαΐας',
+      '05-10': 'Σίμων',
+      '05-11': 'Κύριλλος, Μεθόδιος, Αρμόδιος',
+      '05-12': 'Επιφάνιος, Θεόδωρος',
+      '05-13': 'Γλυκερία, Σέργιος',
+      '05-14': 'Αριστοτέλης, Ισίδωρος',
+      '05-15': 'Αχίλλιος, Αχιλλέας',
+      '05-17': 'Ανδρόνικος, Σόλων',
+      '05-18': 'Ιουλία, Γαλάτεια',
+      '05-20': 'Λυδία, Θαλλέλαιος',
+      '05-21': 'Κωνσταντίνος, Κώστας, Κωνσταντίνα, Ελένη, Λένα',
+      '05-22': 'Αιμίλιος, Αιμιλία',
+      '05-24': 'Μαρκιανός, Φωτεινή',
+      '05-29': 'Θεοδοσία, Υπομονή',
+      '06-01': 'Ιουστίνος, Πύρρος',
+      '06-02': 'Νικηφόρος',
+      '06-04': 'Μάρθα, Μαρία',
+      '06-05': 'Απόλλων, Δωρόθεος, Νίκανδρος',
+      '06-08': 'Καλλιόπη, Πόπη',
+      '06-11': 'Βαρθολομαίος, Βαρνάβας',
+      '06-12': 'Ονούφριος',
+      '06-14': 'Ελισσαίος',
+      '06-15': 'Αυγουστίνος, Ιερώνυμος, Μόνικα',
+      '06-19': 'Παΐσιος, Ζωσιμάς',
+      '06-24': 'Παναγιώτης (Ρήγας), Ιωάννης (Γενέθλιο)',
+      '06-25': 'Φεβρωνία, Έρως',
+      '06-29': 'Πέτρος, Παύλος, Πετρούλα, Παυλίνα',
+      '06-30': 'Απόστολος, Τόλης, Μελίτων',
+      '07-01': 'Κοσμάς, Δαμιανός, Ανάργυρος, Αργύρης',
+      '07-03': 'Υάκινθος, Ανατόλιος',
+      '07-04': 'Ανδρέας (Κρήτης)',
+      '07-07': 'Κυριακή, Κική, Κορίνα',
+      '07-08': 'Προκόπης, Θεόφιλος',
+      '07-11': 'Ευφημία, Όλγα',
+      '07-12': 'Βερόνικα, Παΐσιος',
+      '07-14': 'Νικόδημος, Ακύλας',
+      '07-15': 'Βλαδίμηρος, Κήρυκος, Ιουλίττα',
+      '07-17': 'Μαρίνα, Αλίκη',
+      '07-18': 'Αιμίλιος, Αιμιλία',
+      '07-20': 'Ηλίας, Ηλιάνα',
+      '07-22': 'Μαγδαληνή, Μάγδα, Μαρκέλλα',
+      '07-24': 'Χριστίνα, Αθηναγόρας',
+      '07-25': 'Άννα, Ολυμπία',
+      '07-26': 'Παρασκευή, Εύη, Βούλα, Ερμόλαος',
+      '07-27': 'Παντελής, Παντελεήμων',
+      '07-28': 'Ειρήνη Χρυσοβαλάντου',
+      '07-29': 'Καλλίνικος',
+      '07-30': 'Ανδρόνικος',
+      '08-06': 'Σωτήρης, Σωτηρία, Εύμορφία',
+      '08-07': 'Αστέρης, Αστερία, Δομέτιος',
+      '08-10': 'Λαυρέντιος, Ιππόλυτος',
+      '08-15': 'Μαρία, Παναγιώτης, Πάνος, Παναγιώτα, Δέσποινα, Μάριος',
+      '08-16': 'Διομήδης, Αλκιβιάδης, Σαράντης',
+      '08-17': 'Μύρων, Στράτος',
+      '08-18': 'Φλώρα',
+      '08-20': 'Σαμουήλ, Θεοχάρης',
+      '08-23': 'Ειρηναίος',
+      '08-24': 'Κοσμάς ο Αιτωλός',
+      '08-25': 'Τίτος, Βαρθολομαίος',
+      '08-26': 'Αδριανός, Ναταλία',
+      '08-27': 'Φανούριος, Φανή',
+      '08-28': 'Μωυσής, Δάμων',
+      '08-30': 'Αλέξανδρος, Αλεξάνδρα',
+      '09-01': 'Αδαμάντιος, Αθηνά, Αντιγόνη, Αφροδίτη, Δήμητρα (40 Παρθένων), Μελέτιος, Συμεών',
+      '09-02': 'Μάμας',
+      '09-03': 'Άνθιμος, Αριστίων, Πολύδωρος, Φοίβη',
+      '09-04': 'Ερμιόνη, Μωυσής',
+      '09-05': 'Ζαχαρίας, Ζάχος',
+      '09-08': 'Μαρία (Γενέσιο Θεοτόκου)',
+      '09-09': 'Ιωακείμ, Άννα',
+      '09-10': 'Ερατώ, Πουλχερία',
+      '09-11': 'Ευανθία, Θεοδώρα',
+      '09-13': 'Αριστείδης, Κορνήλιος',
+      '09-14': 'Σταύρος, Σταυρούλα',
+      '09-15': 'Νικήτας, Βησσαρίων',
+      '09-16': 'Ευφημία, Μελίνα',
+      '09-17': 'Σοφία, Πίστη, Ελπίδα, Αγάπη',
+      '09-18': 'Αριάδνη, Ευμένιος',
+      '09-20': 'Ευστάθιος, Στάθης, Ευσταθία',
+      '09-22': 'Φωκάς, Ζωή',
+      '09-23': 'Πολυξένη, Ξανθίππη',
+      '09-24': 'Θέκλα, Μυρτώ, Μυρτιδιώτισσα',
+      '09-25': 'Ευφροσύνη',
+      '09-26': 'Ιωάννης Θεολόγος',
+      '09-28': 'Χαρίτων',
+      '09-29': 'Κυριάκος',
+      '09-30': 'Στρατονίκη, Γρηγόριος',
+      '10-01': 'Ανανίας, Ρωμανός',
+      '10-02': 'Κυπριανός, Ιουστίνη',
+      '10-03': 'Διονύσιος, Διονύσης',
+      '10-04': 'Ιερόθεος',
+      '10-05': 'Χαριτίνη',
+      '10-06': 'Ερωτόκριτος',
+      '10-07': 'Σέργιος, Βάκχος, Πολυχρόνης',
+      '10-08': 'Πελαγία',
+      '10-12': 'Ανδρομάχη, Συμεών',
+      '10-15': 'Λουκιανός',
+      '10-18': 'Λουκάς',
+      '10-19': 'Κλεοπάτρα',
+      '10-20': 'Αρτέμης, Αρτέμιος, Άρτεμις, Γεράσιμος, Μάκης, Ματρώνα',
+      '10-21': 'Ούρσουλα, Σωκράτης',
+      '10-22': 'Αβέρκιος',
+      '10-23': 'Ιάκωβος',
+      '10-24': 'Σεβαστιανή',
+      '10-25': 'Χρυσάνθη, Χρύσα',
+      '10-26': 'Δημήτρης, Δημήτριος, Δήμητρα, Μίμης',
+      '10-27': 'Νέστορας',
+      '10-28': 'Αγία Σκέπη',
+      '10-29': 'Αναστασία Ρωμαία',
+      '10-30': 'Ζηνοβία, Κλεόπας',
+      '10-31': 'Αριστόβουλος, Στάχυς',
+      '11-01': 'Κοσμάς, Δαμιανός, Ανάργυρος',
+      '11-02': 'Ακίνδυνος',
+      '11-04': 'Ιωαννίκιος',
+      '11-06': 'Λεονάρδος',
+      '11-08': 'Μιχάλης, Μιχαήλ, Άγγελος, Αγγελική, Γαβριήλ, Ραφαήλ, Σταμάτης, Σταματία, Ταξιάρχης',
+      '11-09': 'Νεκτάριος, Νεκταρία',
+      '11-10': 'Ορέστης, Ηρωδίων',
+      '11-11': 'Μηνάς, Βίκτωρ, Βικτωρία',
+      '11-13': 'Ιωάννης Χρυσόστομος',
+      '11-14': 'Φίλιππος, Φιλιππία',
+      '11-16': 'Ματθαίος, Ιφιγένεια',
+      '11-18': 'Πλάτων',
+      '11-21': 'Μαρία, Δέσποινα, Παναγιώτα, Βιργινία',
+      '11-22': 'Φιλήμων, Κικιλία',
+      '11-24': 'Μερκούριος',
+      '11-25': 'Αικατερίνη, Κατερίνα, Κατιάνα',
+      '11-26': 'Στέλιος, Στυλιανός, Στέλλα, Νίκων',
+      '11-28': 'Ειρήναρχος',
+      '11-29': 'Φαίδρος, Φιλούμενος',
+      '11-30': 'Ανδρέας, Ανδριάνα',
+      '12-01': 'Θεόκλητος, Φιλάρετος',
+      '12-02': 'Μερόπη, Μυρόπη',
+      '12-04': 'Βαρβάρα, Σεραφείμ, Δαμασκηνός',
+      '12-05': 'Σάββας, Διογένης',
+      '12-06': 'Νικόλαος, Νίκος, Νικολέτα, Νίκη',
+      '12-07': 'Αμβρόσιος',
+      '12-09': 'Άννα',
+      '12-12': 'Σπύρος, Σπυρίδων, Σπυριδούλα',
+      '12-13': 'Ευστράτιος, Στράτος, Ευγένιος, Λουκία, Άρης',
+      '12-14': 'Θύρσος, Λεύκιος',
+      '12-15': 'Ελευθέριος, Λευτέρης, Ελευθερία, Σύλβια',
+      '12-16': 'Μόδεστος',
+      '12-17': 'Διονύσης, Διονύσιος, Δανιήλ',
+      '12-18': 'Σεβαστιανός, Σεβαστή',
+      '12-19': 'Αγλαΐα, Άρης',
+      '12-20': 'Ιγνάτιος',
+      '12-21': 'Ιουλιανή, Θεμιστοκλής, Θέμης',
+      '12-22': 'Αναστασία, Τασούλα',
+      '12-24': 'Ευγενία',
+      '12-25': 'Χρήστος, Χριστίνα, Χρύσα, Εμμανουήλ, Μανώλης, Μάνος',
+      '12-26': 'Εμμανουήλ, Μανώλης',
+      '12-27': 'Στέφανος, Στεφανία',
+      '12-30': 'Ανυσία, Φιλέταιρος',
+      '12-31': 'Μελάνη'
+    };
+
+    // --- 3. DYNAMIC YEAR DATA BUILDER (GR HOLIDAYS, NAMEDAYS, WORLD, DEALS) ---
+    function buildYearData(year) {
+      const orthEaster = getOrthodoxEaster(year);
+      const cathEaster = getCatholicEaster(year);
+
+      // A. Movable Greek Name Days
+      const movableNames = {};
+      const addMName = (d, txt) => {
+        const k = mmdd(d);
+        movableNames[k] = movableNames[k] ? (movableNames[k] + ', ' + txt) : txt;
+      };
+      addMName(addDays(orthEaster, -8), 'Λάζαρος, Λαζαρία');
+      addMName(addDays(orthEaster, -7), 'Βάιος, Βάια, Δάφνη');
+      addMName(orthEaster, 'Αναστάσης, Τάσος, Αναστασία, Λάμπρος, Λαμπρινή, Πασχάλης, Πασχαλία');
+      addMName(addDays(orthEaster, 5), 'Ζωή, Πηγή (Ζωοδόχος Πηγή)');
+      addMName(addDays(orthEaster, 7), 'Θωμάς, Θωμαή');
+      addMName(addDays(orthEaster, 56), 'Άγιοι Πάντες (όλα τα ονόματα χωρίς γιορτή)');
+
+      // Agios Georgios transfer rule (if Apr 23 <= Orthodox Easter -> moves to Easter Monday)
+      const apr23 = new Date(year, 3, 23);
+      const georgiosDate = apr23 <= orthEaster ? addDays(orthEaster, 1) : apr23;
+      addMName(georgiosDate, 'Γεώργιος, Γιώργος, Γεωργία, Γωγώ');
+
+      // B. Greek Holidays: Official (Υποχρεωτικές) vs Customary/Optional (Μη Επίσημες / Κατ' Έθιμον)
+      const grHolidays = [
+        { date: new Date(year, 0, 1),  name: 'Πρωτοχρονιά', type: 'official', desc: 'Υποχρεωτική Επίσημη Αργία' },
+        { date: new Date(year, 0, 6),  name: 'Θεοφάνια (Φώτα)', type: 'official', desc: 'Υποχρεωτική Επίσημη Αργία' },
+        { date: addDays(orthEaster, -48), name: 'Καθαρά Δευτέρα', type: 'customary', desc: 'Μη Επίσημη (Αργία Δημοσίου/Τραπεζών • Κατ\' έθιμον ιδιωτικού)' },
+        { date: new Date(year, 2, 25), name: 'Ευαγγελισμός & 25η Μαρτίου', type: 'official', desc: 'Εθνική Εορτή • Υποχρεωτική Αργία' },
+        { date: addDays(orthEaster, -2),  name: 'Μεγάλη Παρασκευή', type: 'customary', desc: 'Μη Επίσημη (Ειδικό ωράριο καταστημάτων • Αργία Δημοσίου)' },
+        { date: orthEaster,            name: 'Κυριακή του Πάσχα', type: 'official', desc: 'Υποχρεωτική Επίσημη Αργία' },
+        { date: addDays(orthEaster, 1),   name: 'Δευτέρα του Πάσχα', type: 'official', desc: 'Υποχρεωτική Επίσημη Αργία' },
+        { date: new Date(year, 4, 1),  name: 'Εργατική Πρωτομαγιά', type: 'official', desc: 'Υποχρεωτική Επίσημη Αργία' },
+        { date: addDays(orthEaster, 50),  name: 'Αγίου Πνεύματος', type: 'customary', desc: 'Μη Επίσημη (Αργία Δημοσίου/Τραπεζών • Προαιρετική ιδιωτικού)' },
+        { date: new Date(year, 7, 15), name: 'Κοίμηση της Θεοτόκου', type: 'official', desc: 'Υποχρεωτική Επίσημη Αργία' },
+        { date: new Date(year, 9, 26), name: 'Αγίου Δημητρίου (Θεσσαλονίκη)', type: 'customary', desc: 'Τοπική Αργία Θεσσαλονίκης' },
+        { date: new Date(year, 9, 28), name: 'Επέτειος του «Όχι» (28η Οκτ.)', type: 'official', desc: 'Εθνική Εορτή • Υποχρεωτική Αργία' },
+        { date: new Date(year, 10, 17), name: 'Επέτειος Πολυτεχνείου', type: 'customary', desc: 'Εκπαιδευτική Εορτή (Ανοιχτή αγορά)' },
+        { date: new Date(year, 11, 25), name: 'Χριστούγεννα', type: 'official', desc: 'Υποχρεωτική Επίσημη Αργία' },
+        { date: new Date(year, 11, 26), name: 'Σύναξη της Θεοτόκου (2η μέρα)', type: 'official', desc: 'Υποχρεωτική Επίσημη Αργία' }
+      ].sort((a, b) => a.date - b.date);
+
+      // C. World Commercial & Catholic Holidays (US, UK, EU/DE, Catholic, China Logistics)
+      const worldEvents = [
+        { date: new Date(year, 0, 1),  reg: 'EU', tag: '🇪🇺🇺🇸🇬🇧 Παγκόσμια', name: 'New Year\'s Day', note: 'Κλειστές τράπεζες, χρηματιστήρια & μεταφορές διεθνώς' },
+        { date: nthWeekday(year, 0, 1, 3), reg: 'US', tag: '🇺🇸 ΗΠΑ', name: 'Martin Luther King Jr. Day', note: 'US Bank & Market Holiday — Καθυστέρηση εμβασμάτων USD' },
+        { date: nthWeekday(year, 1, 1, 3), reg: 'US', tag: '🇺🇸 ΗΠΑ', name: 'Presidents\' Day', note: 'US Federal & Stock Market Holiday' },
+        { date: addDays(cathEaster, -2), reg: 'CATH', tag: '🇻🇦🇪🇺🇬🇧 Καθολική / EU / UK', name: 'Good Friday (Καθολική Μ. Παρασκευή)', note: 'Κλειστές τράπεζες, Amazon DE/UK & ευρωπαϊκά logistics' },
+        { date: cathEaster,            reg: 'CATH', tag: '🇻🇦 Καθολική Εκκλησία', name: 'Catholic Easter Sunday (Καθολικό Πάσχα)', note: 'Μεγαλύτερη εορτή Δυτικού Χριστιανισμού' },
+        { date: addDays(cathEaster, 1), reg: 'CATH', tag: '🇻🇦🇪🇺🇬🇧 Καθολική / EU / UK', name: 'Easter Monday (Δευτέρα Καθ. Πάσχα)', note: 'Επίσημη αργία σε Γερμανία, Ιταλία, Γαλλία, UK — Κλειστές αποθήκες' },
+        { date: new Date(year, 4, 1),  reg: 'EU', tag: '🇪🇺🇨🇳 Ευρώπη / Κίνα', name: 'Labour Day (Tag der Arbeit)', note: 'Κλειστή βιομηχανία & courier σε Γερμανία, Γαλλία, Ιταλία, Κίνα' },
+        { date: nthWeekday(year, 4, 1, 1), reg: 'UK', tag: '🇬🇧 Αγγλία (UK)', name: 'Early May Bank Holiday', note: 'Κλειστές τράπεζες & αποστολές UK' },
+        { date: addDays(cathEaster, 39), reg: 'CATH', tag: '🇻🇦🇪🇺 Καθολική / EU', name: 'Ascension Day (Ανάληψη)', note: 'Μεγάλη αργία σε Γερμανία, Γαλλία, Αυστρία, Σκανδιναβία (φορτηγά/logistics stop)' },
+        { date: nthWeekday(year, 4, 1, -1), reg: 'US', tag: '🇺🇸 ΗΠΑ', name: 'Memorial Day', note: 'US Federal Bank Holiday — Κλειστές αγορές ΗΠΑ' },
+        { date: nthWeekday(year, 4, 1, -1), reg: 'UK', tag: '🇬🇧 Αγγλία (UK)', name: 'Spring Bank Holiday', note: 'Κλειστές τράπεζες & εταιρείες UK' },
+        { date: addDays(cathEaster, 50), reg: 'CATH', tag: '🇻🇦🇪🇺 Καθολική / EU', name: 'Whit Monday (Καθ. Αγ. Πνεύματος)', note: 'Αργία σε Γερμανία (Pfingstmontag), Γαλλία, Βέλγιο, Ολλανδία' },
+        { date: addDays(cathEaster, 60), reg: 'CATH', tag: '🇻🇦🇪🇺 Καθολική / DE', name: 'Corpus Christi (Fronleichnam)', note: 'Αργία σε Βαυαρία/Νότια Γερμανία, Αυστρία, Πολωνία, Κροατία' },
+        { date: new Date(year, 5, 19), reg: 'US', tag: '🇺🇸 ΗΠΑ', name: 'Juneteenth National Day', note: 'US Federal Bank & Market Holiday' },
+        { date: new Date(year, 6, 4),  reg: 'US', tag: '🇺🇸 ΗΠΑ', name: 'Independence Day (4th of July)', note: 'Εθνική εορτή ΗΠΑ — Κλειστά πάντα' },
+        { date: new Date(year, 6, 14), reg: 'EU', tag: '🇫🇷 Γαλλία / EU', name: 'Bastille Day', note: 'Εθνική εορτή Γαλλίας — Περιορισμοί φορτηγών/logistics' },
+        { date: new Date(year, 7, 15), reg: 'CATH', tag: '🇻🇦🇪🇺 Καθολική / EU', name: 'Assumption Day (Ferragosto)', note: 'Αργία σε Ιταλία, Γαλλία, Ισπανία, Πολωνία — Στάση εργοστασίων Ιταλίας' },
+        { date: nthWeekday(year, 7, 1, -1), reg: 'UK', tag: '🇬🇧 Αγγλία (UK)', name: 'Summer Bank Holiday', note: 'Κλειστές τράπεζες & courier UK' },
+        { date: nthWeekday(year, 8, 1, 1), reg: 'US', tag: '🇺🇸 ΗΠΑ', name: 'Labor Day (USA)', note: 'US Bank & Market Holiday' },
+        { date: new Date(year, 9, 1),  reg: 'CN', tag: '🇨🇳 Κίνα (Supply Chain)', name: 'Golden Week (1–7 Οκτ.)', note: 'Κλείνουν εργοστάσια & αποθήκες Κίνας — +7 μέρες σε παραγγελίες' },
+        { date: new Date(year, 9, 3),  reg: 'EU', tag: '🇩🇪 Γερμανία / EU', name: 'German Unity Day', note: 'Εθνική αργία Γερμανίας — Κλειστά Amazon.de / DHL / εργοστάσια' },
+        { date: new Date(year, 10, 1), reg: 'CATH', tag: '🇻🇦🇪🇺 Καθολική / EU', name: 'All Saints\' Day (Αγίων Πάντων)', note: 'Αργία σε Ιταλία, Γαλλία, Ισπανία, Αυστρία, Πολωνία, Νότια Γερμανία' },
+        { date: nthWeekday(year, 10, 4, 4), reg: 'US', tag: '🇺🇸 ΗΠΑ', name: 'Thanksgiving Day', note: 'Εθνική εορτή ΗΠΑ — Την επόμενη μέρα είναι Black Friday!' },
+        { date: new Date(year, 11, 8), reg: 'CATH', tag: '🇻🇦🇪🇺 Καθολική / IT-ES', name: 'Immaculate Conception', note: 'Εθνική αργία σε Ιταλία, Ισπανία, Αυστρία, Πορτογαλία' },
+        { date: new Date(year, 11, 25), reg: 'CATH', tag: '🇻🇦🇪🇺🇺🇸🇬🇧 Παγκόσμια', name: 'Christmas Day', note: 'Παγκόσμια αργία — Κλειστά πάντα' },
+        { date: new Date(year, 11, 26), reg: 'UK', tag: '🇬🇧🇪🇺 UK / Γερμανία / EU', name: 'Boxing Day / St. Stephen\'s Day', note: 'Αργία σε UK, Γερμανία, Ιταλία, Πολωνία — Μεγάλες εκπτώσεις UK' }
+      ].sort((a, b) => a.date - b.date);
+
+      // D. Sales, Black Friday & Commercial Shopping Calendar
+      const thanksgiving = nthWeekday(year, 10, 4, 4);
+      const blackFriday = addDays(thanksgiving, 1);
+      const cyberMonday = addDays(blackFriday, 3);
+      const winterSalesStart = nthWeekday(year, 0, 1, 2); // 2nd Monday of Jan
+      const summerSalesStart = nthWeekday(year, 6, 1, 2); // 2nd Monday of Jul
+
+      const dealsEvents = [
+        { date: winterSalesStart, scope: 'GR', tag: '🇬🇷 Ελλάδα', name: 'Έναρξη Χειμερινών Εκπτώσεων', note: `Επίσημη περίοδος έως τέλος Φεβρουαρίου (${ddmm(winterSalesStart)} – 28/02)` },
+        { date: new Date(year, 1, 14), scope: 'GLOBAL', tag: '🌍 Εμπορικό', name: 'Αγίου Βαλεντίνου (Valentine\'s)', note: 'Προσφορές σε δώρα, τεχνολογία & αρώματα' },
+        { date: addDays(orthEaster, -14), scope: 'GR', tag: '🇬🇷 Ελλάδα', name: 'Εορταστικό Ωράριο Πάσχα', note: 'Πασχαλινές προσφορές & ανοιχτή Κυριακή των Βαΐων' },
+        { date: nthWeekday(year, 4, 0, 2), scope: 'GLOBAL', tag: '🌍 Εμπορικό', name: 'Γιορτή της Μητέρας', note: '2η Κυριακή Μαΐου — Εμπορικές προσφορές' },
+        { date: nthWeekday(year, 5, 0, 3), scope: 'GLOBAL', tag: '🌍 Εμπορικό', name: 'Γιορτή του Πατέρα', note: '3η Κυριακή Ιουνίου — Προσφορές σε gadgets/εργαλεία' },
+        { date: summerSalesStart, scope: 'GR', tag: '🇬🇷 Ελλάδα', name: 'Έναρξη Θερινών Εκπτώσεων', note: `Επίσημη περίοδος έως 31 Αυγούστου (${ddmm(summerSalesStart)} – 31/08)` },
+        { date: new Date(year, 6, 14), scope: 'GLOBAL', tag: '🌍 Amazon / Global', name: 'Amazon Prime Day (Καλοκαίρι)', note: 'Εκτιμώμενο παράθυρο μέσων Ιουλίου (Amazon.de / Global tech deals)' },
+        { date: new Date(year, 7, 25), scope: 'GR', tag: '🇬🇷🌍 Back to School', name: 'Back to School / Tech Sales', note: 'Προσφορές σε laptops, tablets, γραφική ύλη & sneakers (τέλη Αυγ–Σεπ)' },
+        { date: new Date(year, 9, 10), scope: 'GLOBAL', tag: '🌍 Amazon / Global', name: 'Prime Big Deal Days (Φθινόπωρο)', note: 'Εκτιμώμενο 2ήμερο εκπτώσεων Amazon.de μέσα Οκτωβρίου' },
+        { date: new Date(year, 10, 11), scope: 'GLOBAL', tag: '🌍 E-Commerce', name: 'Singles\' Day (11.11 Global Sale)', note: 'Τεράστιες εκπτώσεις σε Temu, AliExpress, κινέζικα & διεθνή e-shops' },
+        { date: addDays(blackFriday, -7), scope: 'GR', tag: '🇬🇷 Ελλάδα', name: 'Black Week (Προ-εκπτώσεις)', note: 'Οι ελληνικές αλυσίδες (Κωτσόβολος, Public, Skroutz) ανοίγουν νωρίτερα' },
+        { date: blackFriday, scope: 'GR', tag: '🇬🇷🌍 TOP EVENT', name: 'BLACK FRIDAY', note: 'Κορυφαία ημέρα εκπτώσεων σε Ελλάδα & παγκοσμίως (επομένη Thanksgiving)' },
+        { date: cyberMonday, scope: 'GLOBAL', tag: '🇬🇷🌍 Online Tech', name: 'CYBER MONDAY', note: 'Έξτρα εκπτώσεις σε ηλεκτρονικά καταστήματα, software & tech gear' },
+        { date: new Date(year, 11, 13), scope: 'GR', tag: '🇬🇷 Ελλάδα', name: 'Εορταστικό Ωράριο Χριστουγέννων', note: 'Ανοιχτές Κυριακές Δεκεμβρίου & Χριστουγεννιάτικες προσφορές' },
+        { date: new Date(year, 11, 26), scope: 'GLOBAL', tag: '🇬🇧🌍 UK / Global', name: 'Boxing Day Sales', note: 'Μεγάλο ξεπούλημα σε UK & ευρωπαϊκά online stores' }
+      ].sort((a, b) => a.date - b.date);
+
+      return { orthEaster, cathEaster, movableNames, grHolidays, worldEvents, dealsEvents };
+    }
+
+    // --- 4. APP STATE ---
+    const realToday = new Date();
+    let viewYear = realToday.getFullYear();
+    let viewMonth = realToday.getMonth();
+    let selDate = new Date(realToday.getFullYear(), realToday.getMonth(), realToday.getDate());
+    let yearCache = buildYearData(viewYear);
+    let worldFilter = 'ALL';
+    let dealsFilter = 'ALL';
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('panel-' + tab).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function changeYear(delta) {
+      viewYear += delta;
+      yearCache = buildYearData(viewYear);
+      selDate = new Date(viewYear, viewMonth, 1);
+      renderAll();
+    }
+
+    function changeMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; yearCache = buildYearData(viewYear); }
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; yearCache = buildYearData(viewYear); }
+      renderAll();
+    }
+
+    function goToday() {
+      viewYear = realToday.getFullYear();
+      viewMonth = realToday.getMonth();
+      selDate = new Date(realToday.getFullYear(), realToday.getMonth(), realToday.getDate());
+      yearCache = buildYearData(viewYear);
+      renderAll();
+      // Jump back to calendar tab
+      const calBtn = document.querySelector('.tab-btn');
+      switchTab('cal', calBtn);
+    }
+
+    function getNamesForDate(d) {
+      const k = mmdd(d);
+      const parts = [];
+      if (FIXED_NAMEDAYS[k]) parts.push(FIXED_NAMEDAYS[k]);
+      if (yearCache.movableNames[k]) parts.push(yearCache.movableNames[k]);
+      return parts.join(', ');
+    }
+
+    function getGrHolForDate(d) {
+      const k = mmdd(d);
+      return yearCache.grHolidays.find(h => mmdd(h.date) === k) || null;
+    }
+
+    function getWorldForDate(d) {
+      const k = mmdd(d);
+      return yearCache.worldEvents.filter(w => mmdd(w.date) === k);
+    }
+
+    function getDealsForDate(d) {
+      const k = mmdd(d);
+      return yearCache.dealsEvents.filter(w => mmdd(w.date) === k);
+    }
+
+    // --- 5. RENDER CALENDAR GRID & INSPECTOR ---
+    function renderCalendar() {
+      document.getElementById('yearLabel').textContent = viewYear;
+      document.getElementById('easterSub').textContent =
+        `ΟΡΘ. ΠΑΣΧΑ: ${ddmm(yearCache.orthEaster)} • ΚΑΘ.: ${ddmm(yearCache.cathEaster)}`;
+      document.getElementById('monthLabel').textContent = `${MONTHS_NOM[viewMonth]} ${viewYear}`;
+
+      const grid = document.getElementById('daysGrid');
+      const firstDay = new Date(viewYear, viewMonth, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < startOffset; i++) html += `<div class="day-cell empty"></div>`;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const d = new Date(viewYear, viewMonth, day);
+        const dow = d.getDay();
+        const hol = getGrHolForDate(d);
+        const hasNames = !!getNamesForDate(d);
+        const hasWorld = getWorldForDate(d).length > 0;
+
+        const isToday = d.getFullYear() === realToday.getFullYear() &&
+                        d.getMonth() === realToday.getMonth() &&
+                        d.getDate() === realToday.getDate();
+        const isSel = d.getFullYear() === selDate.getFullYear() &&
+                      d.getMonth() === selDate.getMonth() &&
+                      d.getDate() === selDate.getDate();
+
+        const cls = ['day-cell'];
+        if (dow === 0 || dow === 6) cls.push('wknd');
+        if (hol) cls.push(hol.type === 'official' ? 'hol-official' : 'hol-customary');
+        if (isToday) cls.push('is-today');
+        if (isSel) cls.push('selected');
+
+        let dots = '';
+        if (hol) dots += `<span class="px-dot ${hol.type === 'official' ? 'off' : 'cus'}"></span>`;
+        if (hasNames) dots += `<span class="px-dot nam"></span>`;
+        if (hasWorld) dots += `<span class="px-dot wld"></span>`;
+
+        html += `
+          <div class="${cls.join(' ')}" onclick="selectDay(${day})">
+            <span class="day-num">${day}</span>
+            <div class="dot-row">${dots}</div>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+      renderSelectedDay();
+    }
+
+    function selectDay(day) {
+      selDate = new Date(viewYear, viewMonth, day);
+      renderCalendar();
+    }
+
+    function renderSelectedDay() {
+      document.getElementById('selDateTitle').textContent = `${selDate.getDate()} ${MONTHS_GEN[selDate.getMonth()]} ${selDate.getFullYear()}`;
+      document.getElementById('selDowTag').textContent = DAYS_GR[selDate.getDay()].toUpperCase();
+
+      const badges = [];
+      const hol = getGrHolForDate(selDate);
+      if (hol) {
+        const is3 = (selDate.getDay() === 1 || selDate.getDay() === 5);
+        badges.push(`<span class="badge ${hol.type === 'official' ? 'off' : 'cus'}">${hol.type === 'official' ? '★ ΕΠΙΣΗΜΗ: ' : '◆ ΜΗ ΕΠΙΣΗΜΗ: '}${hol.name}</span>`);
+        if (is3) badges.push(`<span class="badge long3">★ 3ΗΜΕΡΟ</span>`);
+      }
+      getWorldForDate(selDate).forEach(w => {
+        badges.push(`<span class="badge wld">${w.tag}: ${w.name}</span>`);
+      });
+      getDealsForDate(selDate).forEach(dl => {
+        badges.push(`<span class="badge deal">🏷️ ${dl.name}</span>`);
+      });
+      document.getElementById('selBadges').innerHTML = badges.join('');
+
+      const names = getNamesForDate(selDate);
+      document.getElementById('selNamesBox').textContent = names || 'Δεν υπάρχει μεγάλη καταχωρημένη ονομαστική εορτή.';
+
+      loadOnThisDay(selDate.getDate(), selDate.getMonth());
+    }
+
+    // --- 6. LIVE "ON THIS DAY" VIA GREEK WIKIPEDIA API (origin=* -> ZERO CORS) ---
+    async function loadOnThisDay(day, month0) {
+      const box = document.getElementById('otdContainer');
+      const cacheKey = `pixelcal_otd_${month0 + 1}_${day}`;
+      const cached = localStorage.getItem(cacheKey);
+
+      if (cached) {
+        try {
+          renderOtdList(JSON.parse(cached));
+          return;
+        } catch {}
+      }
+
+      box.innerHTML = 'Φόρτωση ιστορικών γεγονότων...';
+      const pageTitle = `${day}_${MONTHS_GEN[month0]}`;
+
+      try {
+        const url = `https://el.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(pageTitle)}&prop=wikitext&format=json&origin=*`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const wiki = data?.parse?.wikitext?.['*'] || '';
+
+        const secMatch = wiki.match(/==\s*Γεγονότα\s*==([\s\S]*?)(?:\n==[^=]|$)/i);
+        const rawBlock = secMatch ? secMatch[1] : '';
+        const lines = rawBlock.split('\n').filter(l => l.trim().startsWith('*'));
+
+        const parsed = lines.map(l => {
+          let clean = l.replace(/^\*+\s*/, '')
+            .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
+            .replace(/<ref[^>]*\/>/gi, '')
+            .replace(/\{\{[^}]+\}\}/g, '')
+            .replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, '$1')
+            .replace(/\[\[([^\]]+)\]\]/g, '$1')
+            .replace(/'''?/g, '')
+            .trim();
+          const m = clean.match(/^(\d{1,4}(?:\s*π\.Χ\.)?)\s*[-–:]\s*(.+)$/);
+          return m ? { yr: m[1], txt: m[2] } : { yr: '•', txt: clean };
+        }).filter(x => x.txt.length > 15);
+
+        // Pick a balanced spread (mix of older and modern notable events, max 8)
+        const selected = parsed.length > 8
+          ? [...parsed.slice(0, 2), ...parsed.slice(Math.floor(parsed.length / 2), Math.floor(parsed.length / 2) + 2), ...parsed.slice(-4)]
+          : parsed;
+
+        if (selected.length > 0) {
+          localStorage.setItem(cacheKey, JSON.stringify(selected));
+          renderOtdList(selected);
+        } else {
+          box.textContent = 'Δεν βρέθηκαν καταχωρημένα γεγονότα.';
+        }
+      } catch {
+        box.textContent = 'Offline — Άνοιξε μία φορά με ίντερνετ για αποθήκευση της ημέρας.';
+      }
+    }
+
+    function renderOtdList(items) {
+      document.getElementById('otdContainer').innerHTML = items.map(it =>
+        `<div class="otd-item"><span class="otd-yr">${it.yr}</span>${it.txt}</div>`
+      ).join('');
+    }
+
+    // --- 7. TAB 2: GREEK HOLIDAYS (OFFICIAL VS CUSTOMARY) ---
+    function renderHolidaysTab() {
+      const todayMidnight = new Date(realToday.getFullYear(), realToday.getMonth(), realToday.getDate()).getTime();
+      let nextFound = null;
+
+      const html = yearCache.grHolidays.map(h => {
+        const t = h.date.getTime();
+        const isPast = t < todayMidnight;
+        const isNext = !isPast && !nextFound;
+        if (isNext) nextFound = h;
+        const is3Day = (h.date.getDay() === 1 || h.date.getDay() === 5);
+
+        return `
+          <div class="item-row ${h.type === 'official' ? 'off-row' : 'cus-row'} ${isPast ? 'past' : ''} ${isNext ? 'next-up' : ''}" onclick="jumpToDate(${h.date.getMonth()}, ${h.date.getDate()})">
+            <div class="row-info">
+              <div class="row-title">
+                ${h.name}
+                ${is3Day ? '<span class="badge long3" style="margin-left:5px;padding:3px 5px;">3ΗΜΕΡΟ</span>' : ''}
+              </div>
+              <div class="row-sub">${DAYS_GR[h.date.getDay()]} • ${h.desc}</div>
+            </div>
+            <div class="row-date">${ddmm(h.date)}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('holidaysList').innerHTML = html;
+
+      if (nextFound) {
+        const diffDays = Math.ceil((nextFound.date.getTime() - todayMidnight) / 86400000);
+        const daysTxt = diffDays === 0 ? 'ΣΗΜΕΡΑ!' : `ΣΕ ${diffDays} ΜΕΡΕΣ`;
+        document.getElementById('nextHolText').textContent = `${nextFound.name.toUpperCase()} (${ddmm(nextFound.date)}) • ${daysTxt}`;
+      } else {
+        document.getElementById('nextHolText').textContent = `ΟΛΟΚΛΗΡΩΘΗΚΕ ΤΟ ${viewYear} — ΠΑΤΑ ▶ ΓΙΑ ${viewYear + 1}`;
+      }
+    }
+
+    function jumpToDate(month0, day) {
+      viewMonth = month0;
+      selDate = new Date(viewYear, month0, day);
+      renderCalendar();
+      switchTab('cal', document.querySelector('.tab-btn'));
+    }
+
+    // --- 8. TAB 3: NAME DAYS SEARCH & MOVABLE STATS ---
+    function renderMovableStats() {
+      document.getElementById('statYearLbl').textContent = viewYear;
+      const e = yearCache.orthEaster;
+      const items = [
+        { k: 'ΤΣΙΚΝΟΠΕΜΠΤΗ', v: ddmm(addDays(e, -59)) },
+        { k: 'ΚΑΘ. ΔΕΥΤΕΡΑ', v: ddmm(addDays(e, -48)) },
+        { k: 'Μ. ΠΑΡΑΣΚΕΥΗ', v: ddmm(addDays(e, -2)) },
+        { k: 'ΟΡΘ. ΠΑΣΧΑ',   v: ddmm(e) },
+        { k: 'ΚΑΘ. ΠΑΣΧΑ',   v: ddmm(yearCache.cathEaster) },
+        { k: 'ΑΓ. ΠΝΕΥΜΑΤΟΣ', v: ddmm(addDays(e, 50)) }
+      ];
+      document.getElementById('movableStats').innerHTML = items.map(it =>
+        `<div class="stat-cell"><div class="stat-k">${it.k}</div><div class="stat-v">${it.v}</div></div>`
+      ).join('');
+    }
+
+    function runNameSearch() {
+      const q = normGr(document.getElementById('nameSearch').value.trim());
+      const box = document.getElementById('searchResults');
+      if (q.length < 2) {
+        box.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:4px 2px 10px 2px;">Γράψε τουλάχιστον 2 γράμματα για αναζήτηση στο εορτολόγιο του ${viewYear}.</div>`;
+        return;
+      }
+
+      const hits = [];
+      const allKeys = new Set([...Object.keys(FIXED_NAMEDAYS), ...Object.keys(yearCache.movableNames)]);
+      Array.from(allKeys).sort().forEach(k => {
+        const [mStr, dStr] = k.split('-');
+        const dt = new Date(viewYear, parseInt(mStr, 10) - 1, parseInt(dStr, 10));
+        const names = getNamesForDate(dt);
+        if (normGr(names).includes(q)) {
+          hits.push({ dt, names });
+        }
+      });
+
+      if (hits.length === 0) {
+        box.innerHTML = `<div class="item-row"><div class="row-sub">Δεν βρέθηκε όνομα. Δοκίμασε χωρίς τόνους ή πιο σύντομη ρίζα (π.χ. "γιωργ", "μπαμπ").</div></div>`;
+        return;
+      }
+
+      box.innerHTML = hits.map(h => `
+        <div class="item-row" onclick="jumpToDate(${h.dt.getMonth()}, ${h.dt.getDate()})">
+          <div class="row-info">
+            <div class="row-title" style="color:var(--cyan);">${h.names}</div>
+            <div class="row-sub">${DAYS_GR[h.dt.getDay()]} • ${h.dt.getDate()} ${MONTHS_GEN[h.dt.getMonth()]} ${viewYear}</div>
+          </div>
+          <div class="row-date">${ddmm(h.dt)}</div>
+        </div>
+      `).join('');
+    }
+
+    // --- 9. TAB 4: WORLD & CATHOLIC COMMERCIAL HOLIDAYS ---
+    function renderWorldTab() {
+      const filters = [
+        { id: 'ALL',  lbl: 'ΟΛΑ' },
+        { id: 'CATH', lbl: '🇻🇦 ΚΑΘΟΛΙΚΗ' },
+        { id: 'EU',   lbl: '🇪🇺 ΕΥΡΩΠΗ/DE' },
+        { id: 'US',   lbl: '🇺🇸 ΗΠΑ' },
+        { id: 'UK',   lbl: '🇬🇧 ΑΓΓΛΙΑ' },
+        { id: 'CN',   lbl: '🇨🇳 ΚΙΝΑ' }
+      ];
+      document.getElementById('worldChips').innerHTML = filters.map(f =>
+        `<div class="chip ${f.id === worldFilter ? 'active' : ''}" onclick="setWorldFilter('${f.id}')">${f.lbl}</div>`
+      ).join('');
+
+      const todayMidnight = new Date(realToday.getFullYear(), realToday.getMonth(), realToday.getDate()).getTime();
+      const filtered = worldFilter === 'ALL'
+        ? yearCache.worldEvents
+        : yearCache.worldEvents.filter(w => w.reg === worldFilter);
+
+      document.getElementById('worldList').innerHTML = filtered.map(w => {
+        const isPast = w.date.getTime() < todayMidnight;
+        return `
+          <div class="item-row wld-row ${isPast ? 'past' : ''}" onclick="jumpToDate(${w.date.getMonth()}, ${w.date.getDate()})">
+            <div class="row-info">
+              <div style="font-size:10.5px;color:var(--purple);font-weight:800;margin-bottom:2px;">${w.tag}</div>
+              <div class="row-title">${w.name}</div>
+              <div class="row-sub">${DAYS_GR[w.date.getDay()]} • ${w.note}</div>
+            </div>
+            <div class="row-date">${ddmm(w.date)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setWorldFilter(f) {
+      worldFilter = f;
+      renderWorldTab();
+    }
+
+    // --- 10. TAB 5: SALES, BLACK FRIDAY & COMMERCIAL DEALS ---
+    function renderDealsTab() {
+      const filters = [
+        { id: 'ALL',    lbl: 'ΟΛΑ ΤΑ DEALS' },
+        { id: 'GR',     lbl: '🇬🇷 ΕΛΛΑΔΑ' },
+        { id: 'GLOBAL', lbl: '🌍 ΠΑΓΚΟΣΜΙΑ' }
+      ];
+      document.getElementById('dealsChips').innerHTML = filters.map(f =>
+        `<div class="chip ${f.id === dealsFilter ? 'active' : ''}" onclick="setDealsFilter('${f.id}')">${f.lbl}</div>`
+      ).join('');
+
+      const todayMidnight = new Date(realToday.getFullYear(), realToday.getMonth(), realToday.getDate()).getTime();
+      const nextDeal = yearCache.dealsEvents.find(d => d.date.getTime() >= todayMidnight);
+
+      if (nextDeal) {
+        const diff = Math.ceil((nextDeal.date.getTime() - todayMidnight) / 86400000);
+        document.getElementById('nextDealText').textContent =
+          `${nextDeal.name.toUpperCase()} (${ddmm(nextDeal.date)}) • ${diff === 0 ? 'ΣΗΜΕΡΑ!' : 'ΣΕ ' + diff + ' ΜΕΡΕΣ'}`;
+      } else {
+        document.getElementById('nextDealText').textContent = `ΠΑΤΑ ▶ ΓΙΑ ΤΑ DEALS ΤΟΥ ${viewYear + 1}`;
+      }
+
+      const filtered = dealsFilter === 'ALL'
+        ? yearCache.dealsEvents
+        : yearCache.dealsEvents.filter(d => d.scope === dealsFilter);
+
+      document.getElementById('dealsList').innerHTML = filtered.map(d => {
+        const isPast = d.date.getTime() < todayMidnight;
+        const isNext = nextDeal && d === nextDeal;
+        return `
+          <div class="item-row deal-row ${isPast ? 'past' : ''} ${isNext ? 'next-up' : ''}" onclick="jumpToDate(${d.date.getMonth()}, ${d.date.getDate()})">
+            <div class="row-info">
+              <div style="font-size:10.5px;color:var(--gold);font-weight:800;margin-bottom:2px;">${d.tag}</div>
+              <div class="row-title">${d.name}</div>
+              <div class="row-sub">${DAYS_GR[d.date.getDay()]} • ${d.note}</div>
+            </div>
+            <div class="row-date">${ddmm(d.date)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setDealsFilter(f) {
+      dealsFilter = f;
+      renderDealsTab();
+    }
+
+    function renderAll() {
+      renderCalendar();
+      renderHolidaysTab();
+      renderMovableStats();
+      runNameSearch();
+      renderWorldTab();
+      renderDealsTab();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
