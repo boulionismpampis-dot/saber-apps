@@ -1,0 +1,38 @@
+{
+  "updated_at": "2026-12-20T18:40:00+02:00",
+  "next_match": {
+    "sport": "football",
+    "competition": "Super League",
+    "home": "Άρης",
+    "away": "Επόμενος Αγώνας",
+    "date_iso": "2026-12-22T19:00:00+02:00",
+    "tv": "NovaSports Prime",
+    "note": "Άλλαξε ημερομηνία/αντίπαλο στο sports/data.json όποτε θες"
+  },
+  "football": {
+    "results": [
+      { "date": "12/12", "comp": "Super League", "home": "Ηρακλής", "away": "Άρης", "score": "1-2", "res": "W" }
+    ],
+    "upcoming": [
+      { "date": "Επόμενη αγωνιστική", "time": "--:--", "comp": "Super League", "match": "Δες το πλήρες πρόγραμμα", "tv": "NovaSports", "url": "https://www.slgr.gr/" }
+    ],
+    "links": [
+      { "label": "Βαθμολογία Super League", "sub": "Επίσημο site (slgr.gr)", "url": "https://www.slgr.gr/" },
+      { "label": "Άρης Ποδόσφαιρο (Gazzetta)", "sub": "Νέα, πρόγραμμα & αποτελέσματα", "url": "https://www.gazzetta.gr/football/superleague/omada/aris" },
+      { "label": "Άρης Ποδόσφαιρο (Sport24)", "sub": "Ζωντανή ροή & βαθμολογία", "url": "https://www.sport24.gr/aris/" }
+    ]
+  },
+  "basketball": {
+    "results": [],
+    "upcoming": [
+      { "date": "Επόμενη αγωνιστική", "time": "--:--", "comp": "GBL", "match": "Δες το πρόγραμμα GBL", "tv": "ΕΡΤ3", "url": "https://www.esake.gr/" },
+      { "date": "Επόμενη αγωνιστική", "time": "--:--", "comp": "EuroCup", "match": "Δες το πρόγραμμα EuroCup", "tv": "NovaSports", "url": "https://www.euroleaguebasketball.net/eurocup/" }
+    ],
+    "links": [
+      { "label": "Βαθμολογία GBL (ΕΣΑΚΕ)", "sub": "Άμεσο redirect στον πίνακα", "url": "https://www.esake.gr/" },
+      { "label": "EuroCup Standings", "sub": "Επίσημη βαθμολογία & πρόγραμμα", "url": "https://www.euroleaguebasketball.net/eurocup/standings/" },
+      { "label": "EuroLeague Standings", "sub": "Επίσημη βαθμολογία & πρόγραμμα", "url": "https://www.euroleaguebasketball.net/euroleague/standings/" }
+    ]
+  },
+  "news": []
+}
