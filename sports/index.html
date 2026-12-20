@@ -329,12 +329,30 @@ cat << 'EOF' > sports/index.html
   }
   .nav-btn .ico { font-size: 17px; }
   .nav-btn.active { color: var(--yellow); }
+
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .refresh-btn {
+    background: rgba(168,85,247,0.18);
+    border: 1.5px solid var(--purple);
+    color: var(--yellow);
+    font-size: 13px;
+    font-weight: 900;
+    padding: 4px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .refresh-btn:active { transform: scale(0.92); border-color: var(--yellow); }
+  .refresh-btn.mini { font-size: 11px; padding: 3px 7px; }
+  .refresh-btn.spinning { opacity: 0.7; pointer-events: none; animation: spin 0.75s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
   <header>
     <div class="logo mono">■ ARIS<span>PORTAL</span> v2</div>
-    <div class="status-pill mono" id="statusBadge">SYNCING...</div>
+    <div class="header-right"><div class="status-pill mono" id="statusBadge">SYNCING...</div><button class="refresh-btn mono" onclick="forceRefresh(this)" title="Ανανέωση API">↻</button></div>
   </header>
 
   <main>
@@ -365,7 +383,7 @@ cat << 'EOF' > sports/index.html
       </div>
 
       <div class="card">
-        <div class="card-title mono"><span>ΤΕΛΕΥΤΑΙΑ ΑΠΟΤΕΛΕΣΜΑΤΑ (LIVE)</span><span class="tag">ΑΡΗΣ</span></div>
+        <div class="card-title mono"><span>ΤΕΛΕΥΤΑΙΑ ΑΠΟΤΕΛΕΣΜΑΤΑ (LIVE)</span><button class="refresh-btn mini mono" onclick="forceRefresh(this)">↻ Refresh</button></div>
         <div id="homeResults"><div class="empty">Φόρτωση από ESPN API...</div></div>
       </div>
 
@@ -378,7 +396,7 @@ cat << 'EOF' > sports/index.html
     <!-- TAB 2: FOOTBALL -->
     <section class="view" id="view-football">
       <div class="card">
-        <div class="card-title mono"><span>ΠΡΟΗΓΟΥΜΕΝΑ ΑΠΟΤΕΛΕΣΜΑΤΑ</span><span class="tag">LIVE API</span></div>
+        <div class="card-title mono"><span>ΠΡΟΗΓΟΥΜΕΝΑ ΑΠΟΤΕΛΕΣΜΑΤΑ</span><button class="refresh-btn mini mono" onclick="forceRefresh(this)">↻ Refresh</button></div>
         <div id="fbResults"><div class="empty">Φόρτωση...</div></div>
       </div>
       <div class="card">
@@ -398,7 +416,15 @@ cat << 'EOF' > sports/index.html
     <!-- TAB 3: BASKETBALL -->
     <section class="view" id="view-basketball">
       <div class="card">
-        <div class="card-title mono"><span>ΠΡΟΓΡΑΜΜΑ & ΑΠΟΤΕΛΕΣΜΑΤΑ</span><span class="tag">ΜΠΑΣΚΕΤ</span></div>
+        <div class="card-title mono"><span>ΠΡΟΗΓΟΥΜΕΝΑ ΑΠΟΤΕΛΕΣΜΑΤΑ</span><button class="refresh-btn mini mono" onclick="forceRefresh(this, 'data')">↻ Refresh</button></div>
+        <div id="bbResults"><div class="empty">Φόρτωση αποτελεσμάτων...</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title mono"><span>ΕΠΟΜΕΝΟΙ ΑΓΩΝΕΣ (GBL & EUROCUP)</span><button class="refresh-btn mini mono" onclick="forceRefresh(this, 'data')">↻ Refresh</button></div>
+        <div id="bbUpcoming"><div class="empty">Φόρτωση προγράμματος...</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title mono"><span>ΒΑΘΜΟΛΟΓΙΑ GBL (ΕΣΑΚΕ)</span><button class="refresh-btn mini mono" onclick="forceRefresh(this, 'data')">↻ Refresh</button></div>
         <div class="table-wrap" id="bbTable"><div class="empty">Φόρτωση βαθμολογίας GBL...</div></div>
         <div class="backup-strip">
           <a class="bk-link" href="https://www.esake.gr/el/action/EsakeRanking" target="_blank" rel="noopener">🏀 Βαθμολογία GBL ↗</a>
@@ -422,7 +448,7 @@ cat << 'EOF' > sports/index.html
     <!-- TAB 4: EUROPE & WORLD -->
     <section class="view" id="view-world">
       <div class="card">
-        <div class="card-title mono"><span>LIVE ΒΑΘΜΟΛΟΓΙΕΣ & ΑΓΩΝΕΣ</span><span class="tag">IN-APP ESPN</span></div>
+        <div class="card-title mono"><span>LIVE ΒΑΘΜΟΛΟΓΙΕΣ & ΑΓΩΝΕΣ</span><button class="refresh-btn mini mono" onclick="forceRefresh(this)">↻ Refresh</button></div>
         <div class="chips" id="leagueChips"></div>
         <div class="card-title mono" style="margin-top:4px;"><span id="worldTitle">Super League</span><span class="tag">ΑΓΩΝΕΣ</span></div>
         <div id="worldScores"><div class="empty">Φόρτωση...</div></div>
@@ -444,7 +470,7 @@ cat << 'EOF' > sports/index.html
 
     <!-- TAB 5: NEWS -->
     <section class="view" id="view-news">
-      <div class="chips" id="newsChips"></div>
+      <div class="card-title mono"><span>ΕΙΔΗΣΕΙΣ ΑΡΗ</span><button class="refresh-btn mini mono" onclick="forceRefresh(this, 'news')">↻ Refresh</button></div><div class="chips" id="newsChips"></div>
       <div id="newsList"><div class="empty">Φόρτωση ειδήσεων...</div></div>
       <div class="backup-strip">
         <a class="bk-link" href="https://www.pressaris.gr/" target="_blank" rel="noopener">Pressaris ↗</a>
@@ -473,7 +499,7 @@ const LEAGUES = [
 ];
 
 let FALLBACK_DATA = null;
-let ACTIVE_LEAGUE = 'slgr';
+let ACTIVE_LEAGUE = 'soccer/gre.1';
 let ALL_NEWS = [];
 let NEWS_FILTER = 'ALL';
 let CD_TIMER = null;
@@ -754,6 +780,81 @@ async function loadNews() {
     renderNews();
   } catch (e) {
     document.getElementById('newsList').innerHTML = '<div class="empty">Το RSS proxy δεν απάντησε — χρησιμοποίησε τα direct links παρακάτω.</div>';
+  }
+}
+
+
+function renderBasketballData() {
+  const bb = FALLBACK_DATA?.basketball || {};
+
+  const bbResEl = document.getElementById('bbResults');
+  if (bbResEl) {
+    bbResEl.innerHTML = (bb.results || []).length
+      ? bb.results.map(r => `
+          <div class="item-row">
+            <div>
+              <div class="item-main">${r.home} ${r.score} ${r.away}</div>
+              <div class="item-sub">${r.date} · ${r.comp}</div>
+            </div>
+            <div class="res-badge res-${r.res || 'D'}">${r.res || '-'}</div>
+          </div>`).join('')
+      : '<div class="empty">Δεν υπάρχουν καταχωρημένα αποτελέσματα.</div>';
+  }
+
+  const bbUpEl = document.getElementById('bbUpcoming');
+  if (bbUpEl) {
+    bbUpEl.innerHTML = (bb.upcoming || []).length
+      ? bb.upcoming.map(u => `
+          <div class="item-row">
+            <div>
+              <div class="item-main">${u.match}</div>
+              <div class="item-sub">${u.date} · ${u.time} · ${u.comp}${u.venue ? ' · ' + u.venue : ''}</div>
+            </div>
+            <div class="pill mono" style="font-size:10px;">NEXT</div>
+          </div>`).join('')
+      : '<div class="empty">Δεν υπάρχουν προσεχείς αγώνες.</div>';
+  }
+
+  const bbTblEl = document.getElementById('bbTable');
+  if (bbTblEl && bb.standings?.length) {
+    const bbRows = bb.standings.map(r => {
+      const cls = isAris(r.team) ? ' class="aris-row"' : '';
+      return `<tr${cls}><td class="num mono">${r.rank}</td><td>${r.team}</td><td class="num mono">${r.gp}</td><td class="num mono">${r.wl}</td><td class="num mono">${r.pd}</td><td class="num mono"><b>${r.pts}</b></td></tr>`;
+    }).join('');
+    bbTblEl.innerHTML = `<table><thead><tr><th class="num">#</th><th>ΟΜΑΔΑ</th><th class="num">ΑΓ</th><th class="num">Ν-Η</th><th class="num">ΔΠ</th><th class="num">Β</th></tr></thead><tbody>${bbRows}</tbody></table>`;
+  }
+}
+
+async function forceRefresh(btn, scope = 'all') {
+  const btns = document.querySelectorAll('.refresh-btn');
+  btns.forEach(b => b.classList.add('spinning'));
+  const badge = document.getElementById('statusBadge');
+  if (badge) badge.textContent = 'REFRESHING...';
+
+  try {
+    if (scope === 'all' || scope === 'data') {
+      FALLBACK_DATA = await fetchJson('./data.json?t=' + Date.now());
+      if (FALLBACK_DATA?.next_match) startCountdown(FALLBACK_DATA.next_match);
+    renderBasketballData();
+      renderBasketballData();
+    }
+    const jobs = [];
+    if (scope === 'all') {
+      jobs.push(loadArisFootball());
+      jobs.push(loadWorldLeague(ACTIVE_LEAGUE || 'soccer/gre.1'));
+      jobs.push(loadNews());
+    } else if (scope === 'news') {
+      jobs.push(loadNews());
+    }
+    await Promise.allSettled(jobs);
+    if (badge) {
+      const now = new Date().toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' });
+      badge.textContent = 'OK ' + now;
+    }
+  } catch (e) {
+    if (badge) badge.textContent = 'RETRY';
+  } finally {
+    setTimeout(() => btns.forEach(b => b.classList.remove('spinning')), 350);
   }
 }
 
