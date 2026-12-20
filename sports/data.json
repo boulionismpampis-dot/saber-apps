@@ -11,24 +11,176 @@
   },
   "football": {
     "results": [
-      { "date": "12/12", "comp": "Super League", "home": "Ηρακλής", "away": "Άρης", "score": "1-2", "res": "W" }
+      {
+        "date": "12/12",
+        "comp": "Super League",
+        "home": "Ηρακλής",
+        "away": "Άρης",
+        "score": "1-2",
+        "res": "W"
+      }
     ],
     "upcoming": [
-      { "date": "20/12", "time": "19:30", "comp": "Super League", "match": "Άρης - ΑΕΚ", "tv": "Novasports 1", "url": "https://www.slgr.gr/" }
+      {
+        "date": "20/12",
+        "time": "19:30",
+        "comp": "Super League",
+        "match": "Άρης - ΑΕΚ",
+        "tv": "Novasports 1",
+        "url": "https://www.slgr.gr/"
+      }
     ],
     "links": [
-      { "label": "Βαθμολογία Super League", "sub": "Επίσημο site (slgr.gr)", "url": "https://www.slgr.gr/" },
-      { "label": "Άρης Ποδόσφαιρο (Gazzetta)", "sub": "Νέα, πρόγραμμα & αποτελέσματα", "url": "https://www.gazzetta.gr/football/superleague/omada/aris" },
-      { "label": "Άρης Ποδόσφαιρο (Sport24)", "sub": "Ζωντανή ροή & βαθμολογία", "url": "https://www.sport24.gr/aris/" }
+      {
+        "label": "Βαθμολογία Super League",
+        "sub": "Επίσημο site (slgr.gr)",
+        "url": "https://www.slgr.gr/"
+      },
+      {
+        "label": "Άρης Ποδόσφαιρο (Gazzetta)",
+        "sub": "Νέα, πρόγραμμα & αποτελέσματα",
+        "url": "https://www.gazzetta.gr/football/superleague/omada/aris"
+      },
+      {
+        "label": "Άρης Ποδόσφαιρο (Sport24)",
+        "sub": "Ζωντανή ροή & βαθμολογία",
+        "url": "https://www.sport24.gr/aris/"
+      }
     ]
   },
   "basketball": {
     "results": [],
     "upcoming": [],
     "links": [
-      { "label": "Βαθμολογία GBL (ΕΣΑΚΕ)", "sub": "Backup redirect στον πίνακα", "url": "https://www.esake.gr/" },
-      { "label": "EuroCup Standings", "sub": "Επίσημη βαθμολογία & πρόγραμμα", "url": "https://www.euroleaguebasketball.net/eurocup/standings/" },
-      { "label": "EuroLeague Standings", "sub": "Επίσημη βαθμολογία & πρόγραμμα", "url": "https://www.euroleaguebasketball.net/euroleague/standings/" }
+      {
+        "label": "Βαθμολογία GBL (ΕΣΑΚΕ)",
+        "sub": "Backup redirect στον πίνακα",
+        "url": "https://www.esake.gr/"
+      },
+      {
+        "label": "EuroCup Standings",
+        "sub": "Επίσημη βαθμολογία & πρόγραμμα",
+        "url": "https://www.euroleaguebasketball.net/eurocup/standings/"
+      },
+      {
+        "label": "EuroLeague Standings",
+        "sub": "Επίσημη βαθμολογία & πρόγραμμα",
+        "url": "https://www.euroleaguebasketball.net/euroleague/standings/"
+      }
+    ],
+    "standings": [
+      {
+        "rank": 1,
+        "team": "ΠΑΟΚ",
+        "gp": 11,
+        "wl": "9-2",
+        "pd": "+97",
+        "pts": 20
+      },
+      {
+        "rank": 2,
+        "team": "ΠΑΝΑΘΗΝΑΪΚΟΣ AKTOR",
+        "gp": 10,
+        "wl": "9-1",
+        "pd": "+129",
+        "pts": 19
+      },
+      {
+        "rank": 3,
+        "team": "ΑΡΗΣ",
+        "gp": 11,
+        "wl": "8-3",
+        "pd": "+120",
+        "pts": 19
+      },
+      {
+        "rank": 4,
+        "team": "ΠΕΡΙΣΤΕΡΙ Betsson",
+        "gp": 11,
+        "wl": "8-3",
+        "pd": "+3",
+        "pts": 19
+      },
+      {
+        "rank": 5,
+        "team": "ΚΟΛΟΣΣΟΣ H HOTELS",
+        "gp": 11,
+        "wl": "7-4",
+        "pd": "+35",
+        "pts": 18
+      },
+      {
+        "rank": 6,
+        "team": "ΟΛΥΜΠΙΑΚΟΣ",
+        "gp": 10,
+        "wl": "9-1",
+        "pd": "+126",
+        "pts": 17
+      },
+      {
+        "rank": 7,
+        "team": "ΚΑΡΔΙΤΣΑ ΙΑΠΩΝΙΚΗ",
+        "gp": 11,
+        "wl": "5-6",
+        "pd": "0",
+        "pts": 16
+      },
+      {
+        "rank": 8,
+        "team": "ΗΡΑΚΛΗΣ",
+        "gp": 11,
+        "wl": "4-7",
+        "pd": "+22",
+        "pts": 15
+      },
+      {
+        "rank": 9,
+        "team": "ΜΥΚΟΝΟΣ Betsson BC",
+        "gp": 11,
+        "wl": "4-7",
+        "pd": "-65",
+        "pts": 15
+      },
+      {
+        "rank": 10,
+        "team": "ΜΑΡΟΥΣΙ",
+        "gp": 11,
+        "wl": "3-8",
+        "pd": "-47",
+        "pts": 14
+      },
+      {
+        "rank": 11,
+        "team": "VIKOS ΦALCONS",
+        "gp": 11,
+        "wl": "2-9",
+        "pd": "-118",
+        "pts": 13
+      },
+      {
+        "rank": 12,
+        "team": "ΔΟΞΑ ΛΕΥΚΑΔΑΣ",
+        "gp": 10,
+        "wl": "3-7",
+        "pd": "-44",
+        "pts": 13
+      },
+      {
+        "rank": 13,
+        "team": "ΑΕΚ",
+        "gp": 10,
+        "wl": "3-7",
+        "pd": "-35",
+        "pts": 13
+      },
+      {
+        "rank": 14,
+        "team": "ΠΡΟΜΗΘΕΑΣ ΠΑΤΡΑΣ",
+        "gp": 11,
+        "wl": "1-10",
+        "pd": "-223",
+        "pts": 12
+      }
     ]
   },
   "news": []

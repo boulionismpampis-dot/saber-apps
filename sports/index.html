@@ -399,9 +399,9 @@ cat << 'EOF' > sports/index.html
     <section class="view" id="view-basketball">
       <div class="card">
         <div class="card-title mono"><span>ΠΡΟΓΡΑΜΜΑ & ΑΠΟΤΕΛΕΣΜΑΤΑ</span><span class="tag">ΜΠΑΣΚΕΤ</span></div>
-        <div id="bbStatus"><div class="empty">Η GBL/ΕΣΑΚΕ δεν δίνει ανοιχτό API — δες τα live data από τα backup links παρακάτω.</div></div>
+        <div class="table-wrap" id="bbTable"><div class="empty">Φόρτωση βαθμολογίας GBL...</div></div>
         <div class="backup-strip">
-          <a class="bk-link" href="https://www.esake.gr/el/action/EsakeRankings" target="_blank" rel="noopener">🏀 Βαθμολογία GBL ↗</a>
+          <a class="bk-link" href="https://www.esake.gr/el/action/EsakeRanking" target="_blank" rel="noopener">🏀 Βαθμολογία GBL ↗</a>
           <a class="bk-link" href="https://www.esake.gr/el/action/EsaketeamView?idteam=00000005&mode=3" target="_blank" rel="noopener">Άρης ΕΣΑΚΕ ↗</a>
           <a class="bk-link" href="https://www.euroleaguebasketball.net/en/eurocup/standings/" target="_blank" rel="noopener">EuroCup Standings ↗</a>
           <a class="bk-link" href="https://www.euroleaguebasketball.net/en/eurocup/teams/aris-midea-thessaloniki/games/ari/" target="_blank" rel="noopener">Άρης EuroCup ↗</a>
@@ -435,7 +435,7 @@ cat << 'EOF' > sports/index.html
         <div class="card-title mono"><span>ΑΛΛΕΣ ΔΙΟΡΓΑΝΩΣΕΙΣ (DIRECT)</span></div>
         <div class="grid2">
           <a class="mini-link" href="https://www.flashscore.gr/football/greece/super-league-2/standings/" target="_blank" rel="noopener"><strong>SL2 (Β' Εθνική)</strong><span>Βόρειος & Νότιος</span></a>
-          <a class="mini-link" href="https://www.esake.gr/el/action/EsakeRankings" target="_blank" rel="noopener"><strong>GBL (Α1)</strong><span>ΕΣΑΚΕ Standings</span></a>
+          <a class="mini-link" href="https://www.esake.gr/el/action/EsakeRanking" target="_blank" rel="noopener"><strong>GBL (Α1)</strong><span>ΕΣΑΚΕ Standings</span></a>
           <a class="mini-link" href="https://www.euroleaguebasketball.net/en/euroleague/standings/" target="_blank" rel="noopener"><strong>EuroLeague</strong><span>Ευρώπη Μπάσκετ</span></a>
           <a class="mini-link" href="https://www.euroleaguebasketball.net/en/eurocup/standings/" target="_blank" rel="noopener"><strong>EuroCup</strong><span>Όμιλοι Άρη</span></a>
         </div>
@@ -761,6 +761,14 @@ async function init() {
   try {
     FALLBACK_DATA = await fetchJson('./data.json?t=' + Date.now());
     if (FALLBACK_DATA?.next_match) startCountdown(FALLBACK_DATA.next_match);
+    if (FALLBACK_DATA?.basketball?.standings?.length) {
+      const bbRows = FALLBACK_DATA.basketball.standings.map(r => {
+        const cls = isAris(r.team) ? ' class="aris-row"' : '';
+        return `<tr${cls}><td class="num mono">${r.rank}</td><td>${r.team}</td><td class="num mono">${r.gp}</td><td class="num mono">${r.wl}</td><td class="num mono">${r.pd}</td><td class="num mono"><b>${r.pts}</b></td></tr>`;
+      }).join('');
+      const bbEl = document.getElementById('bbTable');
+      if (bbEl) bbEl.innerHTML = `<table><thead><tr><th class="num">#</th><th>ΟΜΑΔΑ</th><th class="num">ΑΓ</th><th class="num">Ν-Η</th><th class="num">ΔΠ</th><th class="num">Β</th></tr></thead><tbody>${bbRows}</tbody></table>`;
+    }
   } catch (e) {}
 
   await Promise.allSettled([
