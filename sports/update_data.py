@@ -13,6 +13,11 @@ FEEDS = [
     {"name": "AllAboutAris", "url": "https://www.allaboutaris.gr/feed/", "filter_aris": False},
     {"name": "Sport24", "url": "https://www.sport24.gr/rss", "filter_aris": True},
     {"name": "Gazzetta", "url": "https://www.gazzetta.gr/rss", "filter_aris": True},
+    {"name": "Metrosport", "url": "https://www.metrosport.gr/rss", "filter_aris": True},
+    {"name": "SDNA", "url": "https://www.sdna.gr/rss", "filter_aris": True},
+    {"name": "Contra", "url": "https://www.contra.gr/rss", "filter_aris": True},
+    {"name": "NovaSports", "url": "https://www.novasports.gr/feed/", "filter_aris": True},
+    {"name": "ERT Sports", "url": "https://www.ertsports.gr/feed/", "filter_aris": True},
 ]
 
 ARIS_KEYWORDS = ("αρης", "άρης", "αρη ", "άρη ", "aris", "αρεια", "βικελίδης", "βικελιδης", "αλεξάνδρειο", "αλεξανδρειο", "καε αρης", "παε αρης")

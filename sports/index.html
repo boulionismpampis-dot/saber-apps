@@ -347,6 +347,38 @@ cat << 'EOF' > sports/index.html
   .refresh-btn.mini { font-size: 11px; padding: 3px 7px; }
   .refresh-btn.spinning { opacity: 0.7; pointer-events: none; animation: spin 0.75s linear infinite; }
   @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .radio-card {
+    background: linear-gradient(135deg, rgba(255,230,0,0.14) 0%, rgba(168,85,247,0.16) 100%);
+    border: 1.5px solid var(--yellow);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .radio-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .radio-name { font-size: 13px; font-weight: 900; color: var(--yellow); }
+  .radio-sub { font-size: 10px; color: var(--mauve); }
+  .radio-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .r-btn {
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 7px;
+    color: #090611;
+    background: var(--yellow);
+    border: 1px solid var(--yellow);
+  }
+  .r-btn.alt {
+    color: var(--white);
+    background: var(--card-hi);
+    border: 1px solid var(--purple);
+  }
 </style>
 </head>
 <body>
@@ -382,6 +414,21 @@ cat << 'EOF' > sports/index.html
         </div>
       </div>
 
+      <div class="radio-card">
+        <div class="radio-head">
+          <div>
+            <div class="radio-name mono">📻 YELLOW RADIO 101.7 FM</div>
+            <div class="radio-sub">Θεσσαλονίκη · Εκπομπές & Περιγραφές Άρη</div>
+          </div>
+          <span class="pill tv mono" style="font-size:10px;">LIVE</span>
+        </div>
+        <div class="radio-btns">
+          <a class="r-btn" href="https://yellowradio.gr/radio/" target="_blank" rel="noopener">▶ Player</a>
+          <a class="r-btn alt" href="https://www.youtube.com/@YellowRadioFM/streams" target="_blank" rel="noopener">YouTube Live</a>
+          <a class="r-btn alt" href="https://live24.gr/radio/generic.jsp?sid=2102" target="_blank" rel="noopener">Live24</a>
+          <a class="r-btn alt" href="https://www.e-radio.gr/Yellow-Radio-1017-Thessaloniki-i279/live" target="_blank" rel="noopener">E-Radio</a>
+        </div>
+      </div>
       <div class="card">
         <div class="card-title mono"><span>ΤΕΛΕΥΤΑΙΑ ΑΠΟΤΕΛΕΣΜΑΤΑ (LIVE)</span><button class="refresh-btn mini mono" onclick="forceRefresh(this)">↻ Refresh</button></div>
         <div id="homeResults"><div class="empty">Φόρτωση από ESPN API...</div></div>
@@ -478,6 +525,11 @@ cat << 'EOF' > sports/index.html
         <a class="bk-link" href="https://www.metrosport.gr/aris" target="_blank" rel="noopener">Metrosport ↗</a>
         <a class="bk-link" href="https://www.gazzetta.gr/teams/aris" target="_blank" rel="noopener">Gazzetta ↗</a>
         <a class="bk-link" href="https://www.sport24.gr/aris/" target="_blank" rel="noopener">Sport24 ↗</a>
+        <a class="bk-link" href="https://www.sdna.gr/omades/aris" target="_blank" rel="noopener">SDNA ↗</a>
+        <a class="bk-link" href="https://www.contra.gr/aris/" target="_blank" rel="noopener">Contra ↗</a>
+        <a class="bk-link" href="https://www.novasports.gr/sport/podosfairo/event/super-league-1/" target="_blank" rel="noopener">NovaSports ↗</a>
+        <a class="bk-link" href="https://www.ertsports.gr/" target="_blank" rel="noopener">ERT Sports ↗</a>
+        <a class="bk-link" href="https://yellowradio.gr/radio/" target="_blank" rel="noopener">Yellow Radio 101.7 ↗</a>
       </div>
     </section>
   </main>
@@ -761,25 +813,49 @@ function renderNews() {
 function setNewsFilter(s) { NEWS_FILTER = s; renderNews(); }
 
 async function loadNews() {
-  if (FALLBACK_DATA?.news?.length) {
-    ALL_NEWS = FALLBACK_DATA.news;
+  const NEWS_SOURCES = [
+    { name: 'Pressaris',    q: 'site:pressaris.gr' },
+    { name: 'AllAboutAris', q: 'site:allaboutaris.gr' },
+    { name: 'Sport24',      q: 'site:sport24.gr Άρης' },
+    { name: 'Gazzetta',     q: 'site:gazzetta.gr Άρης' },
+    { name: 'Metrosport',   q: 'site:metrosport.gr Άρης' },
+    { name: 'SDNA',         q: 'site:sdna.gr Άρης' },
+    { name: 'Contra',       q: 'site:contra.gr Άρης' },
+    { name: 'NovaSports',   q: 'site:novasports.gr Άρης' },
+    { name: 'ERT Sports',   q: 'site:ertsports.gr Άρης' },
+    { name: 'Άρης News',    q: 'Άρης Θεσσαλονίκης' }
+  ];
+
+  const base = (FALLBACK_DATA?.news && FALLBACK_DATA.news.length) ? [...FALLBACK_DATA.news] : [];
+  const results = await Promise.allSettled(
+    NEWS_SOURCES.map(src => {
+      const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(src.q)}&hl=el&gl=GR&ceid=GR:el`;
+      return fetchJson(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`)
+        .then(d => (d.items || []).slice(0, 8).map(it => ({
+          source: src.name,
+          title: (it.title || '').replace(/\s-\s[^-]+$/, '').trim(),
+          url: it.link,
+          published_at: it.pubDate
+        })));
+    })
+  );
+
+  const merged = [...base];
+  results.forEach(r => { if (r.status === 'fulfilled') merged.push(...r.value); });
+
+  const seen = new Set();
+  ALL_NEWS = merged.filter(it => {
+    if (!it.title || !it.url) return false;
+    const key = it.title.toLowerCase().replace(/[^a-zα-ω0-9]/g, '').slice(0, 48);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).sort((a, b) => new Date(b.published_at || 0) - new Date(a.published_at || 0));
+
+  if (ALL_NEWS.length) {
     renderNews();
-    return;
-  }
-  // Live RSS fallback via Google News + rss2json
-  const q = encodeURIComponent('Άρης Θεσσαλονίκης');
-  const rssUrl = `https://news.google.com/rss/search?q=${q}&hl=el&gl=GR&ceid=GR:el`;
-  try {
-    const d = await fetchJson(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`);
-    ALL_NEWS = (d.items || []).map(it => ({
-      source: (it.title.split(' - ').pop() || 'News').slice(0, 18),
-      title: it.title.replace(/\s-\s[^-]+$/, ''),
-      url: it.link,
-      published_at: it.pubDate
-    })).sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
-    renderNews();
-  } catch (e) {
-    document.getElementById('newsList').innerHTML = '<div class="empty">Το RSS proxy δεν απάντησε — χρησιμοποίησε τα direct links παρακάτω.</div>';
+  } else {
+    document.getElementById('newsList').innerHTML = '<div class="empty">Τα RSS feeds δεν απάντησαν — χρησιμοποίησε τα direct links παρακάτω.</div>';
   }
 }
 
