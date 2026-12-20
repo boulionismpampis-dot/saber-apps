@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="theme-color" content="#090611" />
-<title>ARIS PORTAL v2 // 8-BIT</title>
+<title>ARIS PORTAL v2 // LIVE</title>
 <style>
   :root {
     --bg: #090611;
@@ -36,43 +36,27 @@
   .mono { font-family: "SF Mono", Menlo, Monaco, Consolas, monospace; }
 
   header {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: rgba(9,6,17,0.92);
-    backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(9,6,17,0.92); backdrop-filter: blur(10px);
     border-bottom: 2px solid var(--yellow);
     padding: 12px 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    display: flex; justify-content: space-between; align-items: center;
   }
-  .logo {
-    font-size: 16px;
-    font-weight: 900;
-    letter-spacing: 0.8px;
-    color: var(--yellow);
-  }
+  .logo { font-size: 16px; font-weight: 900; letter-spacing: 0.8px; color: var(--yellow); }
   .logo span { color: var(--purple); }
-  .updated {
-    font-size: 10px;
-    color: var(--cyan);
-    background: rgba(0,240,255,0.1);
-    border: 1px solid rgba(0,240,255,0.35);
-    padding: 4px 7px;
-    border-radius: 6px;
+  .status-pill {
+    font-size: 10px; color: var(--cyan);
+    background: rgba(0,240,255,0.1); border: 1px solid rgba(0,240,255,0.35);
+    padding: 4px 8px; border-radius: 6px;
   }
 
-  main { padding: 14px 12px; max-width: 680px; margin: 0 auto; }
+  main { padding: 12px; max-width: 720px; margin: 0 auto; }
   .view { display: none; }
   .view.active { display: block; }
 
   .card {
-    background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 12px;
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 13px; margin-bottom: 12px;
     box-shadow: 0 4px 16px rgba(0,0,0,0.35);
   }
   .card.hero {
@@ -80,176 +64,268 @@
     background: linear-gradient(145deg, #1b1130 0%, #0e081a 100%);
   }
   .card-title {
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.9px;
-    color: var(--yellow);
-    margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--yellow); margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
   }
-  .card-title .tag {
-    color: var(--mauve);
-    font-size: 10px;
-  }
+  .card-title .tag { color: var(--mauve); font-size: 10px; }
 
-  .countdown-teams {
-    font-size: 20px;
-    font-weight: 900;
-    margin: 6px 0;
-  }
+  .countdown-teams { font-size: 20px; font-weight: 900; margin: 4px 0; }
   .countdown-teams .vs { color: var(--purple); margin: 0 6px; font-size: 14px; }
-  .countdown-timer {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin: 12px 0;
-  }
+  .countdown-timer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
   .cd-box {
-    background: var(--card-hi);
-    border: 1.5px solid var(--purple);
-    border-radius: 9px;
-    padding: 10px 4px;
-    text-align: center;
+    background: var(--card-hi); border: 1.5px solid var(--purple);
+    border-radius: 9px; padding: 9px 4px; text-align: center;
   }
   .cd-num { font-size: 22px; font-weight: 900; color: var(--yellow); }
   .cd-lbl { font-size: 9px; color: var(--muted); margin-top: 2px; text-transform: uppercase; }
-  .meta-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--mauve);
-    margin-top: 6px;
+  .live-banner {
+    background: rgba(255,59,92,0.18); border: 1.5px solid var(--loss);
+    color: #fff; text-align: center; font-weight: 900; padding: 10px;
+    border-radius: 9px; margin: 10px 0; letter-spacing: 1px;
   }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--mauve); }
   .pill {
-    background: rgba(168,85,247,0.16);
-    border: 1px solid rgba(168,85,247,0.45);
-    padding: 4px 8px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 700;
+    background: rgba(168,85,247,0.16); border: 1px solid rgba(168,85,247,0.45);
+    padding: 4px 8px; border-radius: 6px; font-weight: 700;
   }
   .pill.tv { color: var(--cyan); border-color: rgba(0,240,255,0.45); background: rgba(0,240,255,0.08); }
 
   .item-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px;
-    background: var(--card-hi);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    margin-bottom: 8px;
-    gap: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 10px; background: var(--card-hi); border: 1px solid var(--border);
+    border-radius: 9px; margin-bottom: 7px; gap: 8px;
   }
   .item-row:last-child { margin-bottom: 0; }
+  .item-main { font-size: 13px; font-weight: 700; }
+  .item-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
   .res-badge {
-    font-size: 11px;
-    font-weight: 900;
-    padding: 4px 8px;
-    border-radius: 6px;
-    min-width: 30px;
-    text-align: center;
+    font-size: 11px; font-weight: 900; padding: 4px 8px;
+    border-radius: 6px; min-width: 30px; text-align: center;
   }
   .res-W { background: rgba(0,255,136,0.16); color: var(--win); border: 1px solid var(--win); }
   .res-D { background: rgba(255,230,0,0.16); color: var(--yellow); border: 1px solid var(--yellow); }
   .res-L { background: rgba(255,59,92,0.16); color: var(--loss); border: 1px solid var(--loss); }
 
-  .link-btn {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    text-decoration: none;
-    color: var(--white);
-    background: var(--card-hi);
-    border: 1.5px solid var(--purple);
-    border-radius: 10px;
-    padding: 12px;
-    margin-bottom: 8px;
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    background: var(--card); border: 1.5px solid var(--purple); color: var(--mauve);
+    padding: 6px 11px; border-radius: 8px; font-size: 11px; font-weight: 800;
+    white-space: nowrap; cursor: pointer;
   }
-  .link-btn:active { transform: scale(0.98); border-color: var(--yellow); }
-  .link-btn strong { display: block; font-size: 14px; color: var(--yellow); }
-  .link-btn small { font-size: 11px; color: var(--muted); }
-  .link-arrow { font-size: 18px; color: var(--cyan); font-weight: bold; }
+  .chip.active { background: var(--yellow); border-color: var(--yellow); color: #090611; }
+
+  /* Standings table */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th {
+    text-align: left; color: var(--muted); font-size: 10px;
+    padding: 6px 4px; border-bottom: 1px solid var(--border);
+  }
+  td { padding: 8px 4px; border-bottom: 1px solid rgba(49,29,87,0.55); }
+  tr.aris-row { background: rgba(255,230,0,0.13); font-weight: 800; }
+  tr.aris-row td { color: var(--yellow); }
+  .num { text-align: center; width: 32px; }
+
+  /* Compact backup redirect buttons */
+  .backup-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .bk-link {
+    text-decoration: none; font-size: 10px; font-weight: 700;
+    color: var(--cyan); background: rgba(0,240,255,0.08);
+    border: 1px solid rgba(0,240,255,0.3); padding: 5px 8px; border-radius: 6px;
+  }
 
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .mini-link {
-    display: block;
-    text-decoration: none;
-    background: var(--card-hi);
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 10px;
-    color: var(--white);
+    display: block; text-decoration: none; background: var(--card-hi);
+    border: 1.5px solid var(--border); border-radius: 10px; padding: 11px 10px; color: var(--white);
   }
-  .mini-link strong { display: block; font-size: 13px; color: var(--yellow); margin-bottom: 3px; }
+  .mini-link strong { display: block; font-size: 13px; color: var(--yellow); margin-bottom: 2px; }
   .mini-link span { font-size: 10px; color: var(--mauve); }
+
+  .news-item {
+    display: block; text-decoration: none; color: var(--white);
+    background: var(--card-hi); border: 1px solid var(--border);
+    border-left: 3px solid var(--yellow); border-radius: 9px;
+    padding: 10px 11px; margin-bottom: 8px;
+  }
+  .news-top { display: flex; justify-content: space-between; font-size: 10px; color: var(--cyan); font-weight: 700; margin-bottom: 4px; }
+  .news-title { font-size: 13px; font-weight: 700; line-height: 1.35; }
+  .empty { font-size: 12px; color: var(--muted); text-align: center; padding: 12px 6px; }
+
+  nav.bottom-nav {
+    position: fixed; bottom: 0; left
+
+cd ~/saber-apps
+cat << 'EOF' > sports/index.html
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#090611" />
+<title>ARIS PORTAL v2 // LIVE</title>
+<style>
+  :root {
+    --bg: #090611;
+    --card: #140d24;
+    --card-hi: #1f1438;
+    --border: #311d57;
+    --yellow: #ffe600;
+    --purple: #a855f7;
+    --mauve: #c084fc;
+    --cyan: #00f0ff;
+    --win: #00ff88;
+    --loss: #ff3b5c;
+    --muted: #9a8ab8;
+    --white: #f7f4ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    padding-bottom: 84px;
+    background-image:
+      linear-gradient(rgba(168,85,247,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,230,0,0.04) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .mono { font-family: "SF Mono", Menlo, Monaco, Consolas, monospace; }
+
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(9,6,17,0.92); backdrop-filter: blur(10px);
+    border-bottom: 2px solid var(--yellow);
+    padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .logo { font-size: 16px; font-weight: 900; letter-spacing: 0.8px; color: var(--yellow); }
+  .logo span { color: var(--purple); }
+  .status-pill {
+    font-size: 10px; color: var(--cyan);
+    background: rgba(0,240,255,0.1); border: 1px solid rgba(0,240,255,0.35);
+    padding: 4px 8px; border-radius: 6px;
+  }
+
+  main { padding: 12px; max-width: 720px; margin: 0 auto; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .card {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 13px; margin-bottom: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+  }
+  .card.hero {
+    border-color: var(--yellow);
+    background: linear-gradient(145deg, #1b1130 0%, #0e081a 100%);
+  }
+  .card-title {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--yellow); margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .card-title .tag { color: var(--mauve); font-size: 10px; }
+
+  .countdown-teams { font-size: 20px; font-weight: 900; margin: 4px 0; }
+  .countdown-teams .vs { color: var(--purple); margin: 0 6px; font-size: 14px; }
+  .countdown-timer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .cd-box {
+    background: var(--card-hi); border: 1.5px solid var(--purple);
+    border-radius: 9px; padding: 9px 4px; text-align: center;
+  }
+  .cd-num { font-size: 22px; font-weight: 900; color: var(--yellow); }
+  .cd-lbl { font-size: 9px; color: var(--muted); margin-top: 2px; text-transform: uppercase; }
+  .live-banner {
+    background: rgba(255,59,92,0.18); border: 1.5px solid var(--loss);
+    color: #fff; text-align: center; font-weight: 900; padding: 10px;
+    border-radius: 9px; margin: 10px 0; letter-spacing: 1px;
+  }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--mauve); }
+  .pill {
+    background: rgba(168,85,247,0.16); border: 1px solid rgba(168,85,247,0.45);
+    padding: 4px 8px; border-radius: 6px; font-weight: 700;
+  }
+  .pill.tv { color: var(--cyan); border-color: rgba(0,240,255,0.45); background: rgba(0,240,255,0.08); }
+
+  .item-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 10px; background: var(--card-hi); border: 1px solid var(--border);
+    border-radius: 9px; margin-bottom: 7px; gap: 8px;
+  }
+  .item-row:last-child { margin-bottom: 0; }
+  .item-main { font-size: 13px; font-weight: 700; }
+  .item-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .res-badge {
+    font-size: 11px; font-weight: 900; padding: 4px 8px;
+    border-radius: 6px; min-width: 30px; text-align: center;
+  }
+  .res-W { background: rgba(0,255,136,0.16); color: var(--win); border: 1px solid var(--win); }
+  .res-D { background: rgba(255,230,0,0.16); color: var(--yellow); border: 1px solid var(--yellow); }
+  .res-L { background: rgba(255,59,92,0.16); color: var(--loss); border: 1px solid var(--loss); }
 
   .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
-    background: var(--card);
-    border: 1.5px solid var(--purple);
-    color: var(--mauve);
-    padding: 6px 11px;
-    border-radius: 8px;
-    font-size: 11px;
-    font-weight: 800;
-    white-space: nowrap;
-    cursor: pointer;
+    background: var(--card); border: 1.5px solid var(--purple); color: var(--mauve);
+    padding: 6px 11px; border-radius: 8px; font-size: 11px; font-weight: 800;
+    white-space: nowrap; cursor: pointer;
   }
   .chip.active { background: var(--yellow); border-color: var(--yellow); color: #090611; }
 
-  .news-item {
-    display: block;
-    text-decoration: none;
-    color: var(--white);
-    background: var(--card-hi);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--yellow);
-    border-radius: 9px;
-    padding: 11px;
-    margin-bottom: 8px;
+  /* Standings table */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th {
+    text-align: left; color: var(--muted); font-size: 10px;
+    padding: 6px 4px; border-bottom: 1px solid var(--border);
   }
-  .news-top {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
-    color: var(--cyan);
-    font-weight: 700;
-    margin-bottom: 5px;
-  }
-  .news-title { font-size: 14px; font-weight: 700; line-height: 1.35; }
+  td { padding: 8px 4px; border-bottom: 1px solid rgba(49,29,87,0.55); }
+  tr.aris-row { background: rgba(255,230,0,0.13); font-weight: 800; }
+  tr.aris-row td { color: var(--yellow); }
+  .num { text-align: center; width: 32px; }
 
-  .empty { font-size: 12px; color: var(--muted); text-align: center; padding: 14px 6px; }
+  /* Compact backup redirect buttons */
+  .backup-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .bk-link {
+    text-decoration: none; font-size: 10px; font-weight: 700;
+    color: var(--cyan); background: rgba(0,240,255,0.08);
+    border: 1px solid rgba(0,240,255,0.3); padding: 5px 8px; border-radius: 6px;
+  }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mini-link {
+    display: block; text-decoration: none; background: var(--card-hi);
+    border: 1.5px solid var(--border); border-radius: 10px; padding: 11px 10px; color: var(--white);
+  }
+  .mini-link strong { display: block; font-size: 13px; color: var(--yellow); margin-bottom: 2px; }
+  .mini-link span { font-size: 10px; color: var(--mauve); }
+
+  .news-item {
+    display: block; text-decoration: none; color: var(--white);
+    background: var(--card-hi); border: 1px solid var(--border);
+    border-left: 3px solid var(--yellow); border-radius: 9px;
+    padding: 10px 11px; margin-bottom: 8px;
+  }
+  .news-top { display: flex; justify-content: space-between; font-size: 10px; color: var(--cyan); font-weight: 700; margin-bottom: 4px; }
+  .news-title { font-size: 13px; font-weight: 700; line-height: 1.35; }
+  .empty { font-size: 12px; color: var(--muted); text-align: center; padding: 12px 6px; }
 
   nav.bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: rgba(14,8,26,0.96);
-    backdrop-filter: blur(12px);
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(14,8,26,0.96); backdrop-filter: blur(12px);
     border-top: 1.5px solid var(--purple);
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    padding: 8px 4px 16px 4px;
-    z-index: 30;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 8px 4px 16px 4px; z-index: 30;
   }
   .nav-btn {
-    background: none;
-    border: none;
-    color: var(--muted);
-    font-size: 10px;
-    font-weight: 700;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    cursor: pointer;
+    background: none; border: none; color: var(--muted);
+    font-size: 10px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
   }
   .nav-btn .ico { font-size: 17px; }
   .nav-btn.active { color: var(--yellow); }
@@ -258,7 +334,7 @@
 <body>
   <header>
     <div class="logo mono">■ ARIS<span>PORTAL</span> v2</div>
-    <div class="updated mono" id="updatedBadge">SYNCING...</div>
+    <div class="status-pill mono" id="statusBadge">SYNCING...</div>
   </header>
 
   <main>
@@ -270,36 +346,31 @@
           <span class="tag" id="nmComp">--</span>
         </div>
         <div class="countdown-teams" id="nmTeams">Άρης <span class="vs">vs</span> --</div>
-        <div class="countdown-timer mono">
-          <div class="cd-box"><div class="cd-num" id="cdD">00</div><div class="cd-lbl">Ημέρες</div></div>
-          <div class="cd-box"><div class="cd-num" id="cdH">00</div><div class="cd-lbl">Ώρες</div></div>
-          <div class="cd-box"><div class="cd-num" id="cdM">00</div><div class="cd-lbl">Λεπτά</div></div>
-          <div class="cd-box"><div class="cd-num" id="cdS">00</div><div class="cd-lbl">Δευτ.</div></div>
+        <div id="cdArea">
+          <div class="countdown-timer mono">
+            <div class="cd-box"><div class="cd-num" id="cdD">00</div><div class="cd-lbl">Ημέρες</div></div>
+            <div class="cd-box"><div class="cd-num" id="cdH">00</div><div class="cd-lbl">Ώρες</div></div>
+            <div class="cd-box"><div class="cd-num" id="cdM">00</div><div class="cd-lbl">Λεπτά</div></div>
+            <div class="cd-box"><div class="cd-num" id="cdS">00</div><div class="cd-lbl">Δευτ.</div></div>
+          </div>
         </div>
         <div class="meta-row">
           <span class="pill" id="nmDate">--</span>
           <span class="pill tv" id="nmTv">TV: --</span>
         </div>
+        <div class="backup-strip">
+          <a class="bk-link" href="https://www.gazzetta.gr/tv-program" target="_blank" rel="noopener">📺 TV Gazzetta</a>
+          <a class="bk-link" href="https://www.sport24.gr/tvprogram/" target="_blank" rel="noopener">📺 TV Sport24</a>
+        </div>
       </div>
 
       <div class="card">
-        <div class="card-title mono"><span>QUICK REDIRECTS (LIVE TABLES)</span></div>
-        <a class="link-btn" href="https://www.esake.gr/" target="_blank" rel="noopener">
-          <div><strong>GBL Βαθμολογία (ΕΣΑΚΕ)</strong><small>Άνοιγμα απευθείας στον επίσημο πίνακα</small></div>
-          <span class="link-arrow">→</span>
-        </a>
-        <a class="link-btn" href="https://www.slgr.gr/" target="_blank" rel="noopener">
-          <div><strong>Super League Βαθμολογία</strong><small>Επίσημη κατάταξη & πρόγραμμα</small></div>
-          <span class="link-arrow">→</span>
-        </a>
-        <a class="link-btn" href="https://www.euroleaguebasketball.net/eurocup/standings/" target="_blank" rel="noopener">
-          <div><strong>EuroCup Standings</strong><small>Όμιλοι, αποτελέσματα & αγωνιστικές</small></div>
-          <span class="link-arrow">→</span>
-        </a>
+        <div class="card-title mono"><span>ΤΕΛΕΥΤΑΙΑ ΑΠΟΤΕΛΕΣΜΑΤΑ (LIVE)</span><span class="tag">ΑΡΗΣ</span></div>
+        <div id="homeResults"><div class="empty">Φόρτωση από ESPN API...</div></div>
       </div>
 
       <div class="card">
-        <div class="card-title mono"><span>ΤΕΛΕΥΤΑΙΑ ΝΕΑ</span><span class="tag">TOP 3</span></div>
+        <div class="card-title mono"><span>ΤΕΛΕΥΤΑΙΑ ΝΕΑ</span><span class="tag">TOP 4</span></div>
         <div id="homeNews"><div class="empty">Φόρτωση ειδήσεων...</div></div>
       </div>
     </section>
@@ -307,57 +378,66 @@
     <!-- TAB 2: FOOTBALL -->
     <section class="view" id="view-football">
       <div class="card">
-        <div class="card-title mono"><span>ΠΡΟΗΓΟΥΜΕΝΑ ΑΠΟΤΕΛΕΣΜΑΤΑ</span><span class="tag">ΠΟΔΟΣΦΑΙΡΟ</span></div>
-        <div id="fbResults"></div>
+        <div class="card-title mono"><span>ΠΡΟΗΓΟΥΜΕΝΑ ΑΠΟΤΕΛΕΣΜΑΤΑ</span><span class="tag">LIVE API</span></div>
+        <div id="fbResults"><div class="empty">Φόρτωση...</div></div>
       </div>
       <div class="card">
-        <div class="card-title mono"><span>ΕΠΟΜΕΝΟΙ ΑΓΩΝΕΣ & TV</span></div>
-        <div id="fbUpcoming"></div>
+        <div class="card-title mono"><span>ΕΠΟΜΕΝΟΙ ΑΓΩΝΕΣ</span><span class="tag">LIVE API</span></div>
+        <div id="fbUpcoming"><div class="empty">Φόρτωση...</div></div>
       </div>
       <div class="card">
-        <div class="card-title mono"><span>LINKS & ΒΑΘΜΟΛΟΓΙΑ</span></div>
-        <div id="fbLinks"></div>
+        <div class="card-title mono"><span>ΒΑΘΜΟΛΟΓΙΑ SUPER LEAGUE</span><span class="tag">IN-APP</span></div>
+        <div class="table-wrap" id="fbTable"><div class="empty">Φόρτωση βαθμολογίας...</div></div>
+        <div class="backup-strip">
+          <a class="bk-link" href="https://www.slgr.gr/el/standings/" target="_blank" rel="noopener">Backup: SLGR ↗</a>
+          <a class="bk-link" href="https://www.flashscore.gr/team/aris/l275852f/" target="_blank" rel="noopener">Flashscore Άρης ↗</a>
+        </div>
       </div>
     </section>
 
     <!-- TAB 3: BASKETBALL -->
     <section class="view" id="view-basketball">
       <div class="card">
-        <div class="card-title mono"><span>ΠΡΟΗΓΟΥΜΕΝΑ ΑΠΟΤΕΛΕΣΜΑΤΑ</span><span class="tag">ΜΠΑΣΚΕΤ</span></div>
-        <div id="bbResults"></div>
+        <div class="card-title mono"><span>ΠΡΟΓΡΑΜΜΑ & ΑΠΟΤΕΛΕΣΜΑΤΑ</span><span class="tag">ΜΠΑΣΚΕΤ</span></div>
+        <div id="bbStatus"><div class="empty">Η GBL/ΕΣΑΚΕ δεν δίνει ανοιχτό API — δες τα live data από τα backup links παρακάτω.</div></div>
+        <div class="backup-strip">
+          <a class="bk-link" href="https://www.esake.gr/el/action/EsakeRankings" target="_blank" rel="noopener">🏀 Βαθμολογία GBL ↗</a>
+          <a class="bk-link" href="https://www.esake.gr/el/action/EsaketeamView?idteam=00000005&mode=3" target="_blank" rel="noopener">Άρης ΕΣΑΚΕ ↗</a>
+          <a class="bk-link" href="https://www.euroleaguebasketball.net/en/eurocup/standings/" target="_blank" rel="noopener">EuroCup Standings ↗</a>
+          <a class="bk-link" href="https://www.euroleaguebasketball.net/en/eurocup/teams/aris-midea-thessaloniki/games/ari/" target="_blank" rel="noopener">Άρης EuroCup ↗</a>
+          <a class="bk-link" href="https://www.flashscore.gr/team/aris/p2106170/" target="_blank" rel="noopener">Flashscore Live ↗</a>
+        </div>
       </div>
       <div class="card">
-        <div class="card-title mono"><span>ΕΠΟΜΕΝΟΙ ΑΓΩΝΕΣ & TV</span></div>
-        <div id="bbUpcoming"></div>
-      </div>
-      <div class="card">
-        <div class="card-title mono"><span>GBL / EUROCUP / EUROLEAGUE</span></div>
-        <div id="bbLinks"></div>
+        <div class="card-title mono"><span>ΕΥΡΩΠΑΪΚΕΣ ΔΙΟΡΓΑΝΩΣΕΙΣ (QUICK LINKS)</span></div>
+        <div class="grid2">
+          <a class="mini-link" href="https://www.euroleaguebasketball.net/en/euroleague/standings/" target="_blank" rel="noopener"><strong>EuroLeague</strong><span>Επίσημη βαθμολογία</span></a>
+          <a class="mini-link" href="https://www.euroleaguebasketball.net/en/eurocup/standings/" target="_blank" rel="noopener"><strong>EuroCup</strong><span>Όμιλοι Άρη</span></a>
+          <a class="mini-link" href="https://www.flashscore.gr/basketball/greece/basket-league/" target="_blank" rel="noopener"><strong>GBL Live</strong><span>Σκορ & αγωνιστική</span></a>
+          <a class="mini-link" href="https://www.gazzetta.gr/tv-program" target="_blank" rel="noopener"><strong>TV Κανάλια</strong><span>Πρόγραμμα ημέρας</span></a>
+        </div>
       </div>
     </section>
 
     <!-- TAB 4: EUROPE & WORLD -->
     <section class="view" id="view-world">
       <div class="card">
-        <div class="card-title mono"><span>ΕΛΛΑΔΑ — ΟΛΕΣ ΟΙ ΟΜΑΔΕΣ</span></div>
-        <div class="grid2">
-          <a class="mini-link" href="https://www.slgr.gr/" target="_blank" rel="noopener"><strong>Super League</strong><span>Βαθμολογία & πρόγραμμα</span></a>
-          <a class="mini-link" href="https://www.esake.gr/" target="_blank" rel="noopener"><strong>GBL (ΕΣΑΚΕ)</strong><span>Μπάσκετ Ελλάδας</span></a>
-          <a class="mini-link" href="https://www.epo.gr/" target="_blank" rel="noopener"><strong>Κύπελλο / ΕΠΟ</strong><span>Εθνική & Κύπελλο</span></a>
-          <a class="mini-link" href="https://www.basket.gr/" target="_blank" rel="noopener"><strong>ΕΟΚ / Basket.gr</strong><span>Ελληνικό μπάσκετ</span></a>
-        </div>
+        <div class="card-title mono"><span>LIVE ΒΑΘΜΟΛΟΓΙΕΣ & ΑΓΩΝΕΣ</span><span class="tag">IN-APP ESPN</span></div>
+        <div class="chips" id="leagueChips"></div>
+        <div class="card-title mono" style="margin-top:4px;"><span id="worldTitle">Super League</span><span class="tag">ΑΓΩΝΕΣ</span></div>
+        <div id="worldScores"><div class="empty">Φόρτωση...</div></div>
+        <div class="card-title mono" style="margin-top:14px;"><span>ΒΑΘΜΟΛΟΓΙΑ</span><span class="tag">TOP 12</span></div>
+        <div class="table-wrap" id="worldTable"></div>
+        <div class="backup-strip" id="worldBackup"></div>
       </div>
+
       <div class="card">
-        <div class="card-title mono"><span>ΕΥΡΩΠΗ & ΚΟΣΜΟΣ (DIRECT HUB)</span></div>
+        <div class="card-title mono"><span>ΑΛΛΕΣ ΔΙΟΡΓΑΝΩΣΕΙΣ (DIRECT)</span></div>
         <div class="grid2">
-          <a class="mini-link" href="https://www.euroleaguebasketball.net/euroleague/standings/" target="_blank" rel="noopener"><strong>EuroLeague</strong><span>Βαθμολογία & σκορ</span></a>
-          <a class="mini-link" href="https://www.euroleaguebasketball.net/eurocup/standings/" target="_blank" rel="noopener"><strong>EuroCup</strong><span>Βαθμολογία & όμιλοι</span></a>
-          <a class="mini-link" href="https://www.uefa.com/uefachampionsleague/standings/" target="_blank" rel="noopener"><strong>Champions League</strong><span>UEFA Standings</span></a>
-          <a class="mini-link" href="https://www.uefa.com/uefaeuropaleague/standings/" target="_blank" rel="noopener"><strong>Europa League</strong><span>UEFA Standings</span></a>
-          <a class="mini-link" href="https://www.uefa.com/uefaconferenceleague/standings/" target="_blank" rel="noopener"><strong>Conference League</strong><span>UEFA Standings</span></a>
-          <a class="mini-link" href="https://www.premierleague.com/tables" target="_blank" rel="noopener"><strong>Premier League</strong><span>Αγγλία</span></a>
-          <a class="mini-link" href="https://www.laliga.com/en-GB/laliga-easports/standing" target="_blank" rel="noopener"><strong>La Liga</strong><span>Ισπανία</span></a>
-          <a class="mini-link" href="https://www.legaseriea.it/en/serie-a/standings" target="_blank" rel="noopener"><strong>Serie A</strong><span>Ιταλία</span></a>
+          <a class="mini-link" href="https://www.flashscore.gr/football/greece/super-league-2/standings/" target="_blank" rel="noopener"><strong>SL2 (Β' Εθνική)</strong><span>Βόρειος & Νότιος</span></a>
+          <a class="mini-link" href="https://www.esake.gr/el/action/EsakeRankings" target="_blank" rel="noopener"><strong>GBL (Α1)</strong><span>ΕΣΑΚΕ Standings</span></a>
+          <a class="mini-link" href="https://www.euroleaguebasketball.net/en/euroleague/standings/" target="_blank" rel="noopener"><strong>EuroLeague</strong><span>Ευρώπη Μπάσκετ</span></a>
+          <a class="mini-link" href="https://www.euroleaguebasketball.net/en/eurocup/standings/" target="_blank" rel="noopener"><strong>EuroCup</strong><span>Όμιλοι Άρη</span></a>
         </div>
       </div>
     </section>
@@ -365,7 +445,14 @@
     <!-- TAB 5: NEWS -->
     <section class="view" id="view-news">
       <div class="chips" id="newsChips"></div>
-      <div id="newsList"><div class="empty">Φόρτωση ροής ειδήσεων...</div></div>
+      <div id="newsList"><div class="empty">Φόρτωση ειδήσεων...</div></div>
+      <div class="backup-strip">
+        <a class="bk-link" href="https://www.pressaris.gr/" target="_blank" rel="noopener">Pressaris ↗</a>
+        <a class="bk-link" href="https://www.allaboutaris.gr/" target="_blank" rel="noopener">AllAboutARIS ↗</a>
+        <a class="bk-link" href="https://www.metrosport.gr/aris" target="_blank" rel="noopener">Metrosport ↗</a>
+        <a class="bk-link" href="https://www.gazzetta.gr/teams/aris" target="_blank" rel="noopener">Gazzetta ↗</a>
+        <a class="bk-link" href="https://www.sport24.gr/aris/" target="_blank" rel="noopener">Sport24 ↗</a>
+      </div>
     </section>
   </main>
 
@@ -378,152 +465,309 @@
   </nav>
 
 <script>
-let STATE = null;
-let NEWS_FILTER = "ALL";
+const LEAGUES = [
+  { key: 'slgr', name: 'Super League', slug: 'soccer/gre.1', link: 'https://www.slgr.gr/el/standings/' },
+  { key: 'ucl',  name: 'Champions League', slug: 'soccer/uefa.champions', link: 'https://www.flashscore.gr/football/europe/champions-league/standings/' },
+  { key: 'uel',  name: 'Europa League', slug: 'soccer/uefa.europa', link: 'https://www.flashscore.gr/football/europe/europa-league/standings/' },
+  { key: 'uecl', name: 'Conference League', slug: 'soccer/uefa.europa.conf', link: 'https://www.flashscore.gr/football/europe/conference-league/standings/' }
+];
+
+let FALLBACK_DATA = null;
+let ACTIVE_LEAGUE = 'slgr';
+let ALL_NEWS = [];
+let NEWS_FILTER = 'ALL';
 let CD_TIMER = null;
 
 function switchTab(name) {
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
-  window.scrollTo({ top: 0, behavior: "instant" });
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+async function fetchJson(url, ms = 7000) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } finally {
+    clearTimeout(id);
+  }
 }
 
 function fmtRelTime(iso) {
-  if (!iso) return "";
+  if (!iso) return '';
   const d = new Date(iso);
-  if (isNaN(d)) return "";
+  if (isNaN(d)) return '';
   const mins = Math.floor((Date.now() - d.getTime()) / 60000);
-  if (mins < 1) return "μόλις τώρα";
-  if (mins < 60) return "πριν " + mins + " λεπτά";
+  if (mins < 1) return 'μόλις τώρα';
+  if (mins < 60) return 'πριν ' + mins + ' λ.';
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return "πριν " + hrs + " ώρες";
-  return d.toLocaleDateString("el-GR", { day: "2-digit", month: "2-digit" });
+  if (hrs < 24) return 'πριν ' + hrs + ' ώρ.';
+  return d.toLocaleDateString('el-GR', { day: '2-digit', month: '2-digit' });
 }
 
-function renderResults(elId, arr) {
-  const el = document.getElementById(elId);
-  if (!arr || !arr.length) {
-    el.innerHTML = '<div class="empty">Δεν έχουν προστεθεί αποτελέσματα ακόμα — χρησιμοποίησε τα direct links παρακάτω.</div>';
-    return;
-  }
-  el.innerHTML = arr.map(r => `
-    <div class="item-row">
-      <div>
-        <div style="font-size:13px;font-weight:700;">${r.home} ${r.score} ${r.away}</div>
-        <div style="font-size:10px;color:#9a8ab8;">${r.date} · ${r.comp}</div>
-      </div>
-      <div class="res-badge res-${r.res || 'D'}">${r.res || '-'}</div>
-    </div>
-  `).join("");
+function fmtMatchDate(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return iso || '--';
+  return d.toLocaleString('el-GR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
-function renderUpcoming(elId, arr) {
-  const el = document.getElementById(elId);
-  if (!arr || !arr.length) {
-    el.innerHTML = '<div class="empty">Κανένας προγραμματισμένος αγώνας.</div>';
-    return;
-  }
-  el.innerHTML = arr.map(u => `
-    <a class="link-btn" href="${u.url || '#'}" target="_blank" rel="noopener">
-      <div>
-        <strong>${u.match}</strong>
-        <small>${u.date} · ${u.time} · ${u.comp} · TV: ${u.tv}</small>
-      </div>
-      <span class="link-arrow">→</span>
-    </a>
-  `).join("");
-}
-
-function renderLinks(elId, arr) {
-  document.getElementById(elId).innerHTML = (arr || []).map(l => `
-    <a class="link-btn" href="${l.url}" target="_blank" rel="noopener">
-      <div><strong>${l.label}</strong><small>${l.sub}</small></div>
-      <span class="link-arrow">→</span>
-    </a>
-  `).join("");
-}
-
-function renderNewsChips(news) {
-  const sources = ["ALL", ...new Set((news || []).map(n => n.source))];
-  document.getElementById("newsChips").innerHTML = sources.map(s =>
-    `<button class="chip ${s === NEWS_FILTER ? 'active' : ''}" onclick="setNewsFilter('${s}')">${s}</button>`
-  ).join("");
-}
-
-function setNewsFilter(src) {
-  NEWS_FILTER = src;
-  renderNews();
-}
-
-function renderNews() {
-  const all = (STATE && STATE.news) || [];
-  renderNewsChips(all);
-  const filtered = NEWS_FILTER === "ALL" ? all : all.filter(n => n.source === NEWS_FILTER);
-  const html = filtered.length
-    ? filtered.map(n => `
-        <a class="news-item" href="${n.url}" target="_blank" rel="noopener">
-          <div class="news-top"><span>${n.source}</span><span>${fmtRelTime(n.published_at)}</span></div>
-          <div class="news-title">${n.title}</div>
-        </a>
-      `).join("")
-    : '<div class="empty">Δεν υπάρχουν ακόμα ειδήσεις. Τρέξε το GitHub Action "Update Aris Portal Data" μία φορά χειροκίνητα για να γεμίσει το feed!</div>';
-
-  document.getElementById("newsList").innerHTML = html;
-  document.getElementById("homeNews").innerHTML = all.slice(0, 3).map(n => `
-    <a class="news-item" href="${n.url}" target="_blank" rel="noopener">
-      <div class="news-top"><span>${n.source}</span><span>${fmtRelTime(n.published_at)}</span></div>
-      <div class="news-title">${n.title}</div>
-    </a>
-  `).join("") || '<div class="empty">Περιμένει τον πρώτο συγχρονισμό από GitHub Actions.</div>';
+function isAris(name) {
+  const n = (name || '').toLowerCase();
+  return n.includes('aris') || n.includes('αρης') || n.includes('άρης');
 }
 
 function startCountdown(nm) {
-  if (!nm) return;
-  document.getElementById("nmComp").textContent = nm.competition || "--";
-  document.getElementById("nmTeams").innerHTML = `${nm.home} <span class="vs">vs</span> ${nm.away}`;
-  document.getElementById("nmTv").textContent = "TV: " + (nm.tv || "--");
-  const target = new Date(nm.date_iso).getTime();
-  document.getElementById("nmDate").textContent = isNaN(target)
-    ? nm.date_iso
-    : new Date(target).toLocaleString("el-GR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  if (!nm || !nm.date_iso) return;
+  document.getElementById('nmComp').textContent = nm.competition || 'Super League';
+  document.getElementById('nmTeams').innerHTML = `${nm.home} <span class="vs">vs</span> ${nm.away}`;
+  document.getElementById('nmDate').textContent = fmtMatchDate(nm.date_iso);
+  document.getElementById('nmTv').textContent = 'TV: ' + (nm.tv || 'Δες πρόγραμμα');
 
+  const target = new Date(nm.date_iso).getTime();
   if (CD_TIMER) clearInterval(CD_TIMER);
   const tick = () => {
     const diff = target - Date.now();
-    if (isNaN(target) || diff <= 0) {
-      ["cdD","cdH","cdM","cdS"].forEach(id => document.getElementById(id).textContent = "00");
+    const area = document.getElementById('cdArea');
+    if (isNaN(target)) return;
+    if (diff <= 0 && diff > -7200000) {
+      area.innerHTML = '<div class="live-banner mono">● LIVE NOW</div>';
       return;
     }
-    const d = Math.floor(diff / 86400000);
-    const h = Math.floor((diff % 86400000) / 3600000);
-    const m = Math.floor((diff % 3600000) / 60000);
-    const s = Math.floor((diff % 60000) / 1000);
-    document.getElementById("cdD").textContent = String(d).padStart(2, "0");
-    document.getElementById("cdH").textContent = String(h).padStart(2, "0");
-    document.getElementById("cdM").textContent = String(m).padStart(2, "0");
-    document.getElementById("cdS").textContent = String(s).padStart(2, "0");
+    if (diff <= -7200000) {
+      area.innerHTML = '<div class="empty">Ο αγώνας ολοκληρώθηκε.</div>';
+      return;
+    }
+    if (!document.getElementById('cdD')) {
+      area.innerHTML = `
+        <div class="countdown-timer mono">
+          <div class="cd-box"><div class="cd-num" id="cdD">00</div><div class="cd-lbl">Ημέρες</div></div>
+          <div class="cd-box"><div class="cd-num" id="cdH">00</div><div class="cd-lbl">Ώρες</div></div>
+          <div class="cd-box"><div class="cd-num" id="cdM">00</div><div class="cd-lbl">Λεπτά</div></div>
+          <div class="cd-box"><div class="cd-num" id="cdS">00</div><div class="cd-lbl">Δευτ.</div></div>
+        </div>`;
+    }
+    document.getElementById('cdD').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+    document.getElementById('cdH').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+    document.getElementById('cdM').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+    document.getElementById('cdS').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
   };
   tick();
   CD_TIMER = setInterval(tick, 1000);
 }
 
-async function init() {
+function renderStandingsTable(elId, entries, maxRows = 20) {
+  const el = document.getElementById(elId);
+  if (!entries || !entries.length) {
+    el.innerHTML = '<div class="empty">Δεν βρέθηκαν δεδομένα βαθμολογίας.</div>';
+    return;
+  }
+  const getStat = (stats, name) => {
+    const s = (stats || []).find(x => x.name === name);
+    return s ? (s.displayValue || s.value) : '-';
+  };
+  const rows = entries.slice(0, maxRows).map((e, i) => {
+    const tName = e.team?.shortDisplayName || e.team?.displayName || '-';
+    const rank = getStat(e.stats, 'rank') !== '-' ? getStat(e.stats, 'rank') : (i + 1);
+    const gp = getStat(e.stats, 'gamesPlayed');
+    const pts = getStat(e.stats, 'points');
+    const gd = getStat(e.stats, 'pointDifferential');
+    const cls = isAris(tName) ? ' class="aris-row"' : '';
+    return `<tr${cls}><td class="num mono">${rank}</td><td>${tName}</td><td class="num mono">${gp}</td><td class="num mono">${gd}</td><td class="num mono"><b>${pts}</b></td></tr>`;
+  }).join('');
+  el.innerHTML = `<table><thead><tr><th class="num">#</th><th>ΟΜΑΔΑ</th><th class="num">ΑΓ</th><th class="num">ΔΓ</th><th class="num">Β</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderArisEvents(past, upcoming) {
+  const pHtml = past.length ? past.slice(0, 6).map(ev => `
+    <div class="item-row">
+      <div>
+        <div class="item-main">${ev.home} ${ev.score} ${ev.away}</div>
+        <div class="item-sub">${fmtMatchDate(ev.date)} · ${ev.comp}</div>
+      </div>
+      <div class="res-badge res-${ev.res}">${ev.res}</div>
+    </div>`).join('') : '<div class="empty">Δεν βρέθηκαν πρόσφατα αποτελέσματα.</div>';
+
+  const uHtml = upcoming.length ? upcoming.slice(0, 6).map(ev => `
+    <div class="item-row">
+      <div>
+        <div class="item-main">${ev.home} - ${ev.away}</div>
+        <div class="item-sub">${fmtMatchDate(ev.date)} · ${ev.comp}</div>
+      </div>
+      <div class="pill mono" style="font-size:10px;">NEXT</div>
+    </div>`).join('') : '<div class="empty">Δεν βρέθηκαν προσεχείς αγώνες.</div>';
+
+  document.getElementById('fbResults').innerHTML = pHtml;
+  document.getElementById('homeResults').innerHTML = past.length ? past.slice(0, 3).map(ev => `
+    <div class="item-row">
+      <div>
+        <div class="item-main">${ev.home} ${ev.score} ${ev.away}</div>
+        <div class="item-sub">${fmtMatchDate(ev.date)} · ${ev.comp}</div>
+      </div>
+      <div class="res-badge res-${ev.res}">${ev.res}</div>
+    </div>`).join('') : '<div class="empty">Χωρίς πρόσφατα αποτελέσματα.</div>';
+  document.getElementById('fbUpcoming').innerHTML = uHtml;
+}
+
+async function loadArisFootball() {
   try {
-    const res = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
-    STATE = await res.json();
-    document.getElementById("updatedBadge").textContent = "SYNC: " + (fmtRelTime(STATE.updated_at) || "OK");
-    startCountdown(STATE.next_match);
-    renderResults("fbResults", STATE.football.results);
-    renderUpcoming("fbUpcoming", STATE.football.upcoming);
-    renderLinks("fbLinks", STATE.football.links);
-    renderResults("bbResults", STATE.basketball.results);
-    renderUpcoming("bbUpcoming", STATE.basketball.upcoming);
-    renderLinks("bbLinks", STATE.basketball.links);
+    const standings = await fetchJson('https://site.web.api.espn.com/apis/v2/sports/soccer/gre.1/standings');
+    const entries = standings?.children?.[0]?.standings?.entries || [];
+    renderStandingsTable('fbTable', entries, 20);
+
+    const arisRow = entries.find(e => isAris(e.team?.displayName) || isAris(e.team?.name));
+    if (!arisRow?.team?.id) return;
+    const teamId = arisRow.team.id;
+
+    const [fixRes, pastRes] = await Promise.allSettled([
+      fetchJson(`https://site.web.api.espn.com/apis/site/v2/sports/soccer/all/teams/${teamId}/schedule?fixture=true`),
+      fetchJson(`https://site.web.api.espn.com/apis/site/v2/sports/soccer/all/teams/${teamId}/schedule`)
+    ]);
+
+    const parseEvents = (raw) => (raw?.events || []).map(ev => {
+      const c = ev.competitions?.[0];
+      const home = c?.competitors?.find(x => x.homeAway === 'home');
+      const away = c?.competitors?.find(x => x.homeAway === 'away');
+      const arisSide = c?.competitors?.find(x => String(x.team?.id) === String(teamId));
+      const hScore = home?.score?.displayValue ?? home?.score?.value ?? '';
+      const aScore = away?.score?.displayValue ?? away?.score?.value ?? '';
+      const completed = c?.status?.type?.completed === true;
+      let res = 'D';
+      if (completed && arisSide) {
+        res = arisSide.winner === true ? 'W' : (arisSide.winner === false ? 'L' : 'D');
+      }
+      return {
+        date: ev.date,
+        comp: ev.league?.name || 'Super League',
+        home: home?.team?.shortDisplayName || home?.team?.displayName || '-',
+        away: away?.team?.shortDisplayName || away?.team?.displayName || '-',
+        score: completed ? `${hScore}-${aScore}` : '',
+        completed,
+        res
+      };
+    });
+
+    const past = pastRes.status === 'fulfilled'
+      ? parseEvents(pastRes.value).filter(e => e.completed).sort((a, b) => new Date(b.date) - new Date(a.date))
+      : [];
+    const upcoming = fixRes.status === 'fulfilled'
+      ? parseEvents(fixRes.value).filter(e => !e.completed && new Date(e.date).getTime() > Date.now() - 7200000).sort((a, b) => new Date(a.date) - new Date(b.date))
+      : [];
+
+    renderArisEvents(past, upcoming);
+
+    if (upcoming.length > 0) {
+      const next = upcoming[0];
+      // Use data.json TV channel if it's the same match day
+      let tv = 'Novasports / Cosmote';
+      if (FALLBACK_DATA?.next_match && FALLBACK_DATA.next_match.tv) {
+        const fbTime = new Date(FALLBACK_DATA.next_match.date_iso).getTime();
+        if (Math.abs(fbTime - new Date(next.date).getTime()) < 14400000) tv = FALLBACK_DATA.next_match.tv;
+      }
+      startCountdown({ competition: next.comp, home: next.home, away: next.away, date_iso: next.date, tv });
+    }
+    document.getElementById('statusBadge').textContent = 'LIVE ESPN';
+  } catch (e) {
+    document.getElementById('statusBadge').textContent = 'LOCAL MODE';
+    if (FALLBACK_DATA?.football?.results?.length) {
+      document.getElementById('fbResults').innerHTML = FALLBACK_DATA.football.results.map(r => `
+        <div class="item-row"><div><div class="item-main">${r.home} ${r.score} ${r.away}</div><div class="item-sub">${r.date} · ${r.comp}</div></div><div class="res-badge res-${r.res}">${r.res}</div></div>`).join('');
+    }
+  }
+}
+
+async function loadWorldLeague(slug) {
+  ACTIVE_LEAGUE = slug;
+  const cfg = LEAGUES.find(l => l.slug === slug) || LEAGUES[0];
+  document.getElementById('leagueChips').innerHTML = LEAGUES.map(l =>
+    `<button class="chip ${l.slug === slug ? 'active' : ''}" onclick="loadWorldLeague('${l.slug}')">${l.name}</button>`
+  ).join('');
+  document.getElementById('worldTitle').textContent = cfg.name;
+  document.getElementById('worldBackup').innerHTML = `<a class="bk-link" href="${cfg.link}" target="_blank" rel="noopener">Άνοιγμα ${cfg.name} σε site ↗</a>`;
+  document.getElementById('worldScores').innerHTML = '<div class="empty">Φόρτωση αγώνων...</div>';
+
+  const [sbRes, stRes] = await Promise.allSettled([
+    fetchJson(`https://site.web.api.espn.com/apis/site/v2/sports/${cfg.slug}/scoreboard`),
+    fetchJson(`https://site.web.api.espn.com/apis/v2/sports/${cfg.slug}/standings`)
+  ]);
+
+  if (sbRes.status === 'fulfilled') {
+    const events = sbRes.value?.events || [];
+    document.getElementById('worldScores').innerHTML = events.length ? events.slice(0, 8).map(ev => {
+      const c = ev.competitions?.[0];
+      const h = c?.competitors?.find(x => x.homeAway === 'home');
+      const a = c?.competitors?.find(x => x.homeAway === 'away');
+      const st = c?.status?.type?.shortDetail || fmtMatchDate(ev.date);
+      const hs = h?.score ?? '';
+      const as = a?.score ?? '';
+      return `<div class="item-row"><div><div class="item-main">${h?.team?.shortDisplayName || '-'} <span style="color:#ffe600;">${hs} - ${as}</span> ${a?.team?.shortDisplayName || '-'}</div><div class="item-sub">${st}</div></div></div>`;
+    }).join('') : '<div class="empty">Δεν υπάρχουν αγώνες σήμερα.</div>';
+  } else {
+    document.getElementById('worldScores').innerHTML = '<div class="empty">Δεν φορτώθηκαν τα σκορ.</div>';
+  }
+
+  if (stRes.status === 'fulfilled') {
+    const entries = stRes.value?.children?.[0]?.standings?.entries || [];
+    renderStandingsTable('worldTable', entries, 12);
+  }
+}
+
+function renderNews() {
+  const sources = ['ALL', ...new Set(ALL_NEWS.map(n => n.source))];
+  document.getElementById('newsChips').innerHTML = sources.map(s =>
+    `<button class="chip ${s === NEWS_FILTER ? 'active' : ''}" onclick="setNewsFilter('${s}')">${s}</button>`
+  ).join('');
+  const list = NEWS_FILTER === 'ALL' ? ALL_NEWS : ALL_NEWS.filter(n => n.source === NEWS_FILTER);
+  const html = list.length ? list.map(n => `
+    <a class="news-item" href="${n.url}" target="_blank" rel="noopener">
+      <div class="news-top"><span>${n.source}</span><span>${fmtRelTime(n.published_at)}</span></div>
+      <div class="news-title">${n.title}</div>
+    </a>`).join('') : '<div class="empty">Δεν βρέθηκαν πρόσφατες ειδήσεις.</div>';
+  document.getElementById('newsList').innerHTML = html;
+  document.getElementById('homeNews').innerHTML = ALL_NEWS.slice(0, 4).map(n => `
+    <a class="news-item" href="${n.url}" target="_blank" rel="noopener">
+      <div class="news-top"><span>${n.source}</span><span>${fmtRelTime(n.published_at)}</span></div>
+      <div class="news-title">${n.title}</div>
+    </a>`).join('') || '<div class="empty">Δεν βρέθηκαν ειδήσεις.</div>';
+}
+function setNewsFilter(s) { NEWS_FILTER = s; renderNews(); }
+
+async function loadNews() {
+  if (FALLBACK_DATA?.news?.length) {
+    ALL_NEWS = FALLBACK_DATA.news;
+    renderNews();
+    return;
+  }
+  // Live RSS fallback via Google News + rss2json
+  const q = encodeURIComponent('Άρης Θεσσαλονίκης');
+  const rssUrl = `https://news.google.com/rss/search?q=${q}&hl=el&gl=GR&ceid=GR:el`;
+  try {
+    const d = await fetchJson(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`);
+    ALL_NEWS = (d.items || []).map(it => ({
+      source: (it.title.split(' - ').pop() || 'News').slice(0, 18),
+      title: it.title.replace(/\s-\s[^-]+$/, ''),
+      url: it.link,
+      published_at: it.pubDate
+    })).sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
     renderNews();
   } catch (e) {
-    document.getElementById("updatedBadge").textContent = "OFFLINE";
-    document.getElementById("newsList").innerHTML = '<div class="empty">Δεν μπόρεσε να διαβάσει το data.json.</div>';
+    document.getElementById('newsList').innerHTML = '<div class="empty">Το RSS proxy δεν απάντησε — χρησιμοποίησε τα direct links παρακάτω.</div>';
   }
+}
+
+async function init() {
+  try {
+    FALLBACK_DATA = await fetchJson('./data.json?t=' + Date.now());
+    if (FALLBACK_DATA?.next_match) startCountdown(FALLBACK_DATA.next_match);
+  } catch (e) {}
+
+  await Promise.allSettled([
+    loadArisFootball(),
+    loadWorldLeague('soccer/gre.1'),
+    loadNews()
+  ]);
 }
 
 init();
